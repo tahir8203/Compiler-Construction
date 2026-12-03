@@ -1,6 +1,7 @@
 /* Session 4, simple + animated version (December 2026). One idea per slide: a few words, ONE table / example / list,
    one takeaway. In Present mode the rows, code lines and test cases appear one at a time (session flag build:true).
    test:{pat, cases:[[text, matches?, why, index of the first wrong character]]} draws the "pattern reads the text" animation.
+   The lecture is exactly 20 slides in Present mode (flag lean:true): title, why, objectives, these 16, recap.
    Used by tools/apply-s4.js (writes it into assets/sessions/part1.js) and tools/s4-pptx.js (PowerPoint). */
 module.exports = {
   intro: 'A lexer must know exactly which words are identifiers and which are numbers. English is not exact enough. Today we learn <b>regular expressions</b>: a short and exact way to write a pattern.',
@@ -16,8 +17,8 @@ module.exports = {
     'Three operations: or ( | ), then, repeat ( * ).',
     'Order: * first, then joining, then | last.',
     'id → letter ( letter | digit )*',
-    'r⁺ one or more, r? optional, [a-z] one of a group.',
-    'A regular expression cannot count brackets.'
+    '* zero or more, ⁺ one or more, ? optional.',
+    'Strings are kept. Comments and spaces are thrown away.'
   ],
   mistakes: [
     'digit* also matches nothing. For “one or more” write digit⁺.',
@@ -26,12 +27,6 @@ module.exports = {
     '<code>fi</code> is a valid identifier. It is not a lexical error.'
   ],
   slides: [
-    { k: 'Concept', h: 'Why exact patterns?', ic: '🎯',
-      p: 'A computer cannot guess. It needs an exact rule.',
-      code: 'English:  "a letter, then letters or digits"    ✗ not exact\nPattern:  letter ( letter | digit )*            ✓ exact',
-      tk: 'A token needs an exact pattern.',
-      n: { say: 'Ask the class to describe a valid identifier in one sentence. Test their sentence with _total and 2x. Show that the sentence is not exact.', ask: 'Why not simply list all identifiers?', ans: 'There are infinitely many. We need a short rule for an endless set.', watch: 'Keep this slide short. It is only the reason for the lecture.' } },
-
     { k: 'Concept', h: 'Three basic words', ic: '🔤',
       tbl: { h: ['Word', 'Meaning', 'Example'], r: [
         ['Alphabet', 'the allowed symbols', '{ 0, 1 }'],
@@ -48,12 +43,28 @@ module.exports = {
         ['Repeat', 'a*', 'ε, a, aa, aaa, …']
       ] },
       tk: 'Or, then, repeat. Brackets ( ) make a group.',
-      n: { say: 'The book names are union, concatenation and Kleene closure. Use the simple names first, then give the book names for the exam.', ask: 'Why does a* match the empty string?', ans: 'Zero or more includes zero times.', watch: 'For languages: with L = {a, b} and D = {0, 1}, LD has 4 strings: a0, a1, b0, b1.' } },
+      n: { say: 'The book names are union, concatenation and Kleene closure (Kleene star). Use the simple names first, then give the book names for the exam. Think of apples: “zero or more apples” means 0, 1, 2, 3 or more.', ask: 'Why does a* match the empty string?', ans: 'Zero or more includes zero times. Zero times means we write nothing: ε.', watch: 'The star means zero or more, not one or more.' } },
 
-    { k: 'Animation', h: 'Try it: build a pattern', demo: 'reops',
-      p: 'Press <b>Step</b>.',
-      tk: 'Small pieces + three operations = any pattern.',
-      n: { say: 'Step through slowly. Ask students to predict the set of strings before each step.', ask: 'What does (a|b)* accept?', ans: 'Every string of a and b, including the empty string.', watch: 'Do not rush. This is where the three operations become clear.' } },
+    { k: 'Example', h: 'Read the pattern aloud', ic: '🗣️',
+      tbl: { h: ['Pattern', 'Read it as', 'Strings'], r: [
+        ['a | b', 'a or b', 'a, b'],
+        ['(a|b)(a|b)', 'a or b, then a or b', 'aa, ab, ba, bb'],
+        ['a*', 'zero or more a', 'ε, a, aa, aaa, …'],
+        ['(a|b)*', 'any mix of a and b', 'ε, a, b, ab, ba, …'],
+        ['a | a*b', 'a, or some a then b', 'a, b, ab, aab, …']
+      ] },
+      tk: 'Read a pattern piece by piece.',
+      n: { say: 'Read every row aloud with the class. Row 2 has two groups, so every string has exactly two symbols. Compare rows 3 and 4: a* allows only a; (a|b)* allows a and b in any order, so abab fits only row 4.', ask: 'Is ab a string of a | b?', ans: 'No. Or picks one side only: a, or b. It does not join them.', watch: 'Students forget ε in rows 3 and 4.' } },
+
+    { k: 'Example', h: 'Does it match  a | a*b ?', ic: '✅',
+      test: { pat: 'a | a*b', cases: [
+        ['a', 1, 'the left side'],
+        ['b', 1, 'zero a, then b'],
+        ['aab', 1, 'two a, then b'],
+        ['ba', 0, 'nothing may follow b', 1]
+      ] },
+      tk: 'a* can be zero times, so b alone matches.',
+      n: { say: 'Break the pattern into two parts. Left part: a. Right part: a*b gives b, ab, aab, aaab. Together: a, b, ab, aab, …', ask: 'Why is b in the language?', ans: 'a* may repeat zero times. Zero a and then b is just b.', watch: 'Students read it as (a | a*) b. The or comes last, so it is a | (a*b).' } },
 
     { k: 'Concept', h: 'Which goes first?', ic: '⬆️',
       p: '<b>*</b> first. Then joining. Then <b>|</b> last.',
@@ -61,7 +72,7 @@ module.exports = {
       tk: 'The star repeats only the thing just before it.',
       n: { say: 'Compare line 1 and line 2. The star repeats only the thing just before it.', ask: 'Does ab* match abab?', ans: 'No. Only b is repeated. After a come only b’s.', watch: 'The most common mistake: writing ab* when (ab)* is meant.' } },
 
-    { k: 'Example', h: 'Does it match?', ic: '✅',
+    { k: 'Example', h: 'Does it match  (a|b)*abb ?', ic: '✅',
       test: { pat: '(a|b)*abb', cases: [
         ['abb', 1, 'ends with abb'],
         ['babb', 1, 'b, then abb'],
@@ -90,22 +101,26 @@ module.exports = {
     { k: 'Concept', h: 'Four shorthands', ic: '✂️',
       tbl: { h: ['Shorthand', 'Meaning', 'Example'], r: [
         ['r⁺', 'one or more', 'a⁺  →  a, aa, aaa'],
-        ['r?', 'optional', 'ab?  →  a, ab'],
-        ['[a-z]', 'one of a group', '[0-9]  →  any digit'],
+        ['r?', 'optional', 'colou?r → color, colour'],
+        ['[a-z]', 'one of a group', '[0-9]  →  one digit'],
         ['[^x]', 'anything except x', '[^"]  →  not a quote']
       ] },
-      tk: 'digit⁺ = one or more digits.',
-      n: { say: 'Shorthands add no new power; they only make patterns shorter. Rewrite id with shorthands: [A-Za-z_][A-Za-z0-9_]*.', ask: 'Is digit* right for an integer?', ans: 'No. It also matches the empty string. Use digit⁺.', watch: '[a|b] is wrong: inside [ ] the bar is an ordinary character.' } },
+      tk: 'Shorthands only make a pattern shorter.',
+      n: { say: 'r stands for any pattern. More groups: [A-Z] one capital letter, [a-zA-Z] any letter, [a-z0-9] a small letter or a digit. The ^ means “except” only when it is the first thing inside [ ]. Rewrite id with shorthands: [A-Za-z_][A-Za-z0-9_]*.', ask: 'Which accepts 5, 25 and 123: [0-9] or [0-9]⁺?', ans: '[0-9]⁺. Plain [0-9] is exactly one digit, so 25 does not fit.', watch: '[a|b] is wrong: inside [ ] the bar is an ordinary character.' } },
+
+    { k: 'Concept', h: 'Star, plus or question mark?', ic: '⚖️',
+      tbl: { h: ['Pattern', 'Meaning', 'Strings'], r: [
+        ['a*', 'zero or more', 'ε, a, aa, aaa, …'],
+        ['a⁺', 'one or more', 'a, aa, aaa, …'],
+        ['a?', 'zero or one', 'ε, a']
+      ] },
+      tk: 'Only ⁺ needs at least one.',
+      n: { say: 'This is a favourite exam question. Easy way to remember: * is anything from zero up, ⁺ is at least one, ? is optional. Example: digit⁺ accepts 5, 25, 123 and 98765, but not the empty string and not 12a.', ask: 'Is digit* right for an integer?', ans: 'No. It also matches the empty string. Use digit⁺.', watch: 'Students forget to ask: is the empty string allowed?' } },
 
     { k: 'Concept', h: 'The pattern for numbers', ic: '🔢',
       code: 'digits  →  [0-9]⁺\nnumber  →  digits  ( . digits )?  ( E [+-]? digits )?\n            12        .5              E-9\n           must     optional        optional',
       tk: 'Digits, then maybe a fraction, then maybe an exponent.',
       n: { say: 'Cover the two optional brackets with your hand and show that plain 12 still matches. Then uncover them one at a time.', ask: 'Which part makes 3.14 match?', ans: 'digits = 3, then the optional fraction . digits = .14', watch: 'The dot here is a real dot, not “any character”.' } },
-
-    { k: 'Animation', h: 'Try it: numbers', demo: 'regex',
-      p: 'Press <b>Step</b>.',
-      tk: 'An optional part is all there, or not there.',
-      n: { say: 'Step through the table. After the last row, let students call out numbers to test. Include some that fail.', ask: 'Does 1E match?', ans: 'No. After E there must be at least one digit.', watch: 'Students expect .5 to match. With our definition it does not.' } },
 
     { k: 'Example', h: 'Is it a number?', ic: '🧪',
       test: { pat: 'digits ( . digits )? ( E [+-]? digits )?', cases: [
@@ -116,41 +131,31 @@ module.exports = {
         ['1E', 0, 'no digit after E']
       ] },
       tk: 'Check the parts from left to right.',
-      n: { say: 'C itself accepts .5 and 5. as numbers. Our definition is simpler on purpose; discuss how to change it.', ask: 'Does 1E-9 match?', ans: 'Yes: digits 1, no fraction, exponent E-9.', watch: 'Use fullmatch when testing in Python, or 12abc will look like a match.' } },
+      n: { say: 'C itself accepts .5 and 5. as numbers. Our definition is simpler on purpose; discuss how to change it.', ask: 'Does 1E-9 match?', ans: 'Yes: digits 1, no fraction, exponent E-9.', watch: 'Students expect .5 to match. With our definition it does not.' } },
 
     { k: 'Example', h: 'Strings, comments, spaces', ic: '💬',
-      tbl: { h: ['Token', 'Pattern', 'Example'], r: [
-        ['String', '" [^"\\n]* "', '"hello"'],
-        ['Comment', '// [^\\n]*', '// add one'],
-        ['White space', '[ \\t\\n]⁺', 'spaces, tabs, new lines']
+      tbl: { h: ['Token', 'Pattern', 'The lexer'], r: [
+        ['String', '"[^"\\n]*"', 'keeps it'],
+        ['Comment', '//[^\\n]*', 'throws it away'],
+        ['White space', '[ \\t\\n]⁺', 'throws it away']
       ] },
-      tk: 'Comments and spaces are matched, then thrown away.',
-      n: { say: 'Read each pattern aloud in plain words: a string is a quote, then anything except a quote or a new line, then a quote. For strong classes add escapes: " ( [^"\\\\\\n] | \\\\. )* " and the block comment /\\* … \\*/.', ask: 'Why is a new line not allowed inside a string?', ans: 'So that a missing closing quote is found at the end of the line, not at the end of the file.', watch: 'White space and comments are matched but no token is returned for them.' } },
+      tk: 'Strings are kept. Comments and spaces are thrown away.',
+      n: { say: 'Write this line on the board: let name = "Ali"; // student\'s name. Ask students to point to the string, the comment and the white spaces. A comment is for people, and spacing does not change the meaning, so the parser never sees them. \\t is a tab and \\n is a new line.', ask: 'Why ⁺ and not * for white space?', ans: '⁺ needs at least one space, tab or new line. With * the pattern would also match nothing.', watch: 'The comment pattern stops before the new line, so it is a one-line comment only.' } },
 
-    { k: 'Concept', h: 'The token table', ic: '📋',
-      tbl: { h: ['Text in the program', 'Token'], r: [
-        ['if', 'if'],
-        ['total,  x2', 'id'],
-        ['12,  3.14', 'number'],
-        ['&lt;,  &lt;=,  ==', 'relop'],
-        ['spaces, comments', 'no token']
+    { k: 'Example', h: 'Read the string pattern', ic: '🔍',
+      tbl: { h: ['Piece', 'Meaning'], r: [
+        ['"', 'the opening quote'],
+        ['[^"\\n]', 'one character, but not a quote or a new line'],
+        ['*', 'zero or more times'],
+        ['"', 'the closing quote']
       ] },
-      tk: 'This table is the plan for the lexer.',
-      n: { say: 'Connect to the last lecture: lexeme, token, attribute. id and number also carry extra information (the symbol-table entry, the value); relop says which one: LT, LE, EQ.', ask: 'What does the lexer return for a space?', ans: 'Nothing. It skips it and looks for the next token.', watch: 'Keywords are checked before id, or if would become an identifier.' } },
+      tk: '"" is a valid string: zero characters inside.',
+      n: { say: 'These all match: "hello", "Ali", "Hello World", "12345" and "". Read the comment pattern the same way: //, then anything except a new line, zero or more times.', ask: 'Why is "" accepted?', ans: 'The star allows zero characters between the two quotes.', watch: 'This simple pattern does not allow a quote inside the string. Real languages add escapes such as \\".' } },
 
     { k: 'Animation', h: 'Lexical errors', demo: 'lexerr',
       p: 'No pattern matches → the lexer reports it, skips the character and goes on.',
       tk: 'Report → skip → continue.',
-      n: { say: 'Step through. Stop at fi (a == b): fi is a good identifier, so the lexer is happy. The parser complains later.', ask: 'What else can a lexer try?', ans: 'Insert a missing character, replace one, or swap two neighbours. Real lexers mostly skip and report. This is called panic mode.', watch: 'Students call every typing mistake a lexical error.' } },
-
-    { k: 'Example', h: 'Is it a lexical error?', ic: '🚨',
-      tbl: { h: ['Input', 'Lexical error?', 'Why'], r: [
-        ['x = 5 @ 3;', '✓ Yes', '@ fits no pattern'],
-        ['"hello', '✓ Yes', 'string is not closed'],
-        ['fi (a == b)', '✗ No', 'fi is a valid identifier']
-      ] },
-      tk: 'The lexer sees characters, not meaning.',
-      n: { say: 'Ask one question each time: does any pattern match? Show the real gcc messages if there is time: “stray ‘@’ in program” and “missing terminating " character”.', ask: 'Who finds the mistake in fi (a == b)?', ans: 'The parser, because the statement has the wrong shape.', watch: '12abc is a border case: C compilers reject it as an invalid number.' } },
+      n: { say: 'Step through. x = 5 @ 3 is a lexical error because @ fits no pattern. "hello without a closing quote is one too. Stop at fi (a == b): fi is a good identifier, so the lexer is happy. The parser complains later.', ask: 'Who finds the mistake in fi (a == b)?', ans: 'The parser, because the statement has the wrong shape.', watch: 'Students call every typing mistake a lexical error.' } },
 
     { k: 'Concept', h: 'What a pattern cannot do', ic: '🚧',
       pts: [
@@ -159,23 +164,6 @@ module.exports = {
         ['➡️', 'Counting is the job of the <b>parser</b>.']
       ],
       tk: 'Words → regular expressions. Sentences → grammars.',
-      n: { say: 'A regular expression has a fixed, small memory. To match brackets you must remember how many are open, and that number has no limit.', ask: 'Can an RE describe nested comments?', ans: 'No, for the same reason: it would have to count the open comments.', watch: 'Modern “regex” libraries have extra features. In theory class, RE means only or, then, repeat.' } },
-
-    { k: 'Example', h: 'Try it in Python', ic: '🐍',
-      code: 'import re\nident = r"[A-Za-z_][A-Za-z0-9_]*"\nre.fullmatch(ident, "x2")     # match\nre.fullmatch(ident, "2x")     # None',
-      tk: 'Python and grep read the same patterns.',
-      n: { say: 'Run it live if a computer is available. Change the test strings as students suggest.', ask: 'Why fullmatch and not search?', ans: 'search finds the pattern anywhere inside the text. fullmatch needs the whole text to fit.', watch: 'Lex and Flex (Week 4) take a list of such patterns and build the scanner for us.' } },
-
-    { k: 'Summary', h: 'Exam table', ic: '📝',
-      tbl: { h: ['Symbol', 'Meaning', 'Example'], r: [
-        ['a | b', 'or', '0 | 1  →  0, 1'],
-        ['ab', 'then', '01  →  01'],
-        ['a*', 'zero or more', '1*  →  ε, 1, 11, …'],
-        ['a⁺', 'one or more', '1⁺  →  1, 11, …'],
-        ['a?', 'optional', '01?  →  0, 01'],
-        ['[a-z]', 'one of a group', '[0-9]  →  any digit']
-      ] },
-      tk: 'Order: *  then joining, then |',
-      n: { say: 'Give students two minutes to copy the table. Then ask them to write the RE for binary strings that start with 1.', ask: 'RE for binary strings that start with 1?', ans: '1(0|1)*', watch: '(0|1)*1 is the answer for strings that END with 1.' } }
+      n: { say: 'A regular expression has a fixed, small memory. To match brackets you must remember how many are open, and that number has no limit.', ask: 'Can an RE describe nested comments?', ans: 'No, for the same reason: it would have to count the open comments.', watch: 'Modern “regex” libraries have extra features. In theory class, RE means only or, then, repeat.' } }
   ]
 };

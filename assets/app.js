@@ -34,15 +34,18 @@ const pct = () => Math.round(S.filter(s=>st.done[s.id]).length / S.length * 100)
 /* Full presentation deck of a session: at most 25 slides.
    Order: title · (why this matters) · objectives · content · try it yourself · (lab animation) · recap · check your understanding · glossary · (assessment) · end. */
 const MAXD=99;   /* the 25-slide cap was lifted (Nov 2026): explain every topic fully */
+function recapSlide(s){ return {type:'rev', k:'Recap', h:'Remember these points', cmp:[['✔ Remember',s.rev],['⚠️ Watch out',s.mistakes||[]]].filter(c=>c[1].length), n:{say:'Ask students to explain each point in their own words before you read it.', ask:(s.disc&&s.disc[0])||'Which point was the hardest today?', ans:(s.disc&&s.disc.length>1)?'Other discussion questions: '+s.disc.slice(1).join(' · '):'Revisit that point with a new example.'}}; }
 function deck(s){
   const d=[], opt=[];
   d.push({type:'title', k:`Week ${s.week} · ${label(s)}`, h:s.title, p:s.sub, ic:s.ic, n:s.titleN||{say:`Welcome. Today: ${s.title}. Connect it to the last lecture and say why a compiler needs it.`, ask:'What do you already know about this topic?', ans:'Accept any answer; use it to link today’s lesson to what students know.'}});
   if(s.intro){ const x={type:'concept', k:'Why this matters', h:s.introH||'Why this matters', p:s.intro, an:s.introAn, ic:s.ic, n:s.introN||{say:'Start with the story or question. Let 2–3 students answer before you move on.'}}; d.push(x); opt.push(x); }
   d.push({type:'obj', k:'Learning objectives', h:'By the end of this lecture you will be able to…', pts:s.obj.map(o=>['🎯',o]), n:{say:'Read the objectives aloud in simple words. They are what students should be able to do, not just know.', ask:'Which of these do you already know something about?', ans:'Use the answers to decide where to go slower.'}});
   s.slides.forEach((x,i)=>d.push(Object.assign({type:'concept',_i:i},x)));
+  /* lean:true = a short lecture: title, why, objectives, the slides and the recap only (the lab, quiz, glossary and assignment stay in the study view) */
+  if(s.lean){ d.push(recapSlide(s)); return d; }
   if(s.lab) d.push({type:'lab', k:'Try it yourself', h:s.lab.t.replace(/^Lab:\s*/,''), pts:s.lab.steps.map((x,i)=>[(i+1)+'.',x]), p:s.lab.out?`<b>You should end with:</b> ${s.lab.out}`:'', n:s.lab.n||{say:'Give 15–20 minutes. Walk around and help. Ask 2–3 students to show their result.', watch:'Students who finish early can help a neighbour.'}});
   if(s.lab&&s.lab.demo){ const x={type:'demo', k:'Lab animation', h:s.lab.demoH||'Watch the lab run', demo:s.lab.demo, full:true, n:s.lab.demoN||'Step through before students try it, so they know what to look for.'}; d.push(x); opt.push(x); }
-  d.push({type:'rev', k:'Recap', h:'Remember these points', cmp:[['✔ Remember',s.rev],['⚠️ Watch out',s.mistakes||[]]].filter(c=>c[1].length), n:{say:'Ask students to explain each point in their own words before you read it.', ask:(s.disc&&s.disc[0])||'Which point was the hardest today?', ans:(s.disc&&s.disc.length>1)?'Other discussion questions: '+s.disc.slice(1).join(' · '):'Revisit that point with a new example.'}});
+  d.push(recapSlide(s));
   const cq=(s.check||s.quiz.slice(0,3));
   if(cq.length) d.push({type:'check', k:'Check your understanding', h:`${cq.length} quick questions`, qs:cq, n:{say:'Students answer on their own first (or show fingers 1–4 for A–D), then reveal.', watch:'Answers: '+cq.map((q,i)=>`Q${i+1} ${String.fromCharCode(65+q.a)}`).join(', ')+'. More questions are in the study view and the Practice centre.'}});
   const g=lectureTerms(s);

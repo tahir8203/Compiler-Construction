@@ -47,7 +47,7 @@ function takeaway(s, t) {
     { shape: RR, rectRadius: 0.12, x: MX, y: 6.08, w: CW, h: 0.74, fill: { color: C.background2 }, fontSize: 20, valign: 'middle', margin: 14, objectName: A('zoom', 'Takeaway') });
 }
 
-const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Text|Input|Matches|Regular expression|Text in the program)$/;
+const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Regular expression|Text in the program)$/;
 const isMono = (h, txt) => MONOCOLS.test(h) && (/→/.test(txt) || !/[a-z]{3,},? [a-z]{3,}/.test(txt));
 /* a table made of separate shapes, so that every row can appear on its own click */
 function table(s, t, y, hMax) {
@@ -140,15 +140,13 @@ N.slides.forEach((x, i) => {
   s.addNotes(notesOf(x.n));
 });
 
-s = content('Be careful', 'Common mistakes', 'Finish');
-points(s, N.mistakes.map(m => ['✗', m]), 1.95);
 s = content('Summary', 'What to remember', 'Finish');
 points(s, N.rev.map(m => ['✓', m]), 1.9);
 
 s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Finish' });
 s.addText('BEFORE NEXT CLASS', { x: MX, y: 1.6, w: CW, h: 0.4, fontSize: 16, bold: true, charSpacing: 3, color: C.accent2, margin: 0, isTextBox: true, objectName: 'Label' });
 s.addText('Practice at home', { placeholder: 'title' });
-s.addText([{ text: 'Write the pattern for binary strings that start with 1.', options: { bullet: true, breakLine: true } }, { text: 'Test the identifier and number patterns in Python.', options: { bullet: true, breakLine: true } }, { text: 'Start Assignment 1 and read Dragon book section 3.3.', options: { bullet: true } }],
+s.addText([{ text: 'Write the pattern for binary strings that start with 1.', options: { bullet: true, breakLine: true } }, { text: 'Read aloud: a | a*b and (a|b)*abb. Say which strings match.', options: { bullet: true, breakLine: true } }, { text: 'Start Assignment 1 and read Dragon book section 3.3.', options: { bullet: true } }],
   { x: MX, y: 3.5, w: CW, h: 2.2, fontSize: 22, color: C.background1, paraSpaceAfter: 12, valign: 'top', margin: 0, isTextBox: true, objectName: 'Homework' });
 
 (async () => {
