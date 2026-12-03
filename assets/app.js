@@ -95,6 +95,7 @@ function xpHTML(x){
   if(x.parts) h+=`<div class="xp parts"><h4>🔍 Meaning of each part</h4><div class="tblwrap"><table class="xt"><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody>${x.parts.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
   if(x.what) h+=`<div class="xp what"><h4>⚙️ What happens here?</h4>${Array.isArray(x.what)?`<ol>${x.what.map(w=>`<li>${w}</li>`).join('')}</ol>`:`<p>${x.what}</p>`}</div>`;
   if(x.eg) h+=`<div class="xp eg"><h4>🧪 Example</h4>${x.eg.note?`<p>${x.eg.note}</p>`:''}${x.eg.code?`<pre class="code">${x.eg.code}</pre>`:''}${x.eg.out?`<div class="xout"><b>Output</b><pre>${x.eg.out}</pre></div>`:''}</div>`;
+  if(x.test) h+=`<div class="xp mt" style="--mx:${Math.max(...x.test.cases.map(c=>String(c[0]).length))}"><div class="mt-pat">Pattern <code>${x.test.pat}</code></div>${x.test.cases.map((c,ci)=>{ const t=String(c[0]), f=c[1]?t.length:(c[3]==null?t.length:c[3]); return `<div class="mt-case ${c[1]?'ok':'no'}" style="--d:${(ci*1.1).toFixed(1)}s;--n:${t.length}"><span class="mt-t">${[...t].map((ch,i)=>`<span class="ch ${i<f?'g':i===f?'r':''}" style="--c:${i}">${esc(ch)}</span>`).join('')}</span><span class="mt-v">${c[1]?'✓ Yes':'✗ No'}</span><span class="mt-why">${c[2]}</span></div>`; }).join('')}</div>`;
   if(x.tbl) h+=`<div class="xp tbl">${x.tbl.cap?`<h4>📋 ${x.tbl.cap}</h4>`:''}<div class="tblwrap"><table class="xt"><thead><tr>${x.tbl.h.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${x.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if(h) h=`<div class="xpg">${h}</div>`;
   if(x.res) h+=`<div class="xp res"><b>✅ Result:</b> ${x.res}</div>`;
@@ -290,11 +291,11 @@ function renderSlide(dir){
   } else if(x.type==='quiz'){
     const q=x.q; inner=`<div class="k">${x.k}</div><h2 style="font-size:clamp(24px,3.2vw,48px)">${q.q}</h2><div class="quiz qs"><div class="qq">${q.o.map((o,j)=>`<button class="op" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}<div class="why">💡 ${q.e}</div></div></div>`;
   } else {
-    const vis = x.demo ? demoDiv(x) : (x.ic && !x.pts && !x.cmp && !x.code && !x.img && !x.parts && !x.tbl && !x.eg && !x.what && strip(x.p||'').length<200 ? `<div class="bigicon">${x.ic}</div>` : '');
+    const vis = x.demo ? demoDiv(x) : (x.ic && !x.pts && !x.cmp && !x.code && !x.img && !x.parts && !x.tbl && !x.test && !x.eg && !x.what && strip(x.p||'').length<200 ? `<div class="bigicon">${x.ic}</div>` : '');
     const txt = `<div class="k">${esc(x.k||'Concept')}</div><h2>${x.ic&&!vis&&x.type==='concept'?x.ic+' ':''}${x.h}</h2>${body(x)}`;
     inner = x.full ? `<div class="full">${txt}${vis}</div>` : vis ? `<div class="two ${x.demo&&(x.pts||x.cmp||x.code||x.parts||x.tbl||x.eg)?'one':x.demo?(x.p||x.an?'wide bal':'wide'):''}"><div>${txt}</div>${vis}</div>` : txt;
   }
-  const xps = !x.type||x.type==='concept' ? (x.parts||x.what||x.eg||x.tbl||x.res?' xps':'') : '';
+  const xps = !x.type||x.type==='concept' ? (x.parts||x.what||x.eg||x.tbl||x.test||x.res?' xps':'')+(P.s.build?' bld':'') : '';
   const b=$('#pbody'); b.innerHTML=`<div class="slide ${dir}${xps}">${inner}</div>`; b.scrollTop=0;
   xcolsInit($('.slide',b)); mountDemos(b); fitSlide(); setTimeout(fitSlide,80);
   $$('.qq',b).forEach(qq=>{ const q=x.q||x.qs[+qq.dataset.qi]; qq.onclick=e=>{ const o=e.target.closest('.op'); if(!o||qq.classList.contains('done')) return; qq.classList.add('done'); $$('.op',qq)[q.a].classList.add('right'); if(+o.dataset.j!==q.a) o.classList.add('wrong'); fitSlide(); }; });
@@ -302,6 +303,7 @@ function renderSlide(dir){
   CCTerms.annotate($('.slide',b));
   $('#pnotes').innerHTML=`<b>Presenter notes</b>${notesHTML(x.n)}`; $('#pnotes').classList.toggle('show',P.notes);
   if(!$('#pov').classList.contains('show')) $('#pNext').focus({preventScroll:true});
+  buildInit(b,x,dir);
   if(P.watch) scheduleWatch();
   window.CCEdit&&CCEdit.decorate();
 }
@@ -356,13 +358,27 @@ function scheduleWatch(){
   else if(x.type==='quiz'){ ms=11000; P.wt2=setTimeout(()=>{ const qq=$('.qq',b); if(qq&&!qq.classList.contains('done')) $$('.op',qq)[x.q.a].click(); },6500); }
   else if(demo&&demo._demo){ setTimeout(()=>demo._demo.play(),900); ms=900+demo._demo.n*2100+2600; }
   else { const words=strip([x.h,x.p,x.code||'',x.bloom?Object.values(x.bloom).flat().join(' '):'',(x.pts||[]).map(p=>p[1]).join(' '),(x.cmp||[]).map(c=>c[1].join(' ')).join(' '),x.ex,x.tk].join(' ')).split(/\s+/).length; ms=Math.min(16000,Math.max(5000,words*230)); }
-  P.wt=setTimeout(()=>{ if(!P||!P.watch) return; if(P.i>=P.d.length-1){ stopWatch(); return; } go(1); }, ms);
+  if(P.b&&P.bi<P.b.length) ms=1900;
+  P.wt=setTimeout(()=>{ if(!P||!P.watch) return; if(P.i>=P.d.length-1&&!(P.b&&P.bi<P.b.length)){ stopWatch(); return; } go(1); }, ms);
   const bar=$('#wbar'); if(bar){ bar.style.transition='none'; bar.style.width='0'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.transition=`width ${ms}ms linear`; bar.style.width='100%'; })); }
 }
 function toggleWatch(){ P.watch ? stopWatch() : startWatch(); }
 function startWatch(){ if(!P) return; P.watch=true; $('#pW').textContent='⏸ Pause (W)'; $('#pW').classList.add('on'); if(!$('#wbar')){ const w=document.createElement('div'); w.className='wbar'; w.innerHTML='<i id="wbar"></i>'; $('#pres').insertBefore(w,$('#pbody')); } scheduleWatch(); }
 function stopWatch(){ if(!P||!P.watch) return; P.watch=false; clearTimeout(P.wt); clearTimeout(P.wt2); [0,1,2,3].forEach(k=>clearTimeout(P['wq'+k])); $('#pW').textContent='▶ Watch (W)'; $('#pW').classList.remove('on'); const w=$('.wbar'); if(w) w.remove(); }
-function go(dlt){ const j=P.i+dlt; if(j<0||j>=P.d.length) return; location.replace(`#/p/${P.s.id}/${j+1}`); }
+/* Build steps (lectures with build:true): in Present mode the table rows, code lines, points and test cases of a slide
+   appear one at a time; Next shows the next piece, and moves to the next slide when all are shown. */
+function buildInit(b,x,dir){
+  P.b=null; if(!P.s.build||(x.type&&x.type!=='concept')||x.demo) return;
+  $$('pre.code',b).forEach(p=>{ p.innerHTML=p.innerHTML.split('\n').map(l=>l.trim()?`<span class="ln">${l}</span>`:l).join('\n'); });
+  const it=$$('table.xt tbody tr, ul.pts>li, pre.code .ln, .mt-case, .sfoot .tk',b); if(it.length<2) return;
+  it.forEach(e=>e.classList.add('bd')); P.b=it; P.bi=0;
+  if(dir==='back'){ it.forEach(e=>e.classList.add('on')); P.bi=it.length; buildHint(); } else buildStep();
+}
+/* click a test case to play its animation again */
+document.addEventListener('click', e=>{ const c=e.target.closest && e.target.closest('.mt-case'); if(!c) return; c.classList.add('rst'); void c.offsetWidth; requestAnimationFrame(()=>c.classList.toggle('rst',false)); });
+function buildStep(){ if(!P||!P.b||P.bi>=P.b.length) return false; P.b[P.bi++].classList.add('on'); buildHint(); return true; }
+function buildHint(){ const n=$('#pnum'); if(n&&P.b) n.textContent=`${P.i+1} / ${P.d.length}`+(P.bi<P.b.length?`  ·  ${P.bi} of ${P.b.length}`:''); }
+function go(dlt){ if(dlt>0 && buildStep()){ if(P.watch){ clearTimeout(P.wt); P.wt=setTimeout(()=>{ if(P&&P.watch) go(1); }, P.bi>=P.b.length?4200:1900); } return; } const j=P.i+dlt; if(j<0||j>=P.d.length) return; location.replace(`#/p/${P.s.id}/${j+1}`); }
 function jump(j){ location.replace(`#/p/${P.s.id}/${j}`); }
 function toggleNotes(){ P.notes=!P.notes; $('#pnotes').classList.toggle('show',P.notes); fitSlide(); }
 function full(){ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }
