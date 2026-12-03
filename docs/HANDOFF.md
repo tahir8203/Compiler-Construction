@@ -242,3 +242,8 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - `tools/s4-simple.js` now has 16 slides. New: "Read the pattern aloud", "Does it match a | a*b ?", "Star, plus or question mark?", "Read the string pattern". Removed: Why exact patterns, the two step demos (reops, regex), the token table, Is it a lexical error?, Try it in Python, Exam table.
 - New lecture flag `lean:true` (set by `tools/apply-s4.js`): `deck()` in `assets/app.js` then shows only title, why, objectives, the slides and the recap. The lab, quiz, glossary and assignment stay in the study view.
 - PowerPoint rebuilt: 20 slides (title, objectives, 16, summary, practice at home), 269 animations.
+
+## 3 Dec 2026: Session 4 PowerPoint redesigned
+- The teacher asked for a beautiful animated PowerPoint of Session 4. Same 20 slides and text; only the look and motion changed.
+- `tools/s4-bg.py` makes the gradient backgrounds (`tools/s4-bg/dark.jpg`, `light.jpg`). `tools/s4-pptx.js` now draws white cards with shadows, a numbered circle per slide, a code window, a progress bar and floating pattern chips on the title slide.
+- `tools/s4-animate.ps1`: step 0 plays by itself when a slide opens; new effects `rise` (float up) and `zoom` (faded zoom). 428 animations.
