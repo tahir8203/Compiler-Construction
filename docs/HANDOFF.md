@@ -247,3 +247,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - The teacher asked for a beautiful animated PowerPoint of Session 4. Same 20 slides and text; only the look and motion changed.
 - `tools/s4-bg.py` makes the gradient backgrounds (`tools/s4-bg/dark.jpg`, `light.jpg`). `tools/s4-pptx.js` now draws white cards with shadows, a numbered circle per slide, a code window, a progress bar and floating pattern chips on the title slide.
 - `tools/s4-animate.ps1`: step 0 plays by itself when a slide opens; new effects `rise` (float up) and `zoom` (faded zoom). 428 animations.
+
+## v26 (2026-12-09): Session 5 PowerPoint
+- New `assets/downloads/Session-05-Finite-Automata.pptx` (24 slides, 602 animations, beginner wording), linked via `PPTX[5]` in app.js.
+- Build: `tools/s5-simple.js` (content) → `tools/s5-pptx.js` (pptxgenjs, state-diagram helper, moving ring) → `tools/ppt-animate.ps1` (generic animator with exit steps; needs PowerPoint).

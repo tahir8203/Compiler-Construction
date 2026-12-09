@@ -1,0 +1,259 @@
+/* Builds the Session 5 PowerPoint (same design as Session 4) from tools/s5-simple.js.
+   Run: python tools/s4-bg.py   (once, makes the background pictures in tools/s4-bg)
+        NODE_PATH=<folder with pptxgenjs>/node_modules node tools/s5-pptx.js <out.pptx> [path to apply_theme.js]
+   then: powershell -File tools\ppt-animate.ps1 <raw.pptx> <out.pptx> [pictures folder]
+   Every piece that should move is its own shape, named  A|<step>|<effect>|<label>[|<exit step>]  (see ppt-animate.ps1). */
+const path = require('path');
+const pptxgen = require('pptxgenjs');
+const N = require('./s5-simple.js');
+const OUT = process.argv[2] || `Session-0${N.num}.pptx`;
+const APPLY = process.argv[3];
+const BG = n => path.join(__dirname, 's4-bg', n + '.jpg');
+
+const THEME = { name: 'CC Session', headFontFace: 'Calibri', bodyFontFace: 'Calibri',
+  colors: { dk1: '0E2433', lt1: 'FFFFFF', dk2: '0B3A47', lt2: 'E8F3F5', accent1: '0F6A7A', accent2: 'F2A541', accent3: '2E9E6B',
+            accent4: 'D64545', accent5: '0E2433', accent6: '5B7C88', hlink: '0F6A7A', folHlink: '5B7C88' } };
+const pres = new pptxgen();
+pres.layout = 'LAYOUT_WIDE';                    // 13.33 x 7.5 in
+pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+pres.title = `Session ${N.num}: ${N.title}`;
+pres.author = 'Muhammad Tahir Mehmood'; pres.subject = 'Compiler Construction';
+const C = pres.SchemeColor, MONO = 'Courier New', RR = pres.ShapeType.roundRect, OVAL = pres.ShapeType.ellipse;
+const W = 13.33, MX = 0.7, CW = W - 2 * MX, TOTAL = N.slides.length + 4;
+const INK = '0F6A7A', AMBER = 'F2A541';
+const shadow = () => ({ type: 'outer', color: '0A2540', blur: 9, offset: 3, angle: 90, opacity: 0.16 });
+const clean = t => String(t == null ? '' : t).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+
+pres.defineSlideMaster({ title: 'DARK', background: { path: BG('dark') },
+  objects: [{ placeholder: { options: { name: 'title', type: 'title', x: MX, y: 2.2, w: 7.6, h: 2.0, fontSize: 46, bold: true, color: C.background1, align: 'left', valign: 'top', margin: 0 }, text: '' } }] });
+pres.defineSlideMaster({ title: 'CONTENT', background: { path: BG('light') },
+  objects: [
+    { placeholder: { options: { name: 'title', type: 'title', x: MX + 1.2, y: 0.74, w: CW - 1.2, h: 0.85, fontSize: 36, bold: true, color: C.text1, align: 'left', valign: 'middle', margin: 0 }, text: '' } },
+    { text: { text: `Compiler Construction  ·  Session ${N.num}  ·  Finite Automata`, options: { x: MX, y: 6.86, w: 8, h: 0.26, fontSize: 10.5, color: C.accent6, margin: 0 } } },
+    { rect: { x: MX, y: 7.2, w: CW, h: 0.07, fill: { color: 'D3E5EA' } } }
+  ] });
+
+let step = 0, num = 0;
+const A = (fx, label, after) => `A|${step}${after ? 'a' : ''}|${fx}|${label}`;
+const A0 = (fx, label, after) => `A|0${after ? 'a' : ''}|${fx}|${label}`;
+const notesOf = n => n ? ['SAY: ' + clean(n.say), 'ASK: ' + clean(n.ask), 'ANSWER: ' + clean(n.ans), 'WATCH FOR: ' + clean(n.watch)].join('\n\n') : '';
+
+function content(kicker, title, sec) {
+  const s = pres.addSlide({ masterName: 'CONTENT', sectionTitle: sec }); step = 0; num++;
+  s.addText(String(num), { shape: OVAL, x: MX, y: 0.56, w: 0.96, h: 0.96, fill: { color: C.accent2 }, color: C.background1, fontSize: 28, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('zoom', 'Slide number') });
+  s.addText(kicker.toUpperCase(), { shape: RR, rectRadius: 0.14, x: MX + 1.2, y: 0.4, w: 0.36 + kicker.length * 0.125, h: 0.32, fill: { color: C.accent1 }, color: C.background1, fontSize: 11, bold: true, charSpacing: 2, align: 'center', valign: 'middle', margin: 0, objectName: 'Kicker' });
+  s.addText(clean(title), { placeholder: 'title' });
+  s.addShape(pres.ShapeType.rect, { x: MX, y: 7.2, w: CW * num / TOTAL, h: 0.07, fill: { color: C.accent2 }, objectName: 'Progress' });
+  s.addText(`${num} / ${TOTAL}`, { x: W - MX - 1.2, y: 6.86, w: 1.2, h: 0.26, fontSize: 10.5, bold: true, color: C.accent6, align: 'right', margin: 0, isTextBox: true, objectName: 'Slide count' });
+  return s;
+}
+const lead = (s, t) => t && s.addText(clean(t), { x: MX, y: 1.78, w: CW, h: 0.6, fontSize: 22, color: C.text1, valign: 'top', margin: 0, isTextBox: true, objectName: A0('fade', 'Lead', true) });
+function takeaway(s, t) {
+  if (!t) return; step++;
+  s.addShape(RR, { x: MX, y: 5.98, w: CW, h: 0.76, rectRadius: 0.14, fill: { color: 'FFF3DC' }, line: { color: 'F2A541', width: 1.25 }, shadow: shadow(), objectName: A('zoom', 'Takeaway box') });
+  s.addText('!', { shape: OVAL, x: MX + 0.16, y: 6.1, w: 0.52, h: 0.52, fill: { color: C.accent2 }, color: C.background1, fontSize: 20, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('zoom', 'Takeaway mark') });
+  s.addText([{ text: 'Remember:  ', options: { bold: true, color: 'A8650A' } }, { text: clean(t), options: { color: C.text1 } }],
+    { x: MX + 0.85, y: 5.98, w: CW - 1.0, h: 0.76, fontSize: 20, valign: 'middle', margin: 0, isTextBox: true, objectName: A('zoom', 'Takeaway') });
+}
+
+const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Read|Possible states|NFA states inside|on a|on b|Helper)$/;
+const isMono = (h, txt) => MONOCOLS.test(h) && (/→/.test(txt) || !/[a-z]{3,},? [a-z]{3,}/.test(txt));
+function table(s, t, y, hMax) {
+  const n = t.r.length, gap = 0.1, rh = Math.min(0.8, hMax / (n + 1) - gap), fs = n > 4 ? 18 : 20, cols = t.h.length;
+  const first = cols === 2 ? CW * 0.32 : t.h[0].length <= 12 ? 2.9 : 3.5, rest = (CW - first) / (cols - 1);
+  const ws = t.w ? t.w.map(f => f * CW) : t.h.map((_, j) => j ? rest : first);
+  const xs = ws.map((_, j) => MX + ws.slice(0, j).reduce((a, b) => a + b, 0));
+  s.addShape(RR, { x: MX, y, w: CW, h: rh, rectRadius: 0.1, fill: { color: C.accent1 }, shadow: shadow(), objectName: A0('wipe', 'Table header', true) });
+  t.h.forEach((h, j) => s.addText(clean(h).toUpperCase(), { x: xs[j], y, w: ws[j], h: rh, fontSize: 14, bold: true, charSpacing: 1.5, color: C.background1, valign: 'middle', margin: 16, isTextBox: true, objectName: A0('fade', 'Header ' + (j + 1)) }));
+  t.r.forEach((r, i) => {
+    step++; const yy = y + (i + 1) * (rh + gap);
+    s.addShape(RR, { x: MX, y: yy, w: CW, h: rh, rectRadius: 0.1, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Row ' + (i + 1)) });
+    s.addShape(RR, { x: MX + 0.1, y: yy + 0.14, w: 0.09, h: rh - 0.28, rectRadius: 0.04, fill: { color: C.accent2 }, objectName: A('rise', `Row ${i + 1} mark`) });
+    r.forEach((c, j) => { const txt = clean(c), yes = /^✓/.test(txt), no = /^✗/.test(txt), mono = isMono(t.h[j], txt) && !yes && !no, big = /^[○◎]$/.test(txt);
+      s.addText(txt, { x: xs[j] + (j ? 0 : 0.1), y: yy, w: ws[j] - (j ? 0 : 0.1), h: rh, fontSize: big ? 30 : fs, bold: j === 0 || yes || no || mono, fontFace: mono ? MONO : undefined, color: yes ? C.accent3 : no ? C.accent4 : (mono || big) && j ? C.accent1 : big ? C.accent1 : C.text1, valign: 'middle', margin: 16, isTextBox: true, objectName: A('rise', `Row ${i + 1} cell ${j + 1}`) }); });
+  });
+}
+function code(s, txt, y, hMax) {
+  const lines = clean(txt).split('\n'), longest = Math.max(...lines.map(l => l.length));
+  const fs = Math.max(14, Math.min(24, Math.floor((CW - 1.0) * 72 / (longest * 0.61)))), lh = Math.min(0.62, (hMax - 0.95) / lines.length), h = lines.length * lh + 0.95;
+  s.addShape(RR, { x: MX, y, w: CW, h, rectRadius: 0.12, fill: { color: C.accent5 }, shadow: shadow(), objectName: A0('fade', 'Code window', true) });
+  ['D64545', 'F2A541', '2E9E6B'].forEach((c, i) => s.addShape(OVAL, { x: MX + 0.3 + i * 0.26, y: y + 0.2, w: 0.16, h: 0.16, fill: { color: c }, objectName: A0('fade', 'Window dot ' + (i + 1)) }));
+  lines.forEach((l, i) => { if (!l.trim()) return; step++;
+    s.addText(l, { x: MX + 0.4, y: y + 0.55 + i * lh, w: CW - 0.8, h: lh, fontFace: MONO, fontSize: fs, bold: true, color: /^\s/.test(l) ? C.accent2 : C.background1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('wipe', 'Code line ' + (i + 1)) }); });
+}
+function points(s, pts, y, numbered, yMax) {
+  const gap = Math.min(0.95, ((yMax || 6.0) - y) / pts.length), fs = pts.length > 5 ? 19 : 21, ch = gap - 0.14, d = Math.min(0.54, ch - 0.12);
+  pts.forEach((p, i) => {
+    step++; const yy = y + i * gap, mark = numbered ? String(i + 1) : clean(p[0]), txt = clean(numbered ? p : p[1]);
+    const col = mark === '✓' ? C.accent3 : mark === '✗' ? C.accent4 : C.accent1;
+    s.addShape(RR, { x: MX, y: yy, w: CW, h: ch, rectRadius: 0.12, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Card ' + (i + 1)) });
+    s.addText(mark, { shape: OVAL, x: MX + 0.18, y: yy + (ch - d) / 2, w: d, h: d, fill: { color: col }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('rise', 'Mark ' + (i + 1)) });
+    s.addText(txt, { x: MX + 0.95, y: yy, w: CW - 1.1, h: ch, fontSize: fs, color: C.text1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('rise', 'Point ' + (i + 1)) });
+  });
+}
+function flow(s, steps, y) {
+  const g = 0.5, w = (CW - g * (steps.length - 1)) / steps.length;
+  steps.forEach((st, i) => {
+    step++; const x = MX + i * (w + g);
+    if (i) s.addText('→', { x: x - g, y: y + 0.75, w: g, h: 0.6, fontSize: 28, bold: true, color: C.accent2, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A('wipe', 'Arrow ' + i) });
+    s.addShape(RR, { x, y, w, h: 2.1, rectRadius: 0.16, fill: { color: i === steps.length - 1 ? C.accent3 : C.accent1 }, shadow: shadow(), objectName: A('zoom', 'Step box ' + (i + 1), i > 0) });
+    s.addText([{ text: String(i + 1), options: { fontSize: 30, bold: true, color: C.background1, breakLine: true } }, { text: st[0], options: { fontSize: 22, bold: true, color: C.background1, breakLine: true } }, { text: st[1], options: { fontSize: 16, color: C.background1, fontFace: /[|*()]/.test(st[1]) ? MONO : undefined } }],
+      { x, y, w, h: 2.1, align: 'center', valign: 'middle', margin: 8, isTextBox: true, objectName: A('zoom', 'Step ' + (i + 1)) });
+  });
+}
+function tester(s, t, y, hMax) {
+  const pat = clean(t.pat), pw = Math.min(CW, 1.75 + pat.length * 0.2);
+  s.addShape(RR, { x: MX, y, w: pw, h: 0.56, rectRadius: 0.14, fill: { color: C.accent5 }, shadow: shadow(), objectName: A0('wipe', 'Pattern box', true) });
+  s.addText([{ text: 'MACHINE   ', options: { color: C.accent2, bold: true, fontSize: 13, charSpacing: 2 } }, { text: pat, options: { fontFace: MONO, bold: true, color: C.background1, fontSize: 21 } }], { x: MX + 0.25, y, w: pw - 0.3, h: 0.56, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Pattern') });
+  const n = t.cases.length, rh = Math.min(0.72, (hMax - 0.7) / n - 0.1), cw = 0.46, mx = Math.max(...t.cases.map(c => String(c[0]).length)), vx = MX + 0.25 + mx * (cw + 0.05) + 0.35;
+  t.cases.forEach((c, i) => {
+    step++; const yy = y + 0.72 + i * (rh + 0.1), txt = String(c[0]), f = c[1] ? txt.length : (c[3] == null ? txt.length : c[3]);
+    s.addShape(RR, { x: MX, y: yy, w: CW, h: rh, rectRadius: 0.12, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Case ' + (i + 1)) });
+    [...txt].forEach((ch, k) => s.addText(ch, { shape: RR, rectRadius: 0.06, x: MX + 0.25 + k * (cw + 0.05), y: yy + (rh - 0.5) / 2, w: cw, h: 0.5, fill: { color: k < f ? C.accent3 : k === f ? C.accent4 : C.background2 }, color: k <= f ? C.background1 : C.accent6, fontFace: MONO, fontSize: 22, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('fadeq', `Case ${i + 1} letter ${k + 1}`, true) }));
+    s.addText(c[1] ? '✓ Yes' : '✗ No', { shape: RR, rectRadius: 0.22, x: vx, y: yy + (rh - 0.46) / 2, w: 1.25, h: 0.46, fill: { color: c[1] ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('zoom', `Case ${i + 1} verdict`, true) });
+    s.addText(clean(c[2]), { x: vx + 1.5, y: yy, w: MX + CW - vx - 1.7, h: rh, fontSize: 20, color: C.text1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('fade', `Case ${i + 1} why`) });
+  });
+}
+
+/* ---------- state diagrams ---------- */
+/* one arrow (straight, quadratic or cubic) as a custom shape with an arrow head at the end */
+function arrow(s, p0, p1, c1, c2, name, dash) {
+  const xs = [p0.x, p1.x].concat(c1 ? [c1.x] : [], c2 ? [c2.x] : []), ys = [p0.y, p1.y].concat(c1 ? [c1.y] : [], c2 ? [c2.y] : []);
+  let bx = Math.min(...xs), by = Math.min(...ys), w = Math.max(...xs) - bx, h = Math.max(...ys) - by;
+  if (w < 0.06) { bx -= (0.06 - w) / 2; w = 0.06; }
+  if (h < 0.06) { by -= (0.06 - h) / 2; h = 0.06; }
+  const R = p => ({ x: p.x - bx, y: p.y - by });
+  const pts = [Object.assign(R(p0), { moveTo: true })];
+  if (c2) pts.push(Object.assign(R(p1), { curve: { type: 'cubic', x1: R(c1).x, y1: R(c1).y, x2: R(c2).x, y2: R(c2).y } }));
+  else if (c1) pts.push(Object.assign(R(p1), { curve: { type: 'quadratic', x1: R(c1).x, y1: R(c1).y } }));
+  else pts.push(R(p1));
+  s.addShape(pres.ShapeType.custGeom, { x: bx, y: by, w, h, points: pts, line: { color: dash ? '9AA9B0' : INK, width: 2, endArrowType: 'triangle', dashType: dash ? 'dash' : 'solid' }, objectName: name });
+}
+const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };
+/* d: {r, fs, lfs, start, states:[[id,x,y,acc,group,kind]], edges:[[from,to,label,bend,group]]}
+   o: {ox, oy} offset, {flat: step} puts everything on one step, {still: true} puts everything on step 0 */
+function diagram(s, d, o = {}) {
+  const ox = o.ox || 0, oy = o.oy || 0, r = d.r, fs = d.fs || (r >= 0.4 ? 22 : 15), lfs = d.lfs || (r >= 0.4 ? 20 : 15);
+  const base = step; let maxg = 0;
+  const nm = (g, fx, label, after) => {
+    if (o.flat != null) return `A|${o.flat}|${fx}|${label}`;
+    if (o.still || !g) return A0(fx, label, after && !o.still);
+    maxg = Math.max(maxg, g); return `A|${base + g}|${fx}|${label}`;
+  };
+  const P = {};
+  d.states.forEach(st => { P[st[0]] = { x: ox + st[1], y: oy + st[2], acc: st[3], g: st[4] || 0, dead: st[5] === 'dead' }; });
+  const S0 = P[d.start], al = Math.max(0.45, Math.min(0.75, r * 1.6));
+  arrow(s, { x: S0.x - r - al, y: S0.y }, { x: S0.x - r - 0.02, y: S0.y }, null, null, nm(S0.g, 'wipe', 'Start arrow'));
+  if (!o.noStartLabel) s.addText('start', { x: S0.x - r - al - 0.15, y: S0.y - 0.4, w: al + 0.1, h: 0.3, fontSize: Math.max(11, lfs - 6), color: C.accent6, bold: true, align: 'center', margin: 0, isTextBox: true, objectName: nm(S0.g, 'fade', 'Start label') });
+  d.states.forEach(st => {
+    const q = P[st[0]], lc = q.dead ? '9AA9B0' : INK;
+    s.addText(st[0], { shape: OVAL, x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r, fill: { color: q.dead ? 'EEF1F3' : 'FFFFFF' }, line: { color: lc, width: 2.25, dashType: q.dead ? 'dash' : 'solid' }, color: q.dead ? '7A8A91' : '0E2433', fontSize: fs, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: nm(q.g, 'zoom', 'State ' + st[0], true) });
+    if (q.acc) s.addShape(OVAL, { x: q.x - r + 0.07, y: q.y - r + 0.07, w: 2 * r - 0.14, h: 2 * r - 0.14, line: { color: lc, width: 1.5 }, objectName: nm(q.g, 'zoom', `State ${st[0]} inner`) });
+  });
+  d.edges.forEach((e, i) => {
+    const a = P[e[0]], b = P[e[1]], g = e[4] || 0, bend = e[3], lab = e[2], dash = b.dead;
+    const lw = Math.max(0.5, lab.length * 0.62 * lfs / 72 + 0.3), lname = `Edge ${i + 1} label`;
+    let L;
+    if (bend === 'up' || bend === 'down') {
+      const sg = bend === 'up' ? -1 : 1, sx = r * 0.5, sy = r * 0.866, cy = r + Math.max(0.55, r * 2);
+      arrow(s, { x: a.x - sx, y: a.y + sg * sy }, { x: a.x + sx, y: a.y + sg * sy }, { x: a.x - r * 1.3, y: a.y + sg * cy }, { x: a.x + r * 1.3, y: a.y + sg * cy }, nm(g, 'fade', `Edge ${i + 1}`), dash);
+      const peak = 0.75 * cy + 0.25 * sy;
+      L = { x: a.x, y: a.y + sg * (peak + 0.2) };
+    } else {
+      const dir = unit(b.x - a.x, b.y - a.y);
+      let perp = { x: dir.y, y: -dir.x }; if (perp.y > 0) perp = { x: -perp.x, y: -perp.y };
+      if (!bend) {
+        arrow(s, { x: a.x + dir.x * r, y: a.y + dir.y * r }, { x: b.x - dir.x * (r + 0.02), y: b.y - dir.y * (r + 0.02) }, null, null, nm(g, 'wipe', `Edge ${i + 1}`), dash);
+        const off = Math.abs(dir.y) > 0.95 ? 0.08 + lw / 2 : 0.24;
+        L = { x: (a.x + b.x) / 2 + perp.x * off, y: (a.y + b.y) / 2 + perp.y * off };
+      } else {
+        const sgn = Math.sign(bend), t = 0.6, c = Math.cos(t), sn = Math.sin(t);
+        const d0 = unit(dir.x * c + perp.x * sgn * sn, dir.y * c + perp.y * sgn * sn), d1 = unit(-dir.x * c + perp.x * sgn * sn, -dir.y * c + perp.y * sgn * sn);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        arrow(s, { x: a.x + d0.x * r, y: a.y + d0.y * r }, { x: b.x + d1.x * (r + 0.02), y: b.y + d1.y * (r + 0.02) }, { x: mid.x + perp.x * 2 * bend, y: mid.y + perp.y * 2 * bend }, null, nm(g, 'fade', `Edge ${i + 1}`), dash);
+        L = { x: mid.x + perp.x * (bend + sgn * 0.3), y: mid.y + perp.y * (bend + sgn * 0.3) };
+      }
+    }
+    s.addText(lab, { x: L.x - lw / 2, y: L.y - 0.16, w: lw, h: 0.32, fontFace: MONO, fontSize: lfs, bold: true, color: dash ? '7A8A91' : 'A8650A', align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: nm(g, 'fade', lname) });
+  });
+  if (o.flat == null && !o.still) step = base + maxg;
+  return P;
+}
+/* the machine reads the input: one click per character, the orange ring moves to the next state */
+function run(s, R) {
+  const n = R.input.length, bw = 0.62, tx = MX + 1.25;
+  s.addText('INPUT', { x: MX, y: 2.0, w: 1.2, h: 0.54, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Input label', true) });
+  [...R.input].forEach((ch, k) => s.addText(ch, { shape: RR, rectRadius: 0.06, x: tx + k * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, color: C.text1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('fade', 'Letter ' + (k + 1)) }));
+  const P = diagram(s, R.dia, { still: true }), r = R.dia.r;
+  const ring = (id, nm) => { const q = P[id]; s.addShape(OVAL, { x: q.x - r - 0.11, y: q.y - r - 0.11, w: 2 * r + 0.22, h: 2 * r + 0.22, line: { color: AMBER, width: 5 }, objectName: nm }); };
+  ring(R.path[0], `A|0a|zoom|Ring 0|1`);
+  for (let k = 1; k <= n; k++) {
+    s.addText(R.input[k - 1], { shape: RR, rectRadius: 0.06, x: tx + (k - 1) * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: AMBER }, color: C.background1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${k}|zoom|Read ${k}` });
+    ring(R.path[k], `A|${k}|zoom|Ring ${k}` + (k < n ? `|${k + 1}` : ''));
+  }
+  const vx = tx + n * (bw + 0.08) + 0.35;
+  s.addText(R.ok ? '✓ Yes: stopped in a double circle' : '✗ No', { shape: RR, rectRadius: 0.22, x: vx, y: 2.04, w: R.ok ? 4.3 : 1.4, h: 0.46, fill: { color: R.ok ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${n}a|zoom|Verdict` });
+  step = n;
+}
+/* Thompson's building blocks: a 2 x 2 grid of cards, one click each */
+function blocks(s, list) {
+  const cw = (CW - 0.3) / 2, ch = 1.88;
+  list.forEach((b, i) => {
+    step++; const x = MX + (i % 2) * (cw + 0.3), y = 1.95 + Math.floor(i / 2) * (ch + 0.1);
+    s.addShape(RR, { x, y, w: cw, h: ch, rectRadius: 0.12, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', `Block ${i + 1}`) });
+    s.addText([{ text: b.t, options: { fontFace: MONO, fontSize: 26, bold: true, color: C.accent1, breakLine: true } }, { text: b.cap, options: { fontSize: 14, color: C.accent6 } }], { x: x + 0.15, y, w: 1.25, h: ch, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A('rise', `Block ${i + 1} title`) });
+    diagram(s, Object.assign({ start: b.states[0][0], lfs: 14 }, b), { ox: x + 0.9, oy: y, flat: step, noStartLabel: true });
+  });
+}
+
+/* ---------- slides ---------- */
+pres.addSection({ title: 'Start' });
+let s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Start' }); num++;
+s.addText(`COMPILER CONSTRUCTION  ·  SESSION ${N.num}`, { x: MX, y: 1.55, w: 7.6, h: 0.4, fontSize: 16, bold: true, charSpacing: 3, color: C.accent2, margin: 0, isTextBox: true, objectName: 'Course' });
+s.addText(N.title, { placeholder: 'title' });
+s.addText(N.subtitle, { x: MX, y: 4.55, w: 7.6, h: 0.5, fontSize: 22, color: C.background2, margin: 0, isTextBox: true, objectName: A0('wipe', 'Subtitle', true) });
+s.addText(N.week, { x: MX, y: 6.5, w: 7.6, h: 0.35, fontSize: 14, color: C.background2, margin: 0, isTextBox: true, objectName: 'Byline' });
+[[9.0, 1.2], [11.2, 1.95], [8.75, 2.75], [11.0, 3.0], [8.4, 4.0], [10.3, 4.85], [8.6, 5.85]].forEach((p, i) => {
+  const t = N.chips[i], w = 0.6 + t.length * 0.19;
+  s.addText(t, { shape: RR, rectRadius: 0.2, x: Math.min(p[0], W - 0.4 - w), y: p[1], w, h: 0.66, fill: { color: 'FFFFFF', transparency: i % 2 ? 88 : 80 }, line: { color: 'FFFFFF', width: 0.75, transparency: 60 }, color: i === 2 || i === 4 ? C.accent2 : C.background1, fontFace: MONO, fontSize: 20, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A0('rise', 'Chip ' + (i + 1), true) });
+});
+s.addNotes(clean(N.intro));
+
+s = content('Objectives', 'After this lecture you can…', 'Start');
+points(s, N.obj, 1.95, true, 6.7);
+
+N.sections.concat(['Finish']).forEach(t => pres.addSection({ title: t }));
+N.slides.forEach((x, i) => {
+  s = content(x.k, x.h, N.sections[N.sectionOf(i)]);
+  lead(s, x.p);
+  const y = x.p ? 2.5 : 1.95, hMax = 5.85 - y;
+  if (x.run) run(s, x.run);
+  else if (x.blocks) blocks(s, x.blocks);
+  else if (x.dia) diagram(s, x.dia);
+  else if (x.flow) flow(s, x.flow, 3.05);
+  else if (x.test) tester(s, x.test, y, hMax);
+  else if (x.tbl) table(s, x.tbl, y, hMax);
+  else if (x.code) code(s, x.code, y, hMax);
+  else if (x.pts) points(s, x.pts, y + 0.2, false, 5.8);
+  takeaway(s, x.tk);
+  s.addNotes(notesOf(x.n));
+});
+
+s = content('Summary', 'What to remember', 'Finish');
+points(s, N.rev.map(m => ['✓', m]), 1.9, false, 6.72);
+
+s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'Finish' }); step = 0;
+s.addText('BEFORE NEXT CLASS', { x: MX, y: 1.0, w: CW, h: 0.4, fontSize: 16, bold: true, charSpacing: 3, color: C.accent2, margin: 0, isTextBox: true, objectName: 'Label' });
+s.addText('Practice at home', { x: MX, y: 1.5, w: CW, h: 0.9, fontSize: 46, bold: true, color: C.background1, margin: 0, isTextBox: true, objectName: 'Closing title' });
+N.homework.forEach((t, i) => {
+  step++; const yy = 3.0 + i * 1.12;
+  s.addShape(RR, { x: MX, y: yy, w: CW, h: 0.92, rectRadius: 0.16, fill: { color: 'FFFFFF', transparency: 86 }, line: { color: 'FFFFFF', width: 0.75, transparency: 60 }, objectName: A('rise', 'Task card ' + (i + 1)) });
+  s.addText(String(i + 1), { shape: OVAL, x: MX + 0.22, y: yy + 0.19, w: 0.54, h: 0.54, fill: { color: C.accent2 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('rise', 'Task number ' + (i + 1)) });
+  s.addText(t, { x: MX + 1.0, y: yy, w: CW - 1.2, h: 0.92, fontSize: 22, color: C.background1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('rise', 'Task ' + (i + 1)) });
+});
+
+(async () => {
+  await pres.writeFile({ fileName: OUT });
+  if (APPLY) { const { applyTheme } = require(APPLY); await applyTheme(OUT, THEME); }
+  console.log('written', OUT);
+})();
