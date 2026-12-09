@@ -1,64 +1,83 @@
-/* Session 5 for the PowerPoint, written for a complete beginner (December 2026).
-   One idea per slide, very few words, the same example (a|b)*abb all the way through.
+/* Session 5 for the PowerPoint, rewritten to be as easy as possible (December 2026).
+   Every slide: an everyday example first, plain words instead of symbols, one tiny idea,
+   a "Remember" line (tk) and a Roman Urdu line (ur). Hard topics are split over several small slides.
    Extra slide kinds used by tools/s5-pptx.js:
      dia:    a state diagram. states [id, x, y, accepting?, group, kind] (x, y = centre in inches on the slide),
-             edges [from, to, label, bend, group]  (bend: number = curve, 'up' / 'down' = self-loop), start: id.
+             edges [from, to, label, bend, group]  (bend: number = curve, 'up' / 'down' = self-loop), start: id,
+             notes { id: 'small text under the state' }.
              Group 0 appears when the slide opens; group 1, 2, … each appear on a click.
-     run:    a diagram + an input; a marker moves from state to state, one click per character.
-     blocks: small diagrams in a 2 x 2 grid, one click each (Thompson's building blocks).
-     flow:   boxes joined by arrows. */
+     run:    a diagram + an input; a ring moves from state to state, one click per character.
+     steps:  numbered cards.   pts: cards with an icon.   flow: boxes joined by arrows.
+     lang:   the language the machine accepts, shown in a box at the top right. */
 
-/* the DFA for (a|b)*abb, used on several slides */
-const DFA = (y) => ({
+/* the DFA for words that end in abb. g = groups for [main road, loops, back arrows] */
+const DFA = (y, g = [1, 2, 3]) => ({
   r: 0.45, start: '0',
   states: [['0', 2.3, y], ['1', 5.1, y], ['2', 7.9, y], ['3', 10.7, y, true]],
-  edges: [['0', '1', 'a', 0, 1], ['1', '2', 'b', 0, 1], ['2', '3', 'b', 0, 1],
-          ['0', '0', 'b', 'up', 2], ['1', '1', 'a', 'up', 2],
-          ['2', '1', 'a', 0.55, 3], ['3', '1', 'a', 1.15, 3], ['3', '0', 'b', -1.1, 3]]
+  edges: [['0', '1', 'a', 0, g[0]], ['1', '2', 'b', 0, g[0]], ['2', '3', 'b', 0, g[0]],
+          ['0', '0', 'b', 'up', g[1]], ['1', '1', 'a', 'up', g[1]],
+          ['2', '1', 'a', 0.55, g[2]], ['3', '1', 'a', 1.15, g[2]], ['3', '0', 'b', -1.1, g[2]]]
 });
 const ID = (y) => ({
   r: 0.45, start: '0',
-  states: [['0', 3.2, y], ['1', 7.6, y, true], ['dead', 3.2, y + 1.45, false, 0, 'dead']],
-  edges: [['0', '1', 'letter', 0, 1], ['1', '1', 'letter, digit', 'up', 2], ['0', 'dead', 'digit', 0, 3]]
+  states: [['0', 3.2, y], ['1', 7.6, y, true], ['dead', 5.4, y + 1.05, false, 0, 'dead']],
+  edges: [['0', '1', 'letter', 0, 1], ['1', '1', 'letter, digit', 'up', 2], ['0', 'dead', 'digit', 0, 3, 'below']]
+});
+const NFA = (y) => ({
+  r: 0.45, start: '0',
+  states: [['0', 2.6, y], ['1', 5.3, y], ['2', 8.0, y], ['3', 10.7, y, true]],
+  edges: [['0', '0', 'a, b', 'up', 1], ['0', '1', 'a', 0, 2], ['1', '2', 'b', 0, 3], ['2', '3', 'b', 0, 3]]
 });
 
 module.exports = {
   num: 5,
   title: 'Finite Automata: From Patterns to Machines',
-  subtitle: 'A tiny machine that reads text and says Yes or No',
+  subtitle: 'A tiny machine that reads a word and says Yes or No',
   week: 'Week 3  ·  Lexical analysis  ·  Muhammad Tahir Mehmood',
-  intro: 'A regular expression only describes a pattern. A finite automaton is a tiny machine that actually checks it: it reads the text one letter at a time and at the end says Yes or No. Lex builds these machines for us.',
-  chips: ['0 →a→ 1', 'DFA', 'NFA', 'ε', '(a|b)*abb', 'δ(0, a) = 1', '{ 0, 1, 2 }'],
+  intro: 'A pattern only describes words. A finite automaton is a tiny machine that checks a word: it reads one letter at a time and at the end says Yes or No. Lex builds these machines for us.',
+  chips: ['0 →a→ 1', 'DFA', 'NFA', 'ε', '(a|b)*abb', 'Yes / No', '{ 0, 1, 2 }'],
   obj: [
-    'Say what a finite automaton is, in simple words.',
-    'Read and draw a state diagram.',
-    'Run a DFA on an input and say Yes or No.',
-    'Explain how an NFA is different from a DFA.',
+    'Say in simple words what a finite automaton is.',
+    'Read a drawing: circles, double circles and arrows.',
+    'Run a DFA on a word and say Yes or No.',
+    'Tell the difference between an NFA and a DFA.',
     'Name the steps: pattern → NFA → DFA → smaller DFA.'
   ],
   rev: [
     'A finite automaton reads one letter at a time and says Yes or No.',
-    'Circle = state. Double circle = Yes state. Arrow = move.',
-    'DFA: exactly one arrow for each letter. Easy and fast to run.',
-    'NFA: many arrows or ε moves allowed. Yes if any road reaches a double circle.',
-    'Thompson: pattern → NFA.  Subset construction: NFA → DFA.',
-    'Merge states that act the same to make the DFA smaller.'
+    'Circle = state. Double circle = Yes state. Arrow = a move.',
+    'DFA: exactly one arrow for each letter. No guessing, very fast.',
+    'NFA: some letters have two roads, and ε arrows are free moves.',
+    'Pattern → NFA with four building blocks (letter, join, choose, repeat).',
+    'NFA → DFA with baskets of states. Then merge states that act the same.'
   ],
   homework: [
-    'Draw the DFA for (a|b)*abb from memory and run it on babb.',
-    'Run the NFA on abb by keeping a set of states.',
-    'Read Dragon book sections 3.6 and 3.7.'
+    'Draw the DFA for words that end in abb and run it on babb.',
+    'Run the NFA on abb by keeping a basket of states.',
+    'Draw the building block for a* from memory.'
   ],
-  sections: ['Machines', 'DFA', 'NFA', 'Pattern to machine'],
-  sectionOf: i => i < 5 ? 0 : i < 10 ? 1 : i < 14 ? 2 : 3,
+  sections: ['Machines', 'First machine', 'DFA', 'NFA', 'Pattern to NFA', 'NFA to DFA'],
+  sectionOf: i => i < 4 ? 0 : i < 8 ? 1 : i < 16 ? 2 : i < 20 ? 3 : i < 26 ? 4 : 5,
   slides: [
+    /* ---------- Machines ---------- */
     { k: 'Idea', h: 'A machine that says Yes or No', ic: '🤖',
       p: 'A metro gate is a tiny machine. It is always in one <b>state</b>.',
       dia: { r: 0.62, fs: 15, start: 'Locked',
-        states: [['Locked', 4.2, 4.15], ['Open', 9.1, 4.15]],
+        states: [['Locked', 4.2, 4.0], ['Open', 9.1, 4.0]],
         edges: [['Locked', 'Open', 'coin', 0.75, 1], ['Open', 'Locked', 'push', -0.75, 2]] },
-      tk: 'A state = where the machine is now. An input moves it.',
-      n: { say: 'Draw the gate on the board. Locked: put a coin, it opens. Open: push through, it locks again. Two states, two arrows. That is all a finite automaton is.', ask: 'How many states does the gate have?', ans: 'Two: Locked and Open.', watch: 'Keep the first slide playful. Do not write any formula yet.' } },
+      tk: 'State = where the machine is now. An input (coin, push) moves it.',
+      ur: 'Gate hamesha ek haalat (state) mein hoti hai: band ya khuli. Coin daalo to khul jaati hai.',
+      n: { say: 'Locked: put a coin, it opens. Open: push through, it locks again. Two states, two arrows.', ask: 'How many states does the gate have?', ans: 'Two: Locked and Open.', watch: 'No formulas yet. Keep it playful.' } },
+
+    { k: 'Idea', h: 'A door lock that opens on 1 2 3', ic: '🔐',
+      p: 'Press 1, then 2, then 3. Only then does the door open.',
+      dia: { r: 0.5, start: '0',
+        states: [['0', 2.3, 3.9], ['1', 5.1, 3.9], ['2', 7.9, 3.9], ['3', 10.7, 3.9, true]],
+        notes: { '0': 'nothing typed', '1': 'typed 1', '2': 'typed 1 2', '3': 'door opens!' },
+        edges: [['0', '1', '1', 0, 1], ['1', '2', '2', 0, 2], ['2', '3', '3', 0, 3]] },
+      tk: 'Each state remembers how much of the code is typed. Double circle = door opens.',
+      ur: 'Har state yaad rakhti hai ke code ka kitna hissa type ho chuka hai.',
+      n: { say: 'Click three times: one arrow per key. The double circle is the happy ending. (A wrong key would send us back to 0; we do not draw that yet.)', ask: 'Which state means "typed 1 2"?', ans: 'State 2.', watch: 'Point out that the state number is just a name; the note under it is the meaning.' } },
 
     { k: 'Idea', h: 'How to read the drawing', ic: '🔎',
       tbl: { h: ['Picture', 'Name', 'Meaning'], r: [
@@ -67,136 +86,244 @@ module.exports = {
         ['── a ──▶', 'Arrow (move)', 'read a, follow the arrow'],
         ['start ──▶', 'Start', 'where reading begins']
       ] },
-      tk: 'Circle, double circle, arrow, start: that is the whole language.',
-      n: { say: 'The double circle is also called an accepting or final state. If the input ends while we are in a double circle, the answer is Yes.', ask: 'If we pass a double circle in the middle and leave it, is it Yes?', ans: 'No. Only where we stop at the end counts.', watch: 'Students say Yes as soon as they touch a double circle.' } },
+      tk: 'Circle, double circle, arrow, start: that is all you need.',
+      ur: 'Gola = state, dohra gola = Yes, teer = agla qadam, start = yahan se shuru.',
+      n: { say: 'Only where we STOP at the end counts. Passing through a double circle is not enough.', ask: 'If we pass a double circle and then leave it, is it Yes?', ans: 'No. Only the last state counts.', watch: 'Students say Yes as soon as they touch a double circle.' } },
 
-    { k: 'Example', h: 'First machine: identifiers', ic: '🪪', lang: 'letter ( letter | digit )*',
-      dia: ID(4.0),
-      tk: 'First a letter, then letters or digits. A digit first → dead.',
-      n: { say: 'This is the pattern letter ( letter | digit )* from last lecture, drawn as a machine. The grey dead state is a trap: once you fall in, the answer is No.', ask: 'Why is state 0 not a double circle?', ans: 'An identifier needs at least one letter. With no input we stay in 0, so the answer must be No.', watch: 'Students draw the loop on state 0. The loop belongs on state 1.' } },
+    { k: 'Idea', h: 'What does "finite automaton" mean?', ic: '🔤',
+      pts: [
+        ['🔢', 'Finite = a limited number of states (circles).'],
+        ['⚙️', 'Automaton = a machine that works by itself, step by step.'],
+        ['✅', 'It reads a word letter by letter. At the end it says Yes or No.']
+      ],
+      tk: 'Finite automaton = a small machine with a few states that says Yes or No.',
+      ur: 'Finite = gine-chune. Automaton = khud chalne wali machine. Yani chhoti si Yes/No machine.',
+      n: { say: 'Short name: FA. Plural: automata.', ask: 'Is the metro gate a finite automaton?', ans: 'Yes: two states, inputs move it.', watch: 'Spelling: automaton (one), automata (many).' } },
+
+    /* ---------- First machine ---------- */
+    { k: 'Example', h: 'First machine: names (identifiers)', ic: '🪪', lang: 'letter ( letter | digit )*',
+      dia: ID(3.95),
+      tk: 'First a letter, then letters or digits. A digit first → dead state → No.',
+      ur: 'Naam letter se shuru hota hai. Digit se shuru ho to machine No kehti hai.',
+      n: { say: 'Same pattern as last lecture, now drawn as a machine. The grey dead state is a trap.', ask: 'Why is state 0 not a double circle?', ans: 'An empty name is not allowed; we need at least one letter.', watch: 'The loop belongs on state 1, not state 0.' } },
 
     { k: 'Animation', h: 'Run it on  x2', ic: '▶️',
-      run: { dia: ID(4.25), input: 'x2', path: ['0', '1', '1'], ok: true },
+      run: { dia: ID(4.05), input: 'x2', path: ['0', '1', '1'], ok: true },
       tk: 'Read a letter, follow its arrow, look where you stop.',
-      n: { say: 'Click slowly. The orange ring is "where the machine is now". x is a letter: 0 to 1. 2 is a digit: stay in 1. Input finished in a double circle: Yes.', ask: 'What happens with 2x?', ans: 'The first character 2 is a digit: 0 goes to dead. Dead never leaves, so the answer is No.', watch: 'Make students say each move aloud before you click.' } },
+      ur: 'Har letter par uska teer follow karo; aakhir mein dekho kahan ruke.',
+      n: { say: 'The orange ring = where the machine is now. x is a letter: 0 to 1. 2 is a digit: stay in 1. Finished in a double circle: Yes.', ask: 'Where is the ring after x?', ans: 'In state 1.', watch: 'Ask the class before every click.' } },
 
-    { k: 'Concept', h: 'Five parts of every machine', ic: '🧩',
-      tbl: { h: ['Part', 'Symbol', 'In the identifier machine'], r: [
-        ['States', 'S', '{ 0, 1 }'],
-        ['Letters it reads', 'Σ', '{ letter, digit }'],
-        ['Moves (arrows)', 'δ', 'δ(0, letter) = 1'],
-        ['Start state', 's₀', '0'],
-        ['Yes states', 'F', '{ 1 }']
+    { k: 'Animation', h: 'Run it on  2x', ic: '⛔',
+      run: { dia: ID(4.05), input: '2x', path: ['0', 'dead', 'dead'], ok: false, why: 'stuck in dead' },
+      tk: 'Dead state = a trap. Once inside, the answer is always No.',
+      ur: 'Dead state ek jaal hai: andar gaye to jawab hamesha No.',
+      n: { say: '2 is a digit: 0 goes to dead. Every letter keeps us in dead. Finished in dead: No.', ask: 'Can any word that starts with a digit get Yes?', ans: 'No. The dead state never lets go.', watch: 'Many books do not draw the dead state; arrows that are missing go to it.' } },
+
+    { k: 'Concept', h: 'Every machine has five parts', ic: '🧩',
+      tbl: { h: ['Part', 'In plain words', 'In the name machine'], r: [
+        ['States', 'the circles', '0, 1'],
+        ['Alphabet', 'letters the machine can read', 'letter, digit'],
+        ['Moves', 'the arrows', '0 —letter→ 1'],
+        ['Start state', 'where reading begins', '0'],
+        ['Yes states', 'the double circles', '1']
       ] },
-      tk: 'A machine = ( S, Σ, δ, s₀, F ).',
-      n: { say: 'Point to the drawing for each row. δ is just the arrow rule: δ(state, letter) = next state. The book writes FA = (S, Σ, δ, s₀, F). Exams ask for this 5-tuple.', ask: 'Can F have more than one state?', ans: 'Yes. F is a set, so a machine can have many double circles.', watch: 'Students write F = 1 instead of F = { 1 }.' } },
+      tk: 'Machine = states + alphabet + moves + start + Yes states.',
+      ur: 'Har machine ke 5 hissay: gole, letters, teer, start aur Yes gole.',
+      n: { say: 'The book writes these five as (S, Σ, δ, s0, F). Same five things, short names. Exams ask for this list.', ask: 'Can a machine have two Yes states?', ans: 'Yes. Any number of double circles is fine.', watch: 'Write the book names on the board only after the plain words.' } },
 
-    { k: 'Concept', h: 'DFA: only one road', ic: '🛤️', lang: '(a|b)*abb',
-      p: 'In a <b>DFA</b> each state has <b>exactly one</b> arrow for each letter.',
-      dia: DFA(4.15),
-      tk: 'L = (a|b)*abb: all strings of a and b that end in abb.',
-      n: { say: 'Build it click by click. First the straight road a, b, b to the double circle. Then the loops. Then the back arrows for when things go wrong. Ideas: 0 = nothing useful yet, 1 = saw a, 2 = saw ab, 3 = saw abb.', ask: 'How many arrows leave each state?', ans: 'Two, one for a and one for b. Exactly one per letter: that is what deterministic means.', watch: 'Count the arrows out of every state with the class.' } },
+    /* ---------- DFA ---------- */
+    { k: 'Concept', h: 'DFA: no guessing', ic: '🚦',
+      pts: [
+        ['🛤️', 'In a DFA, every state has exactly ONE arrow for each letter.'],
+        ['🚦', 'Like road signs: at every crossing you always know where to go.'],
+        ['⚡', 'So the computer never guesses. That makes it very fast.']
+      ],
+      tk: 'DFA = Deterministic Finite Automaton: one arrow per letter, no choices.',
+      ur: 'DFA mein har qadam pakka hota hai, koi andaaza nahi.',
+      n: { say: 'Deterministic = the next step is always decided. Our name machine is a DFA (with the dead state).', ask: 'What does D stand for?', ans: 'Deterministic.', watch: 'Keep the meaning: one arrow per letter per state.' } },
 
-    { k: 'Concept', h: 'The same DFA as a table', ic: '📋',
-      tbl: { h: ['State', 'on a', 'on b', 'Meaning'], r: [
-        ['0  (start)', '1', '0', 'nothing useful yet'],
+    { k: 'Example', h: 'Words that end in abb: the main road', ic: '🛣️', lang: '(a|b)*abb',
+      p: 'Goal: say Yes to every word that ends in abb.',
+      dia: { r: 0.45, start: '0',
+        states: [['0', 2.3, 4.0], ['1', 5.1, 4.0], ['2', 7.9, 4.0], ['3', 10.7, 4.0, true]],
+        notes: { '0': 'nothing yet', '1': 'just saw a', '2': 'just saw ab', '3': 'just saw abb' },
+        edges: [['0', '1', 'a', 0, 1], ['1', '2', 'b', 0, 2], ['2', '3', 'b', 0, 3]] },
+      tk: 'Each state remembers how much of abb we have just seen.',
+      ur: 'State 2 ka matlab: abhi abhi "ab" dekha hai. State 3: "abb" mil gaya.',
+      n: { say: 'Like the door lock: the code is a, b, b. Words like abb, aabb, babb all end here.', ask: 'Which state means "just saw ab"?', ans: 'State 2.', watch: 'This is not finished yet: some arrows are missing. Next slide.' } },
+
+    { k: 'Concept', h: 'A wrong letter? Go back', ic: '↩️', lang: '(a|b)*abb',
+      p: 'A DFA needs an arrow for every letter in every state.',
+      dia: DFA(4.0, [0, 1, 2]),
+      tk: 'b in state 0 → stay.  a after ab → back to 1 (we just saw a).',
+      ur: 'Ghalat letter aaye to machine peeche jaati hai, jitna sahi hissa bacha ho wahan.',
+      n: { say: 'Click 1: the loops. In 0, b does not help: stay. In 1, another a: we still just saw a. Click 2: the back arrows. From 2 and 3, a means we just saw a: go to 1. From 3, b means nothing useful: go to 0.', ask: 'How many arrows leave each state now?', ans: 'Two: one for a and one for b.', watch: 'Count arrows out of every state with the class.' } },
+
+    { k: 'Concept', h: 'The same machine as a table', ic: '📋',
+      tbl: { h: ['Now in', 'Read a', 'Read b', 'Meaning'], r: [
+        ['0  (start)', '1', '0', 'nothing yet'],
         ['1', '1', '2', 'just saw  a'],
         ['2', '1', '3', 'just saw  ab'],
         ['3  ◎', '1', '0', 'just saw  abb  → Yes']
       ] },
-      tk: 'Row = where you are. Column = letter you read. Cell = where you go.',
-      n: { say: 'Read one cell aloud: in state 2, read b, go to 3. The table and the drawing are the same machine. A computer stores the table.', ask: 'What is δ(3, a)?', ans: '1. After abb, reading a means the string now ends in a.', watch: 'Every cell must be filled in a DFA.' } },
+      tk: 'Row = where you are. Column = letter you read. Box = where you go.',
+      ur: 'Table aur drawing ek hi machine hain. Computer yeh table yaad rakhta hai.',
+      n: { say: 'Read one box aloud: in 2, read b, go to 3.', ask: 'In state 3, read a. Where do we go?', ans: '1.', watch: 'Every box must be filled in a DFA.' } },
 
-    { k: 'Animation', h: 'Run the DFA on  aabb', ic: '▶️',
-      run: { dia: DFA(4.25), input: 'aabb', path: ['0', '1', '1', '2', '3'], ok: true },
-      tk: 'aabb: 0 → 1 → 1 → 2 → 3. Stop in ◎ → Yes.',
-      n: { say: 'Before each click, ask the class: where do we go now? The second a keeps us in 1 because we have still just seen an a.', ask: 'What about aabba?', ans: 'From 3, reading a goes to 1. We stop in 1, not a double circle: No.', watch: 'Do not stop at 3 if letters are left.' } },
+    { k: 'Animation', h: 'Run it on  aabb', ic: '▶️',
+      run: { dia: DFA(4.05), input: 'aabb', path: ['0', '1', '1', '2', '3'], ok: true },
+      tk: 'aabb: 0 → 1 → 1 → 2 → 3. Stopped in a double circle → Yes.',
+      ur: 'aabb ke aakhir mein abb hai, is liye machine Yes kehti hai.',
+      n: { say: 'Ask before each click: where do we go now?', ask: 'Why does the second a stay in 1?', ans: 'We still just saw an a.', watch: 'Do not stop early if letters are left.' } },
 
-    { k: 'Example', h: 'Does the DFA say Yes?', ic: '✅',
-      test: { pat: 'the DFA for (a|b)*abb', cases: [
+    { k: 'Animation', h: 'Run it on  abab', ic: '⛔',
+      run: { dia: DFA(4.05), input: 'abab', path: ['0', '1', '2', '1', '2'], ok: false, why: 'stopped in 2' },
+      tk: 'abab does not end in abb, so the machine says No.',
+      ur: 'Aakhir mein double circle mein nahi ruke, is liye No.',
+      n: { say: 'a: 1. b: 2. a: back to 1. b: 2. Letters finished in 2, a plain circle: No.', ask: 'Add one letter to make it Yes.', ans: 'ababb: 2 reads b and goes to 3.', watch: 'Only the last state decides.' } },
+
+    { k: 'Example', h: 'Your turn: Yes or No?', ic: '✅',
+      test: { pat: 'ends in abb', cases: [
         ['abb', 1, '0 1 2 3: stop in ◎'],
         ['babb', 1, '0 0 1 2 3: stop in ◎'],
         ['ab', 0, 'stop in 2'],
         ['abba', 0, 'stop in 1', 3]
       ] },
       tk: 'Look only at the state where you stop.',
-      n: { say: 'Let pairs of students run each string on the table and compare.', ask: 'Give a long string that says Yes.', ans: 'Any string of a and b that ends in abb, like bababb.', watch: 'The verdict depends only on the last state.' } },
+      ur: 'Sirf aakhri state dekho: double circle = Yes, warna No.',
+      n: { say: 'Pairs: one reads letters, the other moves a finger on the table.', ask: 'Give a long word that says Yes.', ans: 'Any a/b word that ends in abb, like bababb.', watch: 'Students forget the last letter.' } },
 
-    { k: 'Concept', h: 'Running a DFA: three easy steps', ic: '🔁',
-      code: 's = start state\nfor each letter c of the input:\n    s = table[ s ][ c ]\nYes if s is a double circle, else No',
-      tk: 'One table look-up per letter: very fast.',
-      n: { say: 'This tiny loop is the heart of a real scanner. The speed does not depend on how long the pattern was, only on how long the input is.', ask: 'How many steps for an input of 1000 letters?', ans: '1000 look-ups, one per letter.', watch: 'Students think a long pattern makes the DFA slow. It does not.' } },
+    { k: 'Concept', h: 'How to run any DFA', ic: '👆',
+      steps: [
+        'Put your finger on the start state.',
+        'Read the next letter and follow its arrow.',
+        'Repeat until no letters are left.',
+        'On a double circle? Yes. Otherwise No.'
+      ],
+      tk: 'One quick look-up per letter: that is why a DFA is so fast.',
+      ur: 'Ungli start par rakho, har letter par teer follow karo, aakhir mein dekho.',
+      n: { say: 'This is exactly the loop inside a real scanner. 1000 letters = 1000 look-ups.', ask: 'Does a longer pattern make the DFA slower?', ans: 'No. Only a longer input does.', watch: 'Act it out with a finger on the board.' } },
 
-    { k: 'Concept', h: 'NFA: more than one road', ic: '🔀', lang: '(a|b)*abb',
-      p: 'In an <b>NFA</b>, one letter may have <b>two</b> roads.',
-      dia: { r: 0.45, start: '0',
-        states: [['0', 2.6, 4.25], ['1', 5.3, 4.25], ['2', 8.0, 4.25], ['3', 10.7, 4.25, true]],
-        edges: [['0', '0', 'a, b', 'up', 1], ['0', '1', 'a', 0, 2], ['1', '2', 'b', 0, 3], ['2', '3', 'b', 0, 3]] },
-      tk: 'Same language (a|b)*abb. NFA says Yes if ANY road ends in ◎.',
-      n: { say: 'From state 0, reading a, the machine may stay in 0 or jump to 1. It is like guessing when the last abb starts. Only 4 states and very easy to draw.', ask: 'A computer cannot guess. How does it run this?', ans: 'It follows all roads at the same time. That is two slides from now.', watch: 'An NFA says No only if every road fails.' } },
+    /* ---------- NFA ---------- */
+    { k: 'Concept', h: 'NFA: sometimes two roads', ic: '🔀', lang: '(a|b)*abb',
+      p: 'In an NFA, one letter may have two arrows.',
+      dia: NFA(4.15),
+      tk: 'NFA says Yes if ANY road ends in a double circle.',
+      ur: 'NFA mein ek letter par do raste ho sakte hain. Koi ek bhi Yes tak pohanche to Yes.',
+      n: { say: 'In state 0, reading a, we may stay in 0 or go to 1. Like a maze with two doors that have the same sign. Only 4 states, much easier to draw than the DFA.', ask: 'Same words as which machine?', ans: 'The DFA for words ending in abb.', watch: 'An NFA says No only if every road fails.' } },
 
-    { k: 'Concept', h: 'ε: a free move', ic: '🪂', lang: 'a',
-      p: 'An <b>ε arrow</b> moves without reading any letter.',
+    { k: 'Concept', h: 'ε: a free move', ic: '🛗', lang: 'a',
+      p: 'Like an escalator: you move without taking a step.',
       dia: { r: 0.5, start: '0',
         states: [['0', 3.0, 4.0], ['1', 6.5, 4.0], ['2', 10.0, 4.0, true]],
         edges: [['0', '1', 'ε', 0, 1], ['1', '2', 'a', 0, 2]] },
-      tk: 'ε = take the arrow for free. Only an NFA may have ε arrows.',
-      n: { say: 'Input a: start in 0, slide for free to 1, read a, reach 2: Yes. ε (epsilon) is the empty string from Session 4.', ask: 'Does this machine say Yes to the empty input?', ans: 'No. With no letters we can reach 1 for free, but not 2.', watch: 'Students think ε reads a space. It reads nothing.' } },
+      tk: 'An ε arrow reads no letter. Only an NFA may have ε arrows.',
+      ur: 'ε teer muft ki sawari hai: koi letter parhe baghair aage chale jao.',
+      n: { say: 'Word a: start in 0, ride free to 1, read a, reach 2: Yes. ε (epsilon) means empty: nothing is read.', ask: 'Does this machine say Yes to the empty word?', ans: 'No. Free ride reaches 1, but not 2.', watch: 'ε is not a space; it reads nothing.' } },
 
-    { k: 'Example', h: 'Run the NFA: keep a set', ic: '🧺',
-      tbl: { h: ['Read', 'Possible states', 'Why'], r: [
+    { k: 'Example', h: 'Run the NFA: keep a basket', ic: '🧺',
+      tbl: { h: ['Read', 'Basket (where we could be)', 'Why'], r: [
         ['(start)', '{ 0 }', 'we begin in 0'],
         ['a', '{ 0, 1 }', 'a: stay in 0 or go to 1'],
         ['b', '{ 0, 2 }', '0 stays, 1 goes to 2'],
-        ['b', '{ 0, 3 }', '3 is ◎ → Yes']
+        ['b', '{ 0, 3 }', '3 is a double circle → Yes']
       ] },
-      tk: 'Follow every road together: keep a set of states.',
-      n: { say: 'This runs the NFA from the last slide but one on the input abb. Instead of guessing, we keep all the states we could be in.', ask: 'What set do we get for input ab?', ans: '{ 0, 2 }. No 3 inside, so the answer is No.', watch: 'The answer is Yes if the final set contains at least one double circle.' } },
+      tk: 'Do not guess: follow every road together in one basket.',
+      ur: 'Andaaza lagane ke bajaye, sab raste ek saath chalo aur ek tokri mein rakho.',
+      n: { say: 'This runs the NFA (two slides back) on abb. The basket holds every state we could be in.', ask: 'Basket after ab?', ans: '{ 0, 2 }: no double circle, so No.', watch: 'Yes if the final basket has at least one double circle.' } },
 
     { k: 'Comparison', h: 'NFA or DFA?', ic: '⚖️',
       tbl: { h: ['Question', 'NFA', 'DFA'], r: [
         ['Roads per letter', 'zero, one or many', 'exactly one'],
         ['ε arrows', '✓ allowed', '✗ not allowed'],
-        ['Easy to build', '✓ yes', 'harder'],
+        ['Easy to draw', '✓ yes', 'harder'],
         ['Fast to run', 'slower', '✓ very fast']
       ] },
-      tk: 'Build an NFA (easy), then turn it into a DFA (fast).',
-      n: { say: 'Both kinds accept exactly the same patterns. The NFA is easy to make from a pattern; the DFA is fast to run. So Lex makes the NFA first and then turns it into a DFA.', ask: 'Can an NFA do something a DFA cannot?', ans: 'No. Every NFA can be turned into a DFA that accepts the same strings.', watch: 'Students think NFAs are more powerful. They are only easier to draw.' } },
+      tk: 'Draw an NFA (easy), then turn it into a DFA (fast). Same words accepted.',
+      ur: 'NFA banana aasan, DFA chalana tez. Dono bilkul same words accept karti hain.',
+      n: { say: 'Lex does both: makes an NFA from your pattern, then turns it into a DFA.', ask: 'Can an NFA accept words no DFA can?', ans: 'No. Every NFA has a DFA twin.', watch: 'NFAs are easier, not stronger.' } },
 
-    { k: 'Concept', h: 'Thompson: four building blocks', ic: '🧱',
-      blocks: [
-        { t: 'a', cap: 'one letter', r: 0.27, states: [['s', 1.9, 0.95], ['f', 3.7, 0.95, true]], edges: [['s', 'f', 'a', 0]] },
-        { t: 'ab', cap: 'then', r: 0.27, states: [['s', 1.6, 0.95], ['m', 2.85, 0.95], ['f', 4.1, 0.95, true]], edges: [['s', 'm', 'a', 0], ['m', 'f', 'b', 0]] },
-        { t: 'a | b', cap: 'or', r: 0.22, states: [['s', 1.35, 0.95], ['u1', 2.2, 0.45], ['u2', 3.15, 0.45], ['d1', 2.2, 1.45], ['d2', 3.15, 1.45], ['f', 4.0, 0.95, true]],
-          edges: [['s', 'u1', 'ε', 0], ['s', 'd1', 'ε', 0], ['u1', 'u2', 'a', 0], ['d1', 'd2', 'b', 0], ['u2', 'f', 'ε', 0], ['d2', 'f', 'ε', 0]] },
-        { t: 'a*', cap: 'repeat', r: 0.22, states: [['s', 1.3, 1.0], ['p', 2.2, 1.0], ['q', 3.1, 1.0], ['f', 4.0, 1.0, true]],
-          edges: [['s', 'p', 'ε', 0], ['p', 'q', 'a', 0], ['q', 'f', 'ε', 0], ['q', 'p', 'ε', 0.45], ['s', 'f', 'ε', -0.5]] }
+    /* ---------- Pattern to NFA ---------- */
+    { k: 'Idea', h: 'Pattern → machine: why?', ic: '🔧',
+      pts: [
+        ['✍️', 'A pattern like (a|b)*abb is easy for people to write.'],
+        ['🤖', 'A machine is easy for the computer to run.'],
+        ['🧱', 'So Lex turns the pattern into a machine, using four building blocks.']
       ],
-      tk: 'Any pattern is built by joining these four blocks.',
-      n: { say: 'Thompson\'s construction turns a pattern into an NFA. One block for a letter, then three ways to join blocks: then (one after the other), or (two paths with ε), repeat (an ε arrow back for "again" and one forward for "skip").', ask: 'In a*, which arrow lets us take zero a\'s?', ans: 'The lower ε arrow that skips straight from the start to the end.', watch: 'Each block has exactly one start and one end.' } },
+      tk: 'Learn the four blocks and you can turn ANY pattern into a machine.',
+      ur: 'Pattern insaan ke liye aasan, machine computer ke liye. Lex ek se doosra banata hai.',
+      n: { say: 'The method is called Thompson\'s construction. Four blocks: one letter, join, choose, repeat.', ask: 'Who writes the pattern, who runs the machine?', ans: 'We write the pattern; the computer runs the machine.', watch: 'Keep the four everyday pictures in mind: tile, train, fork, roundabout.' } },
 
-    { k: 'Example', h: 'Thompson for  (a|b)*abb', ic: '🏗️',
+    { k: 'Block 1', h: 'One letter:  a', ic: '🔲',
+      p: 'The smallest machine: read a and you are done.',
+      dia: { r: 0.5, start: 's', states: [['s', 4.0, 4.1], ['f', 8.8, 4.1, true]], edges: [['s', 'f', 'a', 0, 1]] },
+      tk: 'Every letter of a pattern becomes this tiny two-state machine.',
+      ur: 'Ek letter = do gole aur un ke beech ek teer.',
+      n: { say: 's = start, f = finish. Every block has exactly one start and one finish.', ask: 'Draw the block for b.', ans: 's —b→ ((f)).', watch: 'Small but important: every bigger block is made of these.' } },
+
+    { k: 'Block 2', h: 'Join:  ab  (one after the other)', ic: '🚃',
+      p: 'Like train coaches: join the end of a to the start of b.',
+      dia: { r: 0.5, start: '1', states: [['1', 2.8, 4.1], ['2', 6.6, 4.1], ['3', 10.4, 4.1, true]], edges: [['1', '2', 'a', 0, 1], ['2', '3', 'b', 0, 2]] },
+      tk: 'Join = first the a-machine, then the b-machine, in one line.',
+      ur: 'Pehle a, phir b: dono machines ko line mein jor do.',
+      n: { say: 'The finish of the a-block becomes the start of the b-block.', ask: 'How would abb look?', ans: 'Four states in a line: a, b, b.', watch: 'Order matters: ab is not ba.' } },
+
+    { k: 'Block 3', h: 'Choose:  a | b  (one or the other)', ic: '🍴',
+      p: 'Like a fork in the road: go up for a, or down for b.',
+      dia: { r: 0.4, start: '1',
+        states: [['1', 2.5, 4.0], ['2', 4.8, 3.1], ['3', 7.4, 3.1], ['4', 4.8, 4.95], ['5', 7.4, 4.95], ['6', 9.7, 4.0, true]],
+        edges: [['1', '2', 'ε', 0, 1], ['2', '3', 'a', 0, 1], ['3', '6', 'ε', 0, 1],
+                ['1', '4', 'ε', 0, 2], ['4', '5', 'b', 0, 2], ['5', '6', 'ε', 0, 2]] },
+      tk: 'Free ε arrows split the road, and join it again at the end.',
+      ur: 'Raasta do hisson mein: upar a, neeche b. Aakhir mein dono phir mil jaate hain.',
+      n: { say: 'Click 1: the upper road for a. Click 2: the lower road for b. ε arrows are free, so we can take either road.', ask: 'Which road does the word b take?', ans: 'The lower one: 1, 4, 5, 6.', watch: 'This is why an NFA is needed: there is a choice at state 1.' } },
+
+    { k: 'Block 4', h: 'Repeat:  a*  (zero or more times)', ic: '🔁',
+      p: 'Like a roundabout: go around again, or skip it.',
+      dia: { r: 0.45, start: '1',
+        states: [['1', 2.3, 4.0], ['2', 4.8, 4.0], ['3', 7.4, 4.0], ['4', 9.9, 4.0, true]],
+        edges: [['2', '3', 'a', 0, 0], ['1', '2', 'ε', 0, 0], ['3', '4', 'ε', 0, 0],
+                ['3', '2', 'ε again', 0.8, 1], ['1', '4', 'ε skip', -0.85, 2]] },
+      tk: 'Upper ε = do a again.  Lower ε = skip a completely (zero times).',
+      ur: 'Upar wala teer: dobara a. Neeche wala teer: a ko bilkul chhor do.',
+      n: { say: 'Click 1: the "again" arrow makes a loop. Click 2: the "skip" arrow lets the empty word through.', ask: 'Which words does a* accept?', ans: 'Empty, a, aa, aaa, …', watch: 'Students forget the skip arrow, so the empty word fails.' } },
+
+    { k: 'Example', h: 'Put the blocks together: (a|b)*abb', ic: '🏗️',
       dia: { r: 0.27, fs: 13, lfs: 14, start: '0',
-        states: [['2', 3.75, 3.3, false, 1], ['3', 4.75, 3.3, false, 1], ['4', 3.75, 4.9, false, 1], ['5', 4.75, 4.9, false, 1],
-                 ['1', 2.75, 4.1, false, 2], ['6', 5.75, 4.1, false, 2],
-                 ['0', 1.6, 4.1, false, 3], ['7', 7.0, 4.1, false, 3],
-                 ['8', 8.3, 4.1, false, 4], ['9', 9.6, 4.1, false, 4], ['10', 10.9, 4.1, true, 4]],
+        states: [['2', 3.75, 3.1, false, 1], ['3', 4.75, 3.1, false, 1], ['4', 3.75, 4.7, false, 1], ['5', 4.75, 4.7, false, 1],
+                 ['1', 2.75, 3.9, false, 2], ['6', 5.75, 3.9, false, 2],
+                 ['0', 1.6, 3.9, false, 3], ['7', 7.0, 3.9, false, 3],
+                 ['8', 8.3, 3.9, false, 4], ['9', 9.6, 3.9, false, 4], ['10', 10.9, 3.9, true, 4]],
         edges: [['2', '3', 'a', 0, 1], ['4', '5', 'b', 0, 1],
                 ['1', '2', 'ε', 0, 2], ['1', '4', 'ε', 0, 2], ['3', '6', 'ε', 0, 2], ['5', '6', 'ε', 0, 2],
-                ['0', '1', 'ε', 0, 3], ['6', '7', 'ε', 0, 3], ['6', '1', 'ε', 1.6, 3], ['0', '7', 'ε', -1.35, 3],
+                ['0', '1', 'ε', 0, 3], ['6', '7', 'ε', 0, 3], ['6', '1', 'ε', 1.5, 3], ['0', '7', 'ε', -1.2, 3],
                 ['7', '8', 'a', 0, 4], ['8', '9', 'b', 0, 4], ['9', '10', 'b', 0, 4]] },
-      tk: 'a | b, then repeat it, then a b b. Result: one NFA, 11 states.',
-      n: { say: 'Build it with the class in four clicks: the letters a and b; join them with or; add the repeat block; then add a, b, b at the end. State 10 is the only Yes state.', ask: 'Which arrow means "repeat (a|b) again"?', ans: 'The upper ε arrow from 6 back to 1.', watch: 'Do not try to make it look smart. Thompson NFAs are big but very regular.' } },
+      tk: 'Click by click: letters → choose a|b → repeat it → join a, b, b. One NFA, 11 states.',
+      ur: 'Chhote blocks jor kar poori machine ban gayi. Har click ek block.',
+      n: { say: 'Click 1: letter blocks a and b. Click 2: choose (a|b). Click 3: repeat (*). Click 4: join a, b, b at the end. State 10 is the only Yes state.', ask: 'Which arrow means "do (a|b) again"?', ans: 'The upper ε arrow from 6 back to 1.', watch: 'It looks big, but it is just the four blocks.' } },
 
-    { k: 'Concept', h: 'Two helpers for NFA → DFA', ic: '🧰',
-      tbl: { h: ['Helper', 'Meaning', 'Example (Thompson NFA)'], r: [
-        ['ε-closure( T )', 'all states you reach from T with free ε moves (T too)', 'ε-closure({0}) = {0,1,2,4,7}'],
-        ['move( T, a )', 'all states you reach from T by reading a', 'move({0,1,2,4,7}, a) = {3,8}']
+    /* ---------- NFA to DFA ---------- */
+    { k: 'Concept', h: 'Two helper words', ic: '🧰',
+      tbl: { h: ['Book name', 'Plain meaning', 'Example (escalator NFA)'], r: [
+        ['ε-closure', 'free slide: every state you reach by ε arrows only', '{0} → {0, 1}'],
+        ['move', 'step: every state one letter takes you to', '{0, 1} with a → {2}']
       ] },
-      tk: 'move = read one letter.  ε-closure = then slide for free.',
-      n: { say: 'Use the 11-state NFA. From 0, free ε arrows reach 1, 7 and then 2 and 4. So ε-closure({0}) = {0,1,2,4,7}. From those, reading a reaches 3 and 8.', ask: 'Is a state always in its own ε-closure?', ans: 'Yes. Taking zero free moves is allowed.', watch: 'After move, always take the ε-closure again.' } },
+      tk: 'Step with a letter, then always take the free slide.',
+      ur: 'Pehle letter ka qadam (move), phir muft wale ε teer (ε-closure).',
+      n: { say: 'Use the escalator machine: 0 —ε→ 1 —a→ 2. From 0 the free slide reaches 1, so ε-closure({0}) = {0, 1}. Reading a from {0, 1} reaches 2.', ask: 'Is a state always inside its own free slide?', ans: 'Yes. Taking zero free moves is allowed.', watch: 'After every step, take the free slide again.' } },
 
-    { k: 'Example', h: 'NFA → DFA: the subset table', ic: '🧮',
+    { k: 'Concept', h: 'NFA → DFA: the big idea', ic: '🧺',
+      steps: [
+        'One DFA state = one basket of NFA states.',
+        'Start basket = free slide from the NFA start.',
+        'For each letter: step, then free slide → the next basket.',
+        'Name each new basket A, B, C… Stop when nothing new appears.'
+      ],
+      tk: 'A basket that holds the NFA Yes state is a Yes state of the DFA.',
+      ur: 'DFA ki har state NFA states ki ek tokri hai. Nayi tokri = nayi state.',
+      n: { say: 'This is the "keep a basket" trick from the NFA run, done for every possible letter in advance. The method is called subset construction.', ask: 'Why does the result have no guessing?', ans: 'Each basket and letter gives exactly one next basket.', watch: 'Students forget the free slide after each step.' } },
+
+    { k: 'Example', h: 'The baskets for (a|b)*abb', ic: '🧮',
       tbl: { h: ['DFA state', 'NFA states inside', 'on a', 'on b'], r: [
         ['A  (start)', '{0,1,2,4,7}', 'B', 'C'],
         ['B', '{1,2,3,4,6,7,8}', 'B', 'D'],
@@ -204,21 +331,24 @@ module.exports = {
         ['D', '{1,2,4,5,6,7,9}', 'B', 'E'],
         ['E  ◎', '{1,2,4,5,6,7,10}', 'B', 'C']
       ] },
-      tk: 'Each DFA state is a SET of NFA states. E has 10 inside → Yes.',
-      n: { say: 'Start with A = ε-closure({0}). For each new set, compute move with a and with b, then the ε-closure. A new set gets a new letter. Stop when no new sets appear.', ask: 'Why is E a Yes state?', ans: 'Because it contains NFA state 10, the Yes state of the NFA. One Yes state inside is enough.', watch: 'Students mark a state Yes only if all its NFA states are Yes. One is enough.' } },
+      tk: 'E holds 10 (the NFA Yes state) → E is a Yes state.',
+      ur: 'E ki tokri mein 10 hai, jo NFA ki Yes state hai, is liye E bhi Yes.',
+      n: { say: 'Start: A = free slide from 0. Then for A with a, and A with b, and so on. Show one row slowly, then reveal the rest.', ask: 'Why is E a Yes state?', ans: 'It contains NFA state 10. One Yes state inside is enough.', watch: 'Do not demand that every state in the basket is a Yes state.' } },
 
     { k: 'Concept', h: 'Make the DFA smaller', ic: '🗜️',
       pts: [
-        ['🔍', 'A and C act the same: a → B, b → C, both are not ◎.'],
+        ['🔍', 'A and C act the same: a → B, b → C, and neither is a Yes state.'],
         ['🤝', 'So merge them into one state.'],
         ['✅', 'Result: 4 states, the same DFA we ran on aabb.']
       ],
-      tk: 'States that act the same can be merged.',
-      n: { say: 'This is called minimising the DFA. Fewer states means a smaller table inside the lexer. Show that A=0, B=1, D=2, E=3 matches the DFA from the start of the lecture.', ask: 'Can we merge B and D?', ans: 'No. On b, B goes to D but D goes to E, a Yes state. They act differently.', watch: 'Never merge a Yes state with a No state.' } },
+      tk: 'States that act exactly the same can be merged into one.',
+      ur: 'Jo states bilkul ek jaisa kaam karein, unhein mila kar ek bana do.',
+      n: { say: 'This is called minimising. A=0, B=1, D=2, E=3: the same as our DFA from the start.', ask: 'Can we merge B and D?', ans: 'No. On b, B goes to D but D goes to E (Yes).', watch: 'Never merge a Yes state with a non-Yes state.' } },
 
     { k: 'Summary', h: 'The whole journey', ic: '🗺️',
-      flow: [['Pattern', '(a|b)*abb'], ['NFA', 'by Thompson'], ['DFA', 'by subsets'], ['Small DFA', 'by merging']],
+      flow: [['Pattern', '(a|b)*abb'], ['NFA', 'four blocks'], ['DFA', 'baskets'], ['Small DFA', 'merge']],
       tk: 'Pattern → NFA → DFA → small DFA. Lex does all of this for us.',
-      n: { say: 'Point at each box and name the step aloud. This is exactly what Lex and Flex do inside: you write patterns, they give you a fast DFA.', ask: 'Which step makes the machine fast to run?', ans: 'NFA → DFA (the subset construction).', watch: 'Keep this slide up while students copy it.' } }
+      ur: 'Pattern se NFA, NFA se DFA, phir chhota DFA. Lex yeh sab khud karta hai.',
+      n: { say: 'Point at each box and name the step aloud.', ask: 'Which step removes the guessing?', ans: 'NFA → DFA (the baskets).', watch: 'Keep this slide up while students copy it.' } }
   ]
 };

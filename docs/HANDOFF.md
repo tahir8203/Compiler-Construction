@@ -253,3 +253,4 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - Build: `tools/s5-simple.js` (content) → `tools/s5-pptx.js` (pptxgenjs, state-diagram helper, moving ring) → `tools/ppt-animate.ps1` (generic animator with exit steps; needs PowerPoint).
 
 - v27: Session 5 deck shows the accepted language (L = ...) on slides 5, 8, 13 and 14.
+- v28: Session 5 deck rewritten easier: 35 slides, everyday examples, Roman Urdu line on every slide (`ur`), state notes, No-case runs, one slide per Thompson block.

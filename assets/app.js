@@ -207,7 +207,7 @@ function assessHTML(a){
 }
 
 /* lectures that have a PowerPoint file to download (web only) */
-const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=27'};
+const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=28'};
 function study(id){
   const s = sess(id); if(!s) return notFound();
   const prev=prevOf(s), next=nextOf(s);

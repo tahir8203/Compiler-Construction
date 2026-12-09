@@ -48,12 +48,14 @@ function content(kicker, title, sec) {
   return s;
 }
 const lead = (s, t) => t && s.addText(clean(t), { x: MX, y: 1.78, w: CW, h: 0.6, fontSize: 22, color: C.text1, valign: 'top', margin: 0, isTextBox: true, objectName: A0('fade', 'Lead', true) });
-function takeaway(s, t) {
+function takeaway(s, t, ur) {
   if (!t) return; step++;
-  s.addShape(RR, { x: MX, y: 5.98, w: CW, h: 0.76, rectRadius: 0.14, fill: { color: 'FFF3DC' }, line: { color: 'F2A541', width: 1.25 }, shadow: shadow(), objectName: A('zoom', 'Takeaway box') });
-  s.addText('!', { shape: OVAL, x: MX + 0.16, y: 6.1, w: 0.52, h: 0.52, fill: { color: C.accent2 }, color: C.background1, fontSize: 20, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('zoom', 'Takeaway mark') });
-  s.addText([{ text: 'Remember:  ', options: { bold: true, color: 'A8650A' } }, { text: clean(t), options: { color: C.text1 } }],
-    { x: MX + 0.85, y: 5.98, w: CW - 1.0, h: 0.76, fontSize: 20, valign: 'middle', margin: 0, isTextBox: true, objectName: A('zoom', 'Takeaway') });
+  const y = ur ? 5.64 : 5.98, h = ur ? 1.12 : 0.76;
+  s.addShape(RR, { x: MX, y, w: CW, h, rectRadius: 0.14, fill: { color: 'FFF3DC' }, line: { color: 'F2A541', width: 1.25 }, shadow: shadow(), objectName: A('zoom', 'Takeaway box') });
+  s.addText('!', { shape: OVAL, x: MX + 0.16, y: y + (h - 0.52) / 2, w: 0.52, h: 0.52, fill: { color: C.accent2 }, color: C.background1, fontSize: 20, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('zoom', 'Takeaway mark') });
+  const runs = [{ text: 'Remember:  ', options: { bold: true, color: 'A8650A' } }, { text: clean(t), options: { color: C.text1, breakLine: !!ur } }];
+  if (ur) runs.push({ text: 'Urdu:  ', options: { bold: true, color: C.accent1, fontSize: 17 } }, { text: clean(ur), options: { italic: true, color: C.accent1, fontSize: 17 } });
+  s.addText(runs, { x: MX + 0.85, y, w: CW - 1.0, h, fontSize: ur ? 19 : 20, valign: 'middle', margin: 0, paraSpaceAfter: ur ? 4 : 0, isTextBox: true, objectName: A('zoom', 'Takeaway') });
 }
 
 const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Read|Possible states|NFA states inside|on a|on b|Helper)$/;
@@ -157,6 +159,7 @@ function diagram(s, d, o = {}) {
     const q = P[st[0]], lc = q.dead ? '9AA9B0' : INK;
     s.addText(st[0], { shape: OVAL, x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r, fill: { color: q.dead ? 'EEF1F3' : 'FFFFFF' }, line: { color: lc, width: 2.25, dashType: q.dead ? 'dash' : 'solid' }, color: q.dead ? '7A8A91' : '0E2433', fontSize: fs, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: nm(q.g, 'zoom', 'State ' + st[0], true) });
     if (q.acc) s.addShape(OVAL, { x: q.x - r + 0.07, y: q.y - r + 0.07, w: 2 * r - 0.14, h: 2 * r - 0.14, line: { color: lc, width: 1.5 }, objectName: nm(q.g, 'zoom', `State ${st[0]} inner`) });
+    if (d.notes && d.notes[st[0]]) s.addText(d.notes[st[0]], { x: q.x - 1.2, y: q.y + r + 0.08, w: 2.4, h: 0.36, fontSize: 15, italic: true, color: C.accent6, align: 'center', valign: 'top', margin: 0, isTextBox: true, objectName: nm(q.g, 'fade', `State ${st[0]} note`, true) });
   });
   d.edges.forEach((e, i) => {
     const a = P[e[0]], b = P[e[1]], g = e[4] || 0, bend = e[3], lab = e[2], dash = b.dead;
@@ -172,8 +175,9 @@ function diagram(s, d, o = {}) {
       let perp = { x: dir.y, y: -dir.x }; if (perp.y > 0) perp = { x: -perp.x, y: -perp.y };
       if (!bend) {
         arrow(s, { x: a.x + dir.x * r, y: a.y + dir.y * r }, { x: b.x - dir.x * (r + 0.02), y: b.y - dir.y * (r + 0.02) }, null, null, nm(g, 'wipe', `Edge ${i + 1}`), dash);
-        const off = Math.abs(dir.y) > 0.95 ? 0.08 + lw / 2 : 0.24;
-        L = { x: (a.x + b.x) / 2 + perp.x * off, y: (a.y + b.y) / 2 + perp.y * off };
+        const off = Math.abs(dir.y) > 0.95 ? 0.08 + lw / 2 : 0.24 + Math.abs(dir.x * dir.y) * lw;
+        const side = e[5] === 'below' ? -1 : 1;
+        L = { x: (a.x + b.x) / 2 + perp.x * off * side, y: (a.y + b.y) / 2 + perp.y * off * side };
       } else {
         const sgn = Math.sign(bend), t = 0.6, c = Math.cos(t), sn = Math.sin(t);
         const d0 = unit(dir.x * c + perp.x * sgn * sn, dir.y * c + perp.y * sgn * sn), d1 = unit(-dir.x * c + perp.x * sgn * sn, -dir.y * c + perp.y * sgn * sn);
@@ -200,7 +204,7 @@ function run(s, R) {
     ring(R.path[k], `A|${k}|zoom|Ring ${k}` + (k < n ? `|${k + 1}` : ''));
   }
   const vx = tx + n * (bw + 0.08) + 0.35;
-  s.addText(R.ok ? '✓ Yes: stopped in a double circle' : '✗ No', { shape: RR, rectRadius: 0.22, x: vx, y: 2.04, w: R.ok ? 4.3 : 1.4, h: 0.46, fill: { color: R.ok ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${n}a|zoom|Verdict` });
+  s.addText(R.ok ? '✓ Yes: stopped in a double circle' : '✗ No: ' + (R.why || 'not a double circle'), { shape: RR, rectRadius: 0.22, x: vx, y: 2.04, w: R.ok ? 4.3 : 3.2, h: 0.46, fill: { color: R.ok ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${n}a|zoom|Verdict` });
   step = n;
 }
 /* Thompson's building blocks: a 2 x 2 grid of cards, one click each */
@@ -235,7 +239,7 @@ N.slides.forEach((x, i) => {
   s = content(x.k, x.h, N.sections[N.sectionOf(i)]);
   lead(s, x.p);
   if (x.lang) langBox(s, x.lang);
-  const y = x.p ? 2.5 : 1.95, hMax = 5.85 - y;
+  const y = x.p ? 2.5 : 1.95, hMax = 5.5 - y;
   if (x.run) run(s, x.run);
   else if (x.blocks) blocks(s, x.blocks);
   else if (x.dia) diagram(s, x.dia);
@@ -243,8 +247,9 @@ N.slides.forEach((x, i) => {
   else if (x.test) tester(s, x.test, y, hMax);
   else if (x.tbl) table(s, x.tbl, y, hMax);
   else if (x.code) code(s, x.code, y, hMax);
-  else if (x.pts) points(s, x.pts, y + 0.2, false, 5.8);
-  takeaway(s, x.tk);
+  else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);
+  else if (x.steps) points(s, x.steps, y + 0.1, true, 5.5);
+  takeaway(s, x.tk, x.ur);
   s.addNotes(notesOf(x.n));
 });
 
