@@ -70,8 +70,8 @@ module.exports = {
       tk: 'Circle, double circle, arrow, start: that is the whole language.',
       n: { say: 'The double circle is also called an accepting or final state. If the input ends while we are in a double circle, the answer is Yes.', ask: 'If we pass a double circle in the middle and leave it, is it Yes?', ans: 'No. Only where we stop at the end counts.', watch: 'Students say Yes as soon as they touch a double circle.' } },
 
-    { k: 'Example', h: 'First machine: identifiers', ic: '🪪',
-      dia: ID(3.25),
+    { k: 'Example', h: 'First machine: identifiers', ic: '🪪', lang: 'letter ( letter | digit )*',
+      dia: ID(4.0),
       tk: 'First a letter, then letters or digits. A digit first → dead.',
       n: { say: 'This is the pattern letter ( letter | digit )* from last lecture, drawn as a machine. The grey dead state is a trap: once you fall in, the answer is No.', ask: 'Why is state 0 not a double circle?', ans: 'An identifier needs at least one letter. With no input we stay in 0, so the answer must be No.', watch: 'Students draw the loop on state 0. The loop belongs on state 1.' } },
 
@@ -91,10 +91,10 @@ module.exports = {
       tk: 'A machine = ( S, Σ, δ, s₀, F ).',
       n: { say: 'Point to the drawing for each row. δ is just the arrow rule: δ(state, letter) = next state. The book writes FA = (S, Σ, δ, s₀, F). Exams ask for this 5-tuple.', ask: 'Can F have more than one state?', ans: 'Yes. F is a set, so a machine can have many double circles.', watch: 'Students write F = 1 instead of F = { 1 }.' } },
 
-    { k: 'Concept', h: 'DFA: only one road', ic: '🛤️',
+    { k: 'Concept', h: 'DFA: only one road', ic: '🛤️', lang: '(a|b)*abb',
       p: 'In a <b>DFA</b> each state has <b>exactly one</b> arrow for each letter.',
       dia: DFA(4.15),
-      tk: 'This DFA says Yes to strings that end in abb.',
+      tk: 'L = (a|b)*abb: all strings of a and b that end in abb.',
       n: { say: 'Build it click by click. First the straight road a, b, b to the double circle. Then the loops. Then the back arrows for when things go wrong. Ideas: 0 = nothing useful yet, 1 = saw a, 2 = saw ab, 3 = saw abb.', ask: 'How many arrows leave each state?', ans: 'Two, one for a and one for b. Exactly one per letter: that is what deterministic means.', watch: 'Count the arrows out of every state with the class.' } },
 
     { k: 'Concept', h: 'The same DFA as a table', ic: '📋',
@@ -127,15 +127,15 @@ module.exports = {
       tk: 'One table look-up per letter: very fast.',
       n: { say: 'This tiny loop is the heart of a real scanner. The speed does not depend on how long the pattern was, only on how long the input is.', ask: 'How many steps for an input of 1000 letters?', ans: '1000 look-ups, one per letter.', watch: 'Students think a long pattern makes the DFA slow. It does not.' } },
 
-    { k: 'Concept', h: 'NFA: more than one road', ic: '🔀',
+    { k: 'Concept', h: 'NFA: more than one road', ic: '🔀', lang: '(a|b)*abb',
       p: 'In an <b>NFA</b>, one letter may have <b>two</b> roads.',
       dia: { r: 0.45, start: '0',
         states: [['0', 2.6, 4.25], ['1', 5.3, 4.25], ['2', 8.0, 4.25], ['3', 10.7, 4.25, true]],
         edges: [['0', '0', 'a, b', 'up', 1], ['0', '1', 'a', 0, 2], ['1', '2', 'b', 0, 3], ['2', '3', 'b', 0, 3]] },
-      tk: 'NFA says Yes if ANY road ends in ◎.',
+      tk: 'Same language (a|b)*abb. NFA says Yes if ANY road ends in ◎.',
       n: { say: 'From state 0, reading a, the machine may stay in 0 or jump to 1. It is like guessing when the last abb starts. Only 4 states and very easy to draw.', ask: 'A computer cannot guess. How does it run this?', ans: 'It follows all roads at the same time. That is two slides from now.', watch: 'An NFA says No only if every road fails.' } },
 
-    { k: 'Concept', h: 'ε: a free move', ic: '🪂',
+    { k: 'Concept', h: 'ε: a free move', ic: '🪂', lang: 'a',
       p: 'An <b>ε arrow</b> moves without reading any letter.',
       dia: { r: 0.5, start: '0',
         states: [['0', 3.0, 4.0], ['1', 6.5, 4.0], ['2', 10.0, 4.0, true]],

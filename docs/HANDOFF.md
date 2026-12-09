@@ -251,3 +251,5 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v26 (2026-12-09): Session 5 PowerPoint
 - New `assets/downloads/Session-05-Finite-Automata.pptx` (24 slides, 602 animations, beginner wording), linked via `PPTX[5]` in app.js.
 - Build: `tools/s5-simple.js` (content) → `tools/s5-pptx.js` (pptxgenjs, state-diagram helper, moving ring) → `tools/ppt-animate.ps1` (generic animator with exit steps; needs PowerPoint).
+
+- v27: Session 5 deck shows the accepted language (L = ...) on slides 5, 8, 13 and 14.

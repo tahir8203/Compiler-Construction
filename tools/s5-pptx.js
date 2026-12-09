@@ -115,6 +115,14 @@ function tester(s, t, y, hMax) {
   });
 }
 
+/* the language the machine accepts, in a dark pill at the top right */
+function langBox(s, L) {
+  const w = Math.max(3.4, 1.85 + (L.length + 4) * 0.185), x = W - MX - w;
+  s.addShape(RR, { x, y: 1.74, w, h: 0.6, rectRadius: 0.14, fill: { color: C.accent5 }, shadow: shadow(), objectName: A0('zoom', 'Language box', true) });
+  s.addText([{ text: 'LANGUAGE   ', options: { color: C.accent2, bold: true, fontSize: 13, charSpacing: 2 } }, { text: 'L = ' + L, options: { fontFace: MONO, bold: true, color: C.background1, fontSize: 21 } }],
+    { x: x + 0.25, y: 1.74, w: w - 0.3, h: 0.6, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('zoom', 'Language') });
+}
+
 /* ---------- state diagrams ---------- */
 /* one arrow (straight, quadratic or cubic) as a custom shape with an arrow head at the end */
 function arrow(s, p0, p1, c1, c2, name, dash) {
@@ -226,6 +234,7 @@ N.sections.concat(['Finish']).forEach(t => pres.addSection({ title: t }));
 N.slides.forEach((x, i) => {
   s = content(x.k, x.h, N.sections[N.sectionOf(i)]);
   lead(s, x.p);
+  if (x.lang) langBox(s, x.lang);
   const y = x.p ? 2.5 : 1.95, hMax = 5.85 - y;
   if (x.run) run(s, x.run);
   else if (x.blocks) blocks(s, x.blocks);
