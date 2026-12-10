@@ -198,13 +198,17 @@ function run(s, R) {
   [...R.input].forEach((ch, k) => s.addText(ch, { shape: RR, rectRadius: 0.06, x: tx + k * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, color: C.text1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('fade', 'Letter ' + (k + 1)) }));
   const P = diagram(s, R.dia, { still: true }), r = R.dia.r;
   const ring = (id, nm) => { const q = P[id]; s.addShape(OVAL, { x: q.x - r - 0.11, y: q.y - r - 0.11, w: 2 * r + 0.22, h: 2 * r + 0.22, line: { color: AMBER, width: 5 }, objectName: nm }); };
-  ring(R.path[0], `A|0a|zoom|Ring 0|1`);
+  const ids = p => Array.isArray(p) ? p : [p], bx = tx + n * (bw + 0.08) + 0.35;
+  const basket = (k, nm) => s.addText('Basket = { ' + ids(R.path[k]).join(', ') + ' }', { shape: RR, rectRadius: 0.1, x: bx, y: 2.0, w: 3.0, h: 0.54, fill: { color: C.accent1 }, color: C.background1, fontFace: MONO, fontSize: 19, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: nm });
+  ids(R.path[0]).forEach((id, j) => ring(id, `A|0a|zoom|Ring 0 ${id}|1`));
+  if (R.basket) basket(0, 'A|0a|zoom|Basket 0|1');
   for (let k = 1; k <= n; k++) {
     s.addText(R.input[k - 1], { shape: RR, rectRadius: 0.06, x: tx + (k - 1) * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: AMBER }, color: C.background1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${k}|zoom|Read ${k}` });
-    ring(R.path[k], `A|${k}|zoom|Ring ${k}` + (k < n ? `|${k + 1}` : ''));
+    ids(R.path[k]).forEach(id => ring(id, `A|${k}|zoom|Ring ${k} ${id}` + (k < n ? `|${k + 1}` : '')));
+    if (R.basket) basket(k, `A|${k}|zoom|Basket ${k}` + (k < n ? `|${k + 1}` : ''));
   }
-  const vx = tx + n * (bw + 0.08) + 0.35;
-  s.addText(R.ok ? '✓ Yes: stopped in a double circle' : '✗ No: ' + (R.why || 'not a double circle'), { shape: RR, rectRadius: 0.22, x: vx, y: 2.04, w: R.ok ? 4.3 : 3.2, h: 0.46, fill: { color: R.ok ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${n}a|zoom|Verdict` });
+  const vx = R.basket ? bx + 3.2 : bx;
+  s.addText(R.text || (R.ok ? '✓ Yes: stopped in a double circle' : '✗ No: ' + (R.why || 'not a double circle')), { shape: RR, rectRadius: 0.22, x: vx, y: 2.04, w: R.ok ? 4.3 : 3.2, h: 0.46, fill: { color: R.ok ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${n}a|zoom|Verdict` });
   step = n;
 }
 /* Thompson's building blocks: a 2 x 2 grid of cards, one click each */
@@ -241,6 +245,7 @@ N.slides.forEach((x, i) => {
   if (x.lang) langBox(s, x.lang);
   const y = x.p ? 2.5 : 1.95, hMax = 5.5 - y;
   if (x.run) run(s, x.run);
+  else if (x.dia && x.tbl) { diagram(s, x.dia); table(s, x.tbl, x.tblY, 5.5 - x.tblY); }
   else if (x.blocks) blocks(s, x.blocks);
   else if (x.dia) diagram(s, x.dia);
   else if (x.flow) flow(s, x.flow, 3.05);
