@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Automata Lab · Session 5 · Compiler Construction</title>
+<meta name="description" content="Type a word and watch a DFA or NFA read it in 3D, one letter at a time.">
+<style>
+  :root { --ink:#0E2433; --teal:#0F6A7A; --amber:#F2A541; --green:#2E9E6B; --red:#D64545; --card:rgba(255,255,255,.92); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: Calibri, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #081C33; overflow: hidden; }
+  #scene { position: fixed; inset: 0; }
+  .panel { position: fixed; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(6px); }
+  #top { top: 14px; left: 14px; padding: 14px 16px; width: min(400px, calc(100vw - 28px)); }
+  #top h1 { margin: 0 0 2px; font-size: 20px; }
+  #top .sub { margin: 0 0 10px; font-size: 13px; color: #5B7C88; }
+  label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5B7C88; margin: 8px 0 4px; }
+  select, input[type=text] { width: 100%; font: inherit; font-size: 17px; padding: 7px 10px; border: 1.5px solid #C9DCE1; border-radius: 10px; background: #fff; color: var(--ink); }
+  input[type=text] { font-family: "Courier New", monospace; font-weight: 700; letter-spacing: .1em; }
+  .lang { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-family: "Courier New", monospace; font-weight: 700; font-size: 15px; }
+  .lang b { color: var(--amber); font-family: Calibri, sans-serif; font-size: 11px; letter-spacing: .15em; margin-right: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { border: 0; border-radius: 999px; padding: 4px 11px; font: 700 14px "Courier New", monospace; background: #E8F3F5; color: var(--teal); cursor: pointer; }
+  .chip:hover { background: #d4ecef; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { flex: 1; border: 0; border-radius: 10px; padding: 9px 6px; font: 700 15px Calibri, sans-serif; cursor: pointer; background: #E8F3F5; color: var(--teal); }
+  .btn.pri { background: var(--teal); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .speed { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #5B7C88; }
+  .speed input { flex: 1; }
+  #bottom { left: 50%; transform: translateX(-50%); bottom: 14px; padding: 12px 16px; width: min(900px, calc(100vw - 28px)); }
+  .tape { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tape .lbl { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #5B7C88; margin-right: 6px; }
+  .cell { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font: 700 20px "Courier New", monospace; background: #fff; border: 1.5px solid #C9DCE1; transition: all .25s; }
+  .cell.done { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .cell.now { transform: translateY(-4px); box-shadow: 0 0 0 3px rgba(242,165,65,.45); }
+  .basket { margin-left: auto; padding: 6px 12px; border-radius: 10px; background: var(--teal); color: #fff; font: 700 16px "Courier New", monospace; }
+  #say { margin-top: 10px; font-size: 18px; font-weight: 700; min-height: 24px; }
+  #urdu { margin-top: 2px; font-size: 15px; font-style: italic; color: var(--teal); min-height: 20px; }
+  #verdict { display: inline-block; margin-top: 8px; padding: 5px 14px; border-radius: 999px; font-weight: 700; color: #fff; font-size: 16px; visibility: hidden; }
+  #verdict.yes { background: var(--green); visibility: visible; }
+  #verdict.no { background: var(--red); visibility: visible; }
+  #help { top: 14px; right: 14px; padding: 10px 14px; font-size: 13px; max-width: 250px; }
+  #help b { color: var(--teal); }
+  .key { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  a.back { color: var(--teal); font-weight: 700; text-decoration: none; font-size: 13px; }
+  @media (max-width: 760px) { #help { display: none; } #top { width: calc(100vw - 28px); } #say { font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .cell { transition: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<div class="panel" id="top">
+  <h1>🧊 3D Automata Lab</h1>
+  <p class="sub">Session 5 · Type a word and watch the machine read it. <a class="back" href="index.html#/s/5">← Back to Session 5</a></p>
+  <label for="machine">Machine</label>
+  <select id="machine">
+    <option value="dfa">DFA: words that end in abb (4 states)</option>
+    <option value="nfa">NFA: words that end in abb (4 states)</option>
+    <option value="thompson">Thompson NFA for (a|b)*abb (11 states, ε arrows)</option>
+    <option value="ident">DFA: names (letter, then letters or digits)</option>
+  </select>
+  <div class="lang" id="lang"></div>
+  <label for="word">Word</label>
+  <input type="text" id="word" value="abb" autocomplete="off" spellcheck="false">
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="btn" id="reset">⟲ Reset</button>
+    <button class="btn pri" id="step">Next letter ▶</button>
+    <button class="btn" id="play">▶▶ Play all</button>
+  </div>
+  <div class="speed">Slow <input type="range" id="speed" min="0.4" max="2.5" step="0.1" value="1"> Fast</div>
+</div>
+
+<div class="panel" id="help">
+  <b>How to read it</b>
+  <div class="key"><span class="dot" style="background:#fff;border:2px solid #0F6A7A"></span> state</div>
+  <div class="key"><span class="dot" style="background:#fff;border:4px double #0F6A7A"></span> Yes state (double ring)</div>
+  <div class="key"><span class="dot" style="border:3px solid #F2A541"></span> orange ring = active now</div>
+  <div class="key"><span class="dot" style="background:#F2A541"></span> spark = a move along an arrow</div>
+  <div style="margin-top:6px">Drag to turn the view, scroll to zoom.</div>
+</div>
+
+<div class="panel" id="bottom">
+  <div class="tape"><span class="lbl">INPUT</span><span id="cells"></span><span class="basket" id="basket">{ 0 }</span></div>
+  <div id="say"></div>
+  <div id="urdu"></div>
+  <span id="verdict"></span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- the machines (x, y in slide units; bend > 0 curves up) ---------- */
+const MACHINES = {
+  dfa: { lang: '(a|b)*abb', alphabet: 'ab', r: 0.45, start: '0', examples: ['abb', 'aabb', 'babb', 'abab', 'abba'],
+    states: [['0', 0, 0], ['1', 2.8, 0], ['2', 5.6, 0], ['3', 8.4, 0, true]],
+    edges: [['0', '1', 'a', 0], ['1', '2', 'b', 0], ['2', '3', 'b', 0], ['0', '0', 'b', 'loop'], ['1', '1', 'a', 'loop'],
+            ['2', '1', 'a', 0.55], ['3', '1', 'a', 1.15], ['3', '0', 'b', -1.1]] },
+  nfa: { lang: '(a|b)*abb', alphabet: 'ab', r: 0.45, start: '0', examples: ['abb', 'babb', 'abababb', 'ab', 'abba'],
+    states: [['0', 0, 0], ['1', 2.8, 0], ['2', 5.6, 0], ['3', 8.4, 0, true]],
+    edges: [['0', '0', 'a,b', 'loop'], ['0', '1', 'a', 0], ['1', '2', 'b', 0], ['2', '3', 'b', 0]] },
+  thompson: { lang: '(a|b)*abb', alphabet: 'ab', r: 0.3, start: '0', examples: ['abb', 'baabb', 'aabb', 'ab', 'bbb'],
+    states: [['0', 0, 0], ['1', 1.2, 0], ['2', 2.3, 0.85], ['3', 3.4, 0.85], ['4', 2.3, -0.85], ['5', 3.4, -0.85], ['6', 4.5, 0],
+             ['7', 5.8, 0], ['8', 7.1, 0], ['9', 8.4, 0], ['10', 9.7, 0, true]],
+    edges: [['0', '1', 'ε', 0], ['1', '2', 'ε', 0], ['1', '4', 'ε', 0], ['2', '3', 'a', 0], ['4', '5', 'b', 0], ['3', '6', 'ε', 0], ['5', '6', 'ε', 0],
+            ['6', '1', 'ε', 1.45], ['0', '7', 'ε', -1.5], ['6', '7', 'ε', 0], ['7', '8', 'a', 0], ['8', '9', 'b', 0], ['9', '10', 'b', 0]] },
+  ident: { lang: 'letter ( letter | digit )*', alphabet: 'ld', r: 0.45, start: '0', examples: ['x2', 'count', 'a1b2', '2x', '9'],
+    states: [['0', 0, 0], ['1', 4.2, 0, true], ['dead', 2.1, -1.6]],
+    edges: [['0', '1', 'letter', 0], ['1', '1', 'letter,digit', 'loop'], ['0', 'dead', 'digit', 0], ['dead', 'dead', 'letter,digit', 'loopdown']] }
+};
+const kindOf = (m, ch) => m.alphabet === 'ld' ? (/[a-z_]/i.test(ch) ? 'letter' : /[0-9]/.test(ch) ? 'digit' : null) : ch;
+const labelsOf = e => e[2].split(',').map(t => t.trim());
+
+/* ---------- three.js scene ---------- */
+const host = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a2238);
+scene.fog = new THREE.Fog(0x0a2238, 18, 40);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(4, 8, 10); scene.add(sun);
+const glow = new THREE.PointLight(0x58d0dc, 30, 30); glow.position.set(-4, -3, 6); scene.add(glow);
+
+/* soft star dust in the background */
+{
+  const g = new THREE.BufferGeometry(), n = 500, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - 0.5) * 60; p[i * 3 + 1] = (Math.random() - 0.5) * 40; p[i * 3 + 2] = -6 - Math.random() * 20; }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x7fd3dc, size: 0.06, transparent: true, opacity: 0.6 })));
+}
+
+function textSprite(text, { size = 0.5, color = '#0E2433', bg = null, bold = true, mono = false } = {}) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), fs = 96;
+  const font = `${bold ? '700 ' : ''}${fs}px ${mono ? '"Courier New", monospace' : 'Calibri, "Segoe UI", sans-serif'}`;
+  x.font = font; const w = Math.ceil(x.measureText(text).width) + 40;
+  c.width = w; c.height = 140; x.font = font;
+  if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 10, w, 120, 40); x.fill(); }
+  x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, 72);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
+  s.scale.set(size * w / 140, size, 1);
+  return s;
+}
+
+const COLORS = { tube: 0x0F6A7A, hot: 0xF2A541, eps: 0x7fa6b0 };
+let world = null, M = null, P = {}, E = [], rings = {};
+
+function build(key) {
+  if (world) { scene.remove(world); world.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.(); }); }
+  world = new THREE.Group(); scene.add(world); M = MACHINES[key]; P = {}; E = []; rings = {};
+  const r = M.r, xs = M.states.map(s => s[1]), ys = M.states.map(s => s[2]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  M.states.forEach(([id, x, y, acc]) => {
+    const pos = new THREE.Vector3(x - cx, y - cy, 0);
+    const dead = id === 'dead';
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), new THREE.MeshStandardMaterial({ color: dead ? 0xcfd8dc : 0xffffff, roughness: 0.35, metalness: 0.05 }));
+    ball.position.copy(pos); world.add(ball);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 1.02, r * 0.07, 12, 60), new THREE.MeshStandardMaterial({ color: dead ? 0x9aa9b0 : COLORS.tube }));
+    rim.position.copy(pos); world.add(rim);
+    if (acc) { const inner = new THREE.Mesh(new THREE.TorusGeometry(r * 1.22, r * 0.06, 12, 60), new THREE.MeshStandardMaterial({ color: COLORS.tube })); inner.position.copy(pos); world.add(inner); }
+    const lab = textSprite(id, { size: r * (id.length > 2 ? 0.55 : 0.85), color: dead ? '#6b7c83' : '#0E2433' }); lab.position.set(pos.x, pos.y, r + 0.05); world.add(lab);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.55, r * 0.13, 16, 70), new THREE.MeshStandardMaterial({ color: COLORS.hot, emissive: COLORS.hot, emissiveIntensity: 0.6 }));
+    ring.position.copy(pos); ring.scale.setScalar(0.001); ring.visible = false; world.add(ring);
+    P[id] = { pos, r, acc }; rings[id] = { mesh: ring, on: false, k: 0 };
+  });
+  /* start arrow */
+  const s0 = P[M.start].pos; addArrow(new THREE.LineCurve3(new THREE.Vector3(s0.x - r - 1.1, s0.y, 0), new THREE.Vector3(s0.x - r - 0.05, s0.y, 0)), COLORS.tube);
+  const st = textSprite('start', { size: 0.32, color: '#cfe8ec' }); st.position.set(s0.x - r - 0.6, s0.y + 0.3, 0); world.add(st);
+  /* edges */
+  M.edges.forEach(e => {
+    const a = P[e[0]].pos, b = P[e[1]].pos, bend = e[3], eps = e[2] === 'ε';
+    let curve, lp;
+    if (bend === 'loop' || bend === 'loopdown') {
+      const sg = bend === 'loop' ? 1 : -1, h = r + 1.0;
+      curve = new THREE.CubicBezierCurve3(new THREE.Vector3(a.x - r * 0.5, a.y + sg * r * 0.85, 0), new THREE.Vector3(a.x - r * 1.5, a.y + sg * h, 0.4),
+                                          new THREE.Vector3(a.x + r * 1.5, a.y + sg * h, 0.4), new THREE.Vector3(a.x + r * 0.5, a.y + sg * r * 0.88, 0));
+      lp = new THREE.Vector3(a.x, a.y + sg * (h * 0.78 + 0.3), 0.3);
+    } else {
+      const dir = b.clone().sub(a).normalize();
+      let perp = new THREE.Vector3(-dir.y, dir.x, 0); if (perp.y < 0 || (perp.y === 0 && perp.x > 0)) perp.negate();
+      if (!bend) {
+        const p0 = a.clone().addScaledVector(dir, r * 1.05), p1 = b.clone().addScaledVector(dir, -r * 1.12);
+        curve = new THREE.LineCurve3(p0, p1);
+        lp = p0.clone().add(p1).multiplyScalar(0.5).addScaledVector(perp, 0.28 + Math.abs(dir.x * dir.y) * 0.3);
+      } else {
+        const mid = a.clone().add(b).multiplyScalar(0.5), ctrl = mid.clone().addScaledVector(perp, 2 * bend); ctrl.z = 0.5 * Math.sign(bend);
+        const p0 = a.clone().add(ctrl.clone().sub(a).setZ(0).normalize().multiplyScalar(r * 1.05));
+        const p1 = b.clone().add(ctrl.clone().sub(b).setZ(0).normalize().multiplyScalar(r * 1.12));
+        curve = new THREE.QuadraticBezierCurve3(p0, ctrl, p1);
+        lp = curve.getPoint(0.5).addScaledVector(perp, 0.3 * Math.sign(bend));
+      }
+    }
+    const tube = addArrow(curve, eps ? COLORS.eps : COLORS.tube);
+    const lab = textSprite(e[2].replace(',', ', '), { size: M.r < 0.4 ? 0.32 : 0.38, color: eps ? '#cfe8ec' : '#F2A541', mono: true }); lab.position.copy(lp); world.add(lab);
+    E.push({ e, curve, tube });
+  });
+  /* camera fits the machine */
+  fitCamera();
+}
+function fitCamera() {
+  if (!M) return;
+  const xs = M.states.map(s => s[1]), ys = M.states.map(s => s[2]), tan = Math.tan(THREE.MathUtils.degToRad(22.5));
+  const w = Math.max(...xs) - Math.min(...xs) + 3.4, h = Math.max(...ys) - Math.min(...ys) + 3.6;
+  const wide = innerWidth > 760, k = wide ? 1.55 : 1.15; // leave room for the panels
+  const dist = Math.max(w / (2 * tan * camera.aspect), h / (2 * tan)) * k;
+  const vh = 2 * tan * dist, vw = vh * camera.aspect;
+  const sx = wide ? -vw * 0.1 : 0, sy = wide ? vh * 0.11 : vh * 0.14; // machine sits right of the left panel, above the bottom panel
+  camera.position.set(sx, sy - 2.2, dist); controls.target.set(sx, sy, 0); controls.update();
+}
+function addArrow(curve, color) {
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: 0x000000, roughness: 0.5 });
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.035, 8, false), mat); world.add(tube);
+  const end = curve.getPoint(1), tan = curve.getTangent(1).normalize();
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 16), mat);
+  cone.position.copy(end).addScaledVector(tan, -0.1); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan); world.add(cone);
+  return tube;
+}
+
+/* ---------- animation helpers ---------- */
+let speed = 1, sparks = [];
+const wait = ms => new Promise(res => setTimeout(res, ms / speed));
+function fly(list) { // list of E entries: sparks travel along them together
+  if (!list.length) return Promise.resolve();
+  const dur = 900 / speed;
+  return new Promise(res => {
+    const t0 = performance.now(), group = [];
+    list.forEach(x => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), new THREE.MeshBasicMaterial({ color: 0xF2A541, transparent: true, opacity: 0.35 }));
+      m.add(halo); world.add(m); group.push({ m, x });
+      x.tube.material.emissive.setHex(0xF2A541); x.tube.material.emissiveIntensity = 0.7;
+    });
+    sparks.push({ t0, dur, group, res });
+  });
+}
+function setRings(set) {
+  Object.entries(rings).forEach(([id, R]) => { const on = set.has(id); if (on !== R.on) { R.on = on; R.k = performance.now(); if (on) R.mesh.visible = true; } });
+}
+
+/* ---------- running the machine ---------- */
+const ui = id => document.getElementById(id);
+let word = '', i = 0, basket = new Set(), busy = false, playing = false;
+const fmt = set => '{ ' + [...set].sort((a, b) => (+a - +b) || a.localeCompare(b)).join(', ') + ' }';
+function say(en, ur) { ui('say').textContent = en; ui('urdu').textContent = ur || ''; }
+function drawTape() {
+  ui('cells').innerHTML = [...word].map((c, k) => `<span class="cell ${k < i ? 'done' : ''} ${k === i ? 'now' : ''}">${c}</span>`).join('');
+  ui('cells').style.display = 'inline-flex'; ui('cells').style.gap = '6px';
+  const isDfa = ['dfa', 'ident'].includes(ui('machine').value);
+  ui('basket').textContent = isDfa ? 'State ' + (basket.size ? [...basket][0] : '—') : 'Basket = ' + fmt(basket);
+}
+async function closure(set) { // free slide along ε arrows, animated wave by wave
+  let added = true;
+  while (added) {
+    added = false;
+    const wave = E.filter(x => x.e[2] === 'ε' && set.has(x.e[0]) && !set.has(x.e[1]));
+    if (wave.length) {
+      say('Free slide (ε): ' + wave.map(x => x.e[0] + ' → ' + x.e[1]).join(',  '), 'ε teer muft hain: koi letter parhe baghair aage.');
+      await fly(wave); wave.forEach(x => set.add(x.e[1])); setRings(set); ui('basket').textContent = 'Basket = ' + fmt(set); added = true;
+    }
+  }
+  return set;
+}
+async function reset() {
+  if (busy) return; busy = true; playing = false;
+  word = ui('word').value.trim(); i = 0; ui('verdict').className = ''; ui('verdict').textContent = '';
+  basket = new Set([M.start]); setRings(basket); drawTape();
+  say('Start in state ' + M.start + '.', 'Shuru state ' + M.start + ' se.');
+  if (E.some(x => x.e[2] === 'ε')) { await wait(600); basket = await closure(basket); say('Start basket = ' + fmt(basket) + '. Now read the first letter.', 'Shuru ki tokri tayyar. Ab pehla letter parho.'); }
+  drawTape(); busy = false; buttons();
+  if (!word.length) finish();
+}
+async function step() {
+  if (busy || i >= word.length) return; busy = true; buttons();
+  const ch = word[i], kind = kindOf(M, ch);
+  ui('cells').children[i]?.classList.add('now');
+  const used = E.filter(x => basket.has(x.e[0]) && kind && labelsOf(x.e).includes(kind));
+  say('Read ' + ch + (kind && kind !== ch ? ' (' + kind + ')' : '') + ': ' + (used.length ? used.map(x => x.e[0] + ' → ' + x.e[1]).join(',  ') : 'no arrow for this letter.'),
+      used.length ? 'Letter parh kar teer ke saath aage.' : 'Is letter ka koi teer nahi: yeh raasta khatam.');
+  await fly(used);
+  let next = new Set(used.map(x => x.e[1]));
+  setRings(next); basket = next; i++; drawTape();
+  if (E.some(x => x.e[2] === 'ε') && next.size) { await wait(350); basket = await closure(next); }
+  drawTape();
+  if (!['dfa', 'ident'].includes(ui('machine').value)) say('After reading ' + ch + ': basket = ' + fmt(basket) + (basket.size > 1 ? '  (several rings at once)' : ''), basket.size > 1 ? 'NFA mein kai rings ek saath ho sakte hain: yeh sab mil kar tokri hain.' : 'Tokri mein ab yeh states hain.');
+  else say('Read ' + ch + ': now in state ' + ([...basket][0] ?? '—') + '.', 'DFA mein hamesha sirf ek ring hota hai.');
+  busy = false; buttons();
+  if (i >= word.length) finish();
+}
+function finish() {
+  const yes = [...basket].some(id => P[id]?.acc);
+  const v = ui('verdict');
+  if (yes) { v.className = 'yes'; v.textContent = '✓ Yes: ' + (basket.size > 1 ? 'the basket holds a double circle (' + [...basket].filter(id => P[id].acc).join(', ') + ')' : 'stopped in a double circle'); say('Letters finished. ' + v.textContent.slice(2), 'Word khatam: aakhir mein Yes state mili, is liye Yes.'); }
+  else { v.className = 'no'; v.textContent = basket.size ? '✗ No: no double circle at the end' : '✗ No: the basket is empty'; say('Letters finished. ' + v.textContent.slice(2), 'Word khatam: aakhir mein Yes state nahi, is liye No.'); }
+  playing = false; buttons();
+}
+async function playAll() { if (busy) return; playing = true; buttons(); while (playing && i < word.length) { await step(); await wait(500); } playing = false; buttons(); }
+function buttons() { ui('step').disabled = busy || i >= word.length; ui('play').disabled = busy || playing || i >= word.length; }
+
+function choose(key) {
+  build(key); const m = MACHINES[key];
+  ui('lang').innerHTML = '<b>LANGUAGE</b>L = ' + m.lang;
+  ui('chips').innerHTML = m.examples.map(w => `<button class="chip">${w}</button>`).join('');
+  [...ui('chips').children].forEach(b => b.onclick = () => { ui('word').value = b.textContent; reset(); });
+  ui('word').value = m.examples[0]; reset();
+}
+ui('machine').onchange = e => choose(e.target.value);
+ui('word').oninput = e => { const m = MACHINES[ui('machine').value]; const clean = m.alphabet === 'ab' ? e.target.value.toLowerCase().replace(/[^ab]/g, '') : e.target.value.replace(/[^a-z0-9_]/gi, ''); if (clean !== e.target.value) e.target.value = clean; };
+ui('word').onkeydown = e => { if (e.key === 'Enter') reset(); };
+ui('reset').onclick = reset; ui('step').onclick = step; ui('play').onclick = playAll;
+ui('speed').oninput = e => speed = +e.target.value;
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); step(); } if (e.key === 'r') reset(); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); fitCamera(); });
+
+/* ---------- render loop ---------- */
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), t = clock.getElapsedTime();
+  sparks = sparks.filter(s => {
+    const k = Math.min(1, (now - s.t0) / s.dur), ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    s.group.forEach(({ m, x }) => m.position.copy(x.curve.getPoint(ease)));
+    if (k >= 1) { s.group.forEach(({ m, x }) => { world.remove(m); m.geometry.dispose(); x.tube.material.emissive.setHex(0); }); s.res(); return false; }
+    return true;
+  });
+  Object.values(rings).forEach(R => {
+    const k = Math.min(1, (now - R.k) / 350);
+    const target = R.on ? 1 + 0.06 * Math.sin(t * 4) : 0.001;
+    const cur = R.mesh.scale.x; R.mesh.scale.setScalar(cur + (target - cur) * (R.on ? Math.max(k, 0.2) : 0.3));
+    if (!R.on && R.mesh.scale.x < 0.02) R.mesh.visible = false;
+    R.mesh.rotation.x = 0.35 * Math.sin(t * 1.6); R.mesh.rotation.y = 0.35 * Math.cos(t * 1.3);
+  });
+  if (world) world.rotation.y = 0.08 * Math.sin(t * 0.25);
+  controls.update(); renderer.render(scene, camera);
+});
+
+choose('dfa');
+</script>
+</body>
+</html>

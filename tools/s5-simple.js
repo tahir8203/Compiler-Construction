@@ -18,6 +18,14 @@ const DFA = (y, g = [1, 2, 3]) => ({
           ['0', '0', 'b', 'up', g[1]], ['1', '1', 'a', 'up', g[1]],
           ['2', '1', 'a', 0.55, g[2]], ['3', '1', 'a', 1.15, g[2]], ['3', '0', 'b', -1.1, g[2]]]
 });
+/* the same DFA shape with any state names (baskets, merged states) */
+const DFAN = (y, ids, g, r, fs) => ({
+  r, fs, start: ids[0],
+  states: [[ids[0], 2.3, y], [ids[1], 5.1, y], [ids[2], 7.9, y], [ids[3], 10.7, y, true]],
+  edges: [[ids[0], ids[1], 'a', 0, g[0]], [ids[1], ids[2], 'b', 0, g[0]], [ids[2], ids[3], 'b', 0, g[0]],
+          [ids[0], ids[0], 'b', 'up', g[1]], [ids[1], ids[1], 'a', 'up', g[1]],
+          [ids[2], ids[1], 'a', 0.55, g[2]], [ids[3], ids[1], 'a', 1.15, g[2]], [ids[3], ids[0], 'b', -1.1, g[2]]]
+});
 const ID = (y) => ({
   r: 0.45, start: '0',
   states: [['0', 3.2, y], ['1', 7.6, y, true], ['dead', 5.4, y + 1.05, false, 0, 'dead']],
@@ -70,7 +78,7 @@ module.exports = {
     'Draw the building block for a* from memory.'
   ],
   sections: ['Machines', 'First machine', 'DFA', 'NFA', 'Pattern to NFA', 'NFA to DFA'],
-  sectionOf: i => i < 4 ? 0 : i < 8 ? 1 : i < 16 ? 2 : i < 24 ? 3 : i < 33 ? 4 : 5,
+  sectionOf: i => i < 4 ? 0 : i < 8 ? 1 : i < 16 ? 2 : i < 25 ? 3 : i < 34 ? 4 : 5,
   slides: [
     /* ---------- Machines ---------- */
     { k: 'Idea', h: 'A machine that says Yes or No', ic: '🤖',
@@ -418,31 +426,39 @@ module.exports = {
       ur: 'Pehle letter ka qadam (move), phir muft wale ε teer (ε-closure).',
       n: { say: 'Use the small ε machine on the slide (language a): 0 —ε→ 1 —a→ 2. From 0 the free slide reaches 1, so ε-closure({0}) = {0, 1}. Reading a from {0, 1} reaches 2.', ask: 'Is a state always inside its own free slide?', ans: 'Yes. Taking zero free moves is allowed.', watch: 'After every step, take the free slide again.' } },
 
-    { k: 'Concept', h: 'NFA → DFA: the big idea', ic: '🧺',
-      steps: [
-        'One DFA state = one basket of NFA states.',
-        'Start basket = free slide from the NFA start.',
-        'For each letter: step, then free slide → the next basket.',
-        'Name each new basket A, B, C… Stop when nothing new appears.'
-      ],
-      tk: 'A basket that holds the NFA Yes state is a Yes state of the DFA.',
-      ur: 'DFA ki har state NFA states ki ek tokri hai. Nayi tokri = nayi state.',
-      n: { say: 'This is the "keep a basket" trick from the NFA run, done for every possible letter in advance. The method is called subset construction.', ask: 'Why does the result have no guessing?', ans: 'Each basket and letter gives exactly one next basket.', watch: 'Students forget the free slide after each step.' } },
+    { k: 'Idea', h: 'Each basket becomes one DFA state', ic: '🧺', lang: '(a|b)*abb',
+      p: 'Each basket from the abb run becomes ONE DFA state.',
+      dia: { r: 0.55, fs: 16, start: '{0}',
+        states: [['{0}', 2.3, 3.95], ['{0,1}', 5.1, 3.95], ['{0,2}', 7.9, 3.95], ['{0,3}', 10.7, 3.95, true]],
+        notes: { '{0}': 'start basket', '{0,1}': 'after a', '{0,2}': 'after ab', '{0,3}': 'after abb ✓' },
+        edges: [['{0}', '{0,1}', 'a', 0, 1], ['{0,1}', '{0,2}', 'b', 0, 2], ['{0,2}', '{0,3}', 'b', 0, 3]] },
+      tk: 'A basket that holds 3 (the NFA Yes state) is a Yes state of the DFA.',
+      ur: 'NFA ki har tokri DFA ki ek state ban jaati hai. Jis tokri mein 3 ho, woh Yes.',
+      n: { say: 'Remember the abb run of the small NFA: {0}, {0,1}, {0,2}, {0,3}. Now draw each basket as ONE circle. A DFA can stand in only one place, so the whole basket becomes that place. This trick is called subset construction.', ask: 'Why is {0,3} a double circle?', ans: 'It contains NFA state 3, a Yes state.', watch: 'The circle label is a whole set, not one number.' } },
 
-    { k: 'Example', h: 'Make the first baskets, step by step', ic: '✍️', lang: '(a|b)*abb',
-      p: 'Machine: the 11-state NFA we built for (a|b)*abb.',
-      steps: [
-        'Start at NFA state 0. Free slide: 0 → 1, 7 and 1 → 2, 4.   So  A = {0,1,2,4,7}',
-        'From A read a: 2 →a→ 3 and 7 →a→ 8.   Step = {3, 8}',
-        'Free slide from {3, 8}: 3 → 6 → 1, 7 → 2, 4.   So  B = {1,2,3,4,6,7,8}',
-        'From A read b: 4 →b→ 5. Free slide → 6, 1, 7, 2, 4.   So  C = {1,2,4,5,6,7}'
-      ],
-      tk: 'Always the same two moves: step with the letter, then free slide.',
-      ur: 'Har dafa do kaam: letter ka qadam, phir ε teeron se muft slide.',
-      n: { say: 'Keep the 11-state NFA drawing on the board. Do each line slowly with the class, pointing at the arrows.', ask: 'Which NFA states have an arrow for a?', ans: 'Only 2 (to 3) and 7 (to 8).', watch: 'Students forget the free slide after the step.' } },
+    { k: 'Animation', h: 'Fill in every arrow', ic: '➡️', lang: '(a|b)*abb',
+      dia: DFAN(4.05, ['{0}', '{0,1}', '{0,2}', '{0,3}'], [0, 1, 2], 0.55, 16),
+      caps: ['The main road comes from the abb run.', 'Click 1 – loops: {0} reads b → {0}.  {0,1} reads a → {0,1}.', 'Click 2 – back arrows: any a → {0,1}.  {0,3} reads b → {0}.'], capY: 1.74, capW: 7.5,
+      tk: 'Rename {0}, {0,1}, {0,2}, {0,3} as 0, 1, 2, 3: the same DFA we built by hand!',
+      ur: 'Naam badal do: {0}=0, {0,1}=1, {0,2}=2, {0,3}=3. Yeh wohi DFA hai jo humne pehle banaya.',
+      n: { say: 'A DFA needs an arrow for every letter from every basket. For each basket ask: where do its NFA states go on a? on b? Put the answers in one new basket.', ask: '{0,2} reads a. Where do we go?', ans: '0 reads a → 0 and 1. 2 has no a. So {0,1}.', watch: 'Show that the drawing matches the DFA from the start of the lecture.' } },
+
+    { k: 'Animation', h: 'Now the big NFA: the first baskets', ic: '✍️', lang: '(a|b)*abb',
+      walk: { dia: TH(4.35, 1.5, -0.85, false), input: '', capY: 1.74, capX: 0.7, capW: 7.5, steps: [
+        [['0'], 0, 'Start in NFA state 0.'],
+        [['0', '1', '7', '2', '4'], 0, 'Free slide (ε) from 0 → basket A = {0,1,2,4,7}'],
+        [['3', '8'], 0, 'From A, read a: 2 → 3 and 7 → 8.'],
+        [['3', '8', '6', '1', '7', '2', '4'], 0, 'Free slide → basket B = {1,2,3,4,6,7,8}'],
+        [['0', '1', '7', '2', '4'], 0, 'Back to A. This time read b.'],
+        [['5'], 0, 'From A, read b: only 4 → 5.'],
+        [['5', '6', '1', '7', '2', '4'], 0, 'Free slide → basket C = {1,2,4,5,6,7}']
+      ] },
+      tk: 'Always: read the letter, then free slide (ε). New basket = new DFA state.',
+      ur: 'Har dafa do kaam: letter parho, phir ε teeron se muft slide. Nayi tokri = nayi state.',
+      n: { say: 'Same trick, bigger NFA. The orange rings show the basket. Click slowly and let students name the states before you click.', ask: 'Which NFA states have an arrow for a?', ans: 'Only 2 (to 3) and 7 (to 8).', watch: 'Students forget the free slide after reading a letter.' } },
 
     { k: 'Example', h: 'All the baskets', ic: '🧮', lang: '(a|b)*abb',
-      p: 'Same NFA. Keep going until no new basket appears.',
+      p: 'Same steps for D and E. Stop when no new basket appears.',
       tbl: { h: ['DFA state', 'NFA states inside', 'on a', 'on b'], r: [
         ['A  (start)', '{0,1,2,4,7}', 'B', 'C'],
         ['B', '{1,2,3,4,6,7,8}', 'B', 'D'],
@@ -454,16 +470,25 @@ module.exports = {
       ur: 'E ki tokri mein 10 hai, jo NFA ki Yes state hai, is liye E bhi Yes.',
       n: { say: 'Rows A, B and C come from the last slide. D and E are made the same way. Every letter from E leads to a basket we already have, so we stop.', ask: 'Why is E a Yes state?', ans: 'It contains NFA state 10. One Yes state inside is enough.', watch: 'Do not demand that every state in the basket is a Yes state.' } },
 
-    { k: 'Concept', h: 'Make the DFA smaller', ic: '🗜️', lang: '(a|b)*abb',
-      p: 'Look at rows A and C of the basket table.',
-      pts: [
-        ['🔍', 'A and C act the same: a → B, b → C, and neither is a Yes state.'],
-        ['🤝', 'So merge them into one state.'],
-        ['✅', 'Result: 4 states, the same DFA we ran on aabb.']
-      ],
-      tk: 'States that act exactly the same can be merged into one.',
-      ur: 'Jo states bilkul ek jaisa kaam karein, unhein mila kar ek bana do.',
-      n: { say: 'This is called minimising. A=0, B=1, D=2, E=3: the same as our DFA from the start.', ask: 'Can we merge B and D?', ans: 'No. On b, B goes to D but D goes to E (Yes).', watch: 'Never merge a Yes state with a non-Yes state.' } },
+    { k: 'Concept', h: 'Find the twins', ic: '👯', lang: '(a|b)*abb',
+      p: 'Two states are twins if they go to the same places.',
+      tbl: { h: ['DFA state', 'on a', 'on b', 'Yes state?'], r: [
+        ['A', 'B', 'C', 'no'],
+        ['C', 'B', 'C', 'no'],
+        ['B', 'B', 'D', 'no'],
+        ['D', 'B', 'E', 'no'],
+        ['E  ◎', 'B', 'C', 'yes']
+      ] },
+      tk: 'A and C: same arrows, both not Yes → twins. Merge them into ONE state.',
+      ur: 'A aur C jurwan hain: ek jaisa kaam, is liye unhein ek state bana do.',
+      n: { say: 'Compare row A with row C: on a both go to B, on b both go to C, and both are not Yes. Nobody can tell them apart, so we merge them. This is called minimising the DFA.', ask: 'Are B and D twins?', ans: 'No. On b, B goes to D but D goes to E (a Yes state).', watch: 'Never merge a Yes state with a non-Yes state.' } },
+
+    { k: 'Animation', h: 'After merging: only 4 states', ic: '🗜️', lang: '(a|b)*abb',
+      dia: DFAN(4.05, ['A+C', 'B', 'D', 'E'], [0, 1, 2], 0.5, 16),
+      caps: ['A and C are now one state: A+C.', 'Click 1 – loops: A+C reads b → A+C.  B reads a → B.', 'Click 2 – back arrows: every a → B.  E reads b → A+C.'], capY: 1.74, capW: 7.5,
+      tk: 'Same as our first DFA: A+C = 0, B = 1, D = 2, E = 3. Smallest machine done!',
+      ur: 'Yeh wohi pehla DFA hai: A+C=0, B=1, D=2, E=3. Sab se chhoti machine tayyar.',
+      n: { say: 'Pattern → NFA → DFA (5 states) → smaller DFA (4 states). And it is exactly the DFA we drew by hand at the start.', ask: 'How many states did we save?', ans: 'One: 5 became 4.', watch: 'Point at each state and say its old name.' } },
 
     { k: 'Summary', h: 'The whole journey', ic: '🗺️',
       flow: [['Pattern', '(a|b)*abb'], ['NFA', 'four blocks'], ['DFA', 'baskets'], ['Small DFA', 'merge']],

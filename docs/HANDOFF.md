@@ -256,3 +256,8 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - v28: Session 5 deck rewritten easier: 35 slides, everyday examples, Roman Urdu line on every slide (`ur`), state notes, No-case runs, one slide per Thompson block.
 - v29: Session 5 deck: machine + language on every NFA/Thompson/subset slide, animated NFA basket run (several rings at once), worked "first baskets" slide. 37 slides.
 - v30: Session 5 deck 44 slides: words-accepted table, "meet the four states", step captions on the NFA run and Thompson build, baabb walk through the 11-state NFA, two click-to-reveal quizzes (new kinds: caps, walk, quiz).
+
+## v31 (2026-12-14)
+- Session 5 deck (46 slides): NFA→DFA part rewritten for beginners — basket = one DFA state ({0},{0,1},{0,2},{0,3}), "fill in every arrow" animation, click-by-click basket building on the 11-state NFA (walk with several rings per step), "find the twins" table, merged 4-state DFA animation.
+- New `automata-lab.html`: three.js 3D lab (DFA abb, NFA abb, 11-state Thompson NFA with animated ε free slide, identifier DFA). Type a word, step or play; rings = active states, basket shown, Roman Urdu lines. three.js 0.160 from unpkg (needs internet). Linked from Session 5 toolbar ("🧊 3D Automata Lab", `LAB` map in app.js).
+- `s5-pptx.js` walk(): steps may list several ids; input may be '' (captions then use capY/capX/capW).

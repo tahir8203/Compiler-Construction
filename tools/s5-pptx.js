@@ -222,18 +222,20 @@ function captions(s, caps, y, x0, w0) {
 /* one road through an NFA: one click per move, the letter lights up only when it is really read */
 function walk(s, Wk) {
   const n = Wk.input.length, bw = 0.62, tx = MX + 1.25;
-  s.addText('INPUT', { x: MX, y: 2.0, w: 1.2, h: 0.54, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Input label', true) });
+  if (n) s.addText('INPUT', { x: MX, y: 2.0, w: 1.2, h: 0.54, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Input label', true) });
   [...Wk.input].forEach((ch, k) => s.addText(ch, { shape: RR, rectRadius: 0.06, x: tx + k * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, color: C.text1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('fade', 'Letter ' + (k + 1)) }));
   const P = diagram(s, Wk.dia, { still: true }), r = Wk.dia.r, L = Wk.steps.length;
   let readSoFar = 0;
-  Wk.steps.forEach(([id, read], k) => {
-    const q = P[id], tag = k ? `A|${k}|zoom|` : 'A|0a|zoom|';
-    s.addShape(OVAL, { x: q.x - r - 0.1, y: q.y - r - 0.1, w: 2 * r + 0.2, h: 2 * r + 0.2, line: { color: AMBER, width: 5 }, objectName: tag + `Ring ${k}` + (k < L - 1 ? `|${k + 1}` : '') });
+  Wk.steps.forEach(([ids, read], k) => {
+    const tag = k ? `A|${k}|zoom|` : 'A|0a|zoom|';
+    (Array.isArray(ids) ? ids : [ids]).forEach(id => { const q = P[id];
+      s.addShape(OVAL, { x: q.x - r - 0.1, y: q.y - r - 0.1, w: 2 * r + 0.2, h: 2 * r + 0.2, line: { color: AMBER, width: 5 }, objectName: tag + `Ring ${k} ${id}` + (k < L - 1 ? `|${k + 1}` : '') }); });
     for (let j = readSoFar; j < read; j++) s.addText(Wk.input[j], { shape: RR, rectRadius: 0.06, x: tx + j * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: AMBER }, color: C.background1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${k}|zoom|Read ${j + 1}` });
     readSoFar = Math.max(readSoFar, read);
   });
   const bx = tx + n * (bw + 0.08) + 0.3;
-  captions(s, Wk.steps.map(x => x[2]), 1.99, bx, MX + CW - bx);
+  if (n) captions(s, Wk.steps.map(x => x[2]), 1.99, bx, MX + CW - bx);
+  else captions(s, Wk.steps.map(x => x[2]), Wk.capY, Wk.capX, Wk.capW);
   step = L - 1;
 }
 /* quiz: a question card on one click, its answer on the next */
