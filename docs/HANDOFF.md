@@ -265,3 +265,6 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v32 (2026-12-14)
 - 3D Automata Lab redesigned: header bar, controls column, machine in its own framed view (ResizeObserver fit, no fog), readable edge labels on dark pills, Re-centre button; phone layout stacks view → tape → controls.
 - Session 5 deck (47 slides): new slide 44 "Try it yourself: 3D Automata Lab" (clickable button + 3 try cards); footer "Try it in the 3D Lab →" hyperlink on slides 23, 33, 39, 40, 43 (`labLink: true`, `lab:` kind in s5-pptx.js).
+
+## v33 (2026-12-14)
+- Session 5 deck (49 slides): NFA→DFA part (slides 37–46) rebuilt around the easiest example, words that end in ab (3-state NFA → 3-state DFA A={0}, B={0,1}, C={0,2}): why, the NFA, click-by-click basket building with a growing table (`walk.grid` → growTable in s5-pptx.js), draw the DFA, run abab, quiz, tiny ε example (b | ab), then the big (a|b)*abb table and the merge, lab slide. Homework adds "words that end in ba".

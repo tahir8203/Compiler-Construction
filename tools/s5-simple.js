@@ -70,12 +70,13 @@ module.exports = {
     'DFA: exactly one arrow for each letter. No guessing, very fast.',
     'NFA: some letters have two roads, and ε arrows are free moves.',
     'Pattern → NFA with four building blocks (letter, join, choose, repeat).',
-    'NFA → DFA with baskets of states. Then merge states that act the same.'
+    'NFA → DFA: each basket of NFA states = one DFA state. Then merge twins.'
   ],
   homework: [
     'Draw the DFA for words that end in abb and run it on babb.',
     'Run the NFA on abb by keeping a basket of states.',
-    'Draw the building block for a* from memory.'
+    'Draw the building block for a* from memory.',
+    'Make the baskets for the NFA of words that end in ba, then draw the DFA.'
   ],
   sections: ['Machines', 'First machine', 'DFA', 'NFA', 'Pattern to NFA', 'NFA to DFA'],
   sectionOf: i => i < 4 ? 0 : i < 8 ? 1 : i < 16 ? 2 : i < 25 ? 3 : i < 34 ? 4 : 5,
@@ -412,83 +413,107 @@ module.exports = {
       n: { say: 'Ask the question, wait for answers, then click to show the answer.', ask: 'See the slide.', ans: 'Answers appear on the next click.', watch: 'Give students time before each click.' } },
 
     /* ---------- NFA to DFA ---------- */
-    { k: 'Concept', h: 'Two helper words', ic: '🧰',
-      lang: 'a',
-      dia: { r: 0.36, fs: 18, lfs: 18, start: '0',
-        states: [['0', 3.0, 2.95], ['1', 6.5, 2.95], ['2', 10.0, 2.95, true]],
-        edges: [['0', '1', 'ε', 0], ['1', '2', 'a', 0]] },
-      tblY: 3.65,
-      tbl: { h: ['Book name', 'Plain meaning', 'In this machine'], r: [
-        ['ε-closure', 'free slide: where ε arrows take you', 'from {0} → {0, 1}'],
-        ['move', 'step: where one letter takes you', '{0, 1} read a → {2}']
-      ] },
-      tk: 'Step with a letter, then always take the free slide.',
-      ur: 'Pehle letter ka qadam (move), phir muft wale ε teer (ε-closure).',
-      n: { say: 'Use the small ε machine on the slide (language a): 0 —ε→ 1 —a→ 2. From 0 the free slide reaches 1, so ε-closure({0}) = {0, 1}. Reading a from {0, 1} reaches 2.', ask: 'Is a state always inside its own free slide?', ans: 'Yes. Taking zero free moves is allowed.', watch: 'After every step, take the free slide again.' } },
+    { k: 'Idea', h: 'Why change an NFA into a DFA?', ic: '🚌',
+      pts: [
+        ['🤯', 'An NFA can stand in many states at once. A computer must track them all.'],
+        ['🚌', 'Trick: put all the active states in ONE basket, like friends riding one bus.'],
+        ['🎯', 'Each basket becomes ONE state of a DFA. A DFA is always in exactly one place.']
+      ],
+      tk: 'NFA → DFA trick: one basket of NFA states = one DFA state.',
+      ur: 'NFA ki saari active states ek tokri mein daalo. Har tokri DFA ki ek state ban jaati hai.',
+      n: { say: 'We already kept a basket when we ran the NFA on abb. Now we make every basket in advance, for every letter. This method is called subset construction.', ask: 'How many places can a DFA be in at one time?', ans: 'Exactly one.', watch: 'Basket = set of NFA states. Write it with { }.' } },
 
-    { k: 'Idea', h: 'Each basket becomes one DFA state', ic: '🧺', lang: '(a|b)*abb',
-      p: 'Each basket from the abb run becomes ONE DFA state.',
-      dia: { r: 0.55, fs: 16, start: '{0}',
-        states: [['{0}', 2.3, 3.95], ['{0,1}', 5.1, 3.95], ['{0,2}', 7.9, 3.95], ['{0,3}', 10.7, 3.95, true]],
-        notes: { '{0}': 'start basket', '{0,1}': 'after a', '{0,2}': 'after ab', '{0,3}': 'after abb ✓' },
-        edges: [['{0}', '{0,1}', 'a', 0, 1], ['{0,1}', '{0,2}', 'b', 0, 2], ['{0,2}', '{0,3}', 'b', 0, 3]] },
-      tk: 'A basket that holds 3 (the NFA Yes state) is a Yes state of the DFA.',
-      ur: 'NFA ki har tokri DFA ki ek state ban jaati hai. Jis tokri mein 3 ho, woh Yes.',
-      n: { say: 'Remember the abb run of the small NFA: {0}, {0,1}, {0,2}, {0,3}. Now draw each basket as ONE circle. A DFA can stand in only one place, so the whole basket becomes that place. This trick is called subset construction.', ask: 'Why is {0,3} a double circle?', ans: 'It contains NFA state 3, a Yes state.', watch: 'The circle label is a whole set, not one number.' } },
+    { k: 'Example', h: 'Our easy example', ic: '🔤', lang: '(a|b)*ab',
+      p: 'Words that end in ab, like ab, aab, bab, abab.',
+      dia: { r: 0.5, start: '0', notes: { '0': 'anything so far', '1': 'just saw a', '2': 'saw ab ✓' },
+        states: [['0', 3.2, 3.95], ['1', 6.6, 3.95], ['2', 10.0, 3.95, true]],
+        edges: [['0', '0', 'a, b', 'up', 0], ['0', '1', 'a', 0, 1], ['1', '2', 'b', 0, 2]] },
+      tk: 'Reading a, state 0 has TWO roads: stay in 0, or go to 1. That is the guessing.',
+      ur: 'State 0 par a ke do raaste hain: 0 mein raho ya 1 par jao. Yahi NFA ka guess hai.',
+      n: { say: 'Only 3 states. 0 loops on any letter. When we see a we may jump to 1, and then b takes us to 2, the Yes state.', ask: 'Is abb accepted?', ans: 'No. It ends in bb, not ab.', watch: 'Keep this drawing on the board for the next slides.' } },
 
-    { k: 'Animation', h: 'Fill in every arrow', labLink: true, ic: '➡️', lang: '(a|b)*abb',
-      dia: DFAN(4.05, ['{0}', '{0,1}', '{0,2}', '{0,3}'], [0, 1, 2], 0.55, 16),
-      caps: ['The main road comes from the abb run.', 'Click 1 – loops: {0} reads b → {0}.  {0,1} reads a → {0,1}.', 'Click 2 – back arrows: any a → {0,1}.  {0,3} reads b → {0}.'], capY: 1.74, capW: 7.5,
-      tk: 'Rename {0}, {0,1}, {0,2}, {0,3} as 0, 1, 2, 3: the same DFA we built by hand!',
-      ur: 'Naam badal do: {0}=0, {0,1}=1, {0,2}=2, {0,3}=3. Yeh wohi DFA hai jo humne pehle banaya.',
-      n: { say: 'A DFA needs an arrow for every letter from every basket. For each basket ask: where do its NFA states go on a? on b? Put the answers in one new basket.', ask: '{0,2} reads a. Where do we go?', ans: '0 reads a → 0 and 1. 2 has no a. So {0,1}.', watch: 'Show that the drawing matches the DFA from the start of the lecture.' } },
+    { k: 'Animation', h: 'Build the baskets, one click at a time', ic: '🧺', lang: '(a|b)*ab',
+      walk: { input: '', capY: 1.74, capX: 0.7, capW: 7.5,
+        dia: { r: 0.45, start: '0', states: [['0', 1.75, 4.0], ['1', 3.9, 4.0], ['2', 6.05, 4.0, true]],
+          edges: [['0', '0', 'a, b', 'up'], ['0', '1', 'a', 0], ['1', '2', 'b', 0]] },
+        grid: { x: 7.05, y: 2.55, cols: [1.25, 1.65, 1.3, 1.38], head: ['DFA state', 'basket', 'on a', 'on b'], rows: [
+          [['A  (start)', 0], ['{0}', 0], ['B', 1], ['A', 2]],
+          [['B', 1], ['{0,1}', 1], ['B', 3], ['C', 4]],
+          [['C  ◎', 4], ['{0,2}', 4], ['B', 5], ['A', 6]] ] },
+        steps: [
+          [['0'], 0, 'Start basket A = {0}.'],
+          [['0', '1'], 0, 'A reads a: 0→0 and 0→1. {0,1} is NEW → B.'],
+          [['0'], 0, 'A reads b: 0→0 only. {0} is A again.'],
+          [['0', '1'], 0, 'B reads a: 0→0, 0→1 → {0,1} = B again.'],
+          [['0', '2'], 0, 'B reads b: 0→0, 1→2. {0,2} is NEW → C. It holds 2 → Yes!'],
+          [['0', '1'], 0, 'C reads a: 0→0, 0→1 → {0,1} = B.'],
+          [['0'], 0, 'C reads b: 0→0 → {0} = A. Nothing new → done!']
+        ] },
+      tk: 'Recipe: basket + letter → collect where EVERY state goes. New basket → new name.',
+      ur: 'Tokri lo, letter parho, har state kahan jaati hai sab jama karo. Nayi tokri = naya naam.',
+      n: { say: 'Orange rings = the basket we get. Fill the table with the class: one cell per click. Stop when every basket has an answer for a and for b.', ask: 'Why is C a Yes state?', ans: 'Its basket {0,2} holds 2, the NFA Yes state.', watch: 'Students forget that 0 also stays in 0 (the loop).' } },
 
-    { k: 'Animation', h: 'Now the big NFA: the first baskets', labLink: true, ic: '✍️', lang: '(a|b)*abb',
-      walk: { dia: TH(4.35, 1.5, -0.85, false), input: '', capY: 1.74, capX: 0.7, capW: 7.5, steps: [
-        [['0'], 0, 'Start in NFA state 0.'],
-        [['0', '1', '7', '2', '4'], 0, 'Free slide (ε) from 0 → basket A = {0,1,2,4,7}'],
-        [['3', '8'], 0, 'From A, read a: 2 → 3 and 7 → 8.'],
-        [['3', '8', '6', '1', '7', '2', '4'], 0, 'Free slide → basket B = {1,2,3,4,6,7,8}'],
-        [['0', '1', '7', '2', '4'], 0, 'Back to A. This time read b.'],
-        [['5'], 0, 'From A, read b: only 4 → 5.'],
-        [['5', '6', '1', '7', '2', '4'], 0, 'Free slide → basket C = {1,2,4,5,6,7}']
-      ] },
-      tk: 'Always: read the letter, then free slide (ε). New basket = new DFA state.',
-      ur: 'Har dafa do kaam: letter parho, phir ε teeron se muft slide. Nayi tokri = nayi state.',
-      n: { say: 'Same trick, bigger NFA. The orange rings show the basket. Click slowly and let students name the states before you click.', ask: 'Which NFA states have an arrow for a?', ans: 'Only 2 (to 3) and 7 (to 8).', watch: 'Students forget the free slide after reading a letter.' } },
+    { k: 'Animation', h: 'Now draw the DFA', ic: '✏️', lang: '(a|b)*ab', labLink: true,
+      dia: { r: 0.5, start: 'A', notes: { 'A': '{0}', 'B': '{0,1}', 'C': '{0,2}' },
+        states: [['A', 3.0, 4.15], ['B', 6.6, 4.15], ['C', 10.2, 4.15, true]],
+        edges: [['A', 'B', 'a', 0, 0], ['B', 'C', 'b', 0, 0], ['A', 'A', 'b', 'up', 1], ['B', 'B', 'a', 'up', 1],
+                ['C', 'B', 'a', 0.6, 2], ['C', 'A', 'b', -1.0, 2]] },
+      caps: ['One circle per basket: A, B, C. Main road: A –a→ B –b→ C.', 'Click 1 – loops: A reads b → A.  B reads a → B.', 'Click 2 – from C: a → B,  b → A.'], capY: 1.74, capW: 7.5,
+      tk: 'Every state has exactly one arrow for a and one for b → no guessing!',
+      ur: 'Har state se a aur b ka sirf ek ek teer: ab koi guess nahi.',
+      n: { say: 'Copy the table into a drawing: each row is a circle, each cell is an arrow. C is a double circle because its basket holds 2.', ask: 'How many arrows leave each state?', ans: 'Two: one for a, one for b.', watch: 'Point from table cell to arrow as you draw.' } },
 
-    { k: 'Example', h: 'All the baskets', ic: '🧮', lang: '(a|b)*abb',
-      p: 'Same steps for D and E. Stop when no new basket appears.',
-      tbl: { h: ['DFA state', 'NFA states inside', 'on a', 'on b'], r: [
+    { k: 'Animation', h: 'Check it: run  abab', ic: '✅',
+      run: { dia: { r: 0.45, start: 'A', states: [['A', 3.0, 4.25], ['B', 6.6, 4.25], ['C', 10.2, 4.25, true]],
+        edges: [['A', 'B', 'a', 0], ['B', 'C', 'b', 0], ['A', 'A', 'b', 'up'], ['B', 'B', 'a', 'up'], ['C', 'B', 'a', 0.6], ['C', 'A', 'b', -0.65]] },
+        input: 'abab', path: ['A', 'B', 'C', 'B', 'C'], ok: true },
+      tk: 'abab: A → B → C → B → C. Stopped in a double circle → Yes. One ring only!',
+      ur: 'DFA mein hamesha sirf ek ring: A, B, C, B, C. Aakhir mein C, is liye Yes.',
+      n: { say: 'Same answer as the NFA, but now only ONE ring moves. That is why computers like DFAs.', ask: 'Run aba. Yes or No?', ans: 'A → B → C → B. No.', watch: 'Ask where the ring goes before each click.' } },
+
+    { k: 'Quiz', h: 'Your turn: words that end in ab', ic: '🙋',
+      quiz: [
+        ['Run  bab  on the DFA. Where do you stop?', 'A → A → B → C. Yes!'],
+        ['Run  abb. Yes or No?', 'A → B → C → A. No.'],
+        ['Basket {0,1} reads b. Which basket do you get?', '{0,2} = C'],
+        ['Why is C a Yes state?', 'It holds 2, the NFA Yes state.']
+      ],
+      tk: 'DFA run: one arrow per letter. Baskets: collect where every state goes.',
+      ur: 'Pehle khud socho, phir click karke jawab dekho.',
+      n: { say: 'Give 20 seconds for each question, then click for the answer.', ask: 'Who got all four?', ans: '—', watch: 'For Q3, both 0 and 1 must move: 0→0 and 1→2.' } },
+
+    { k: 'Example', h: 'With a free move (ε)', ic: '🆓', lang: 'b | ab',
+      p: 'The a is optional: the words are b and ab.',
+      dia: { r: 0.4, start: '0', notes: { '0': 'start', '1': 'free from 0' }, states: [['0', 3.6, 2.95], ['1', 6.6, 2.95], ['2', 9.6, 2.95, true]],
+        edges: [['0', '1', 'a', 0.45, 0], ['0', '1', 'ε', -0.45, 0], ['1', '2', 'b', 0, 0]] },
+      tbl: { h: ['DFA state', 'basket', 'on a', 'on b'], r: [
+        ['A  (start)', '{0,1}', 'B', 'C'],
+        ['B', '{1}', '—', 'C'],
+        ['C  ◎', '{2}', '—', '—']
+      ] }, tblY: 3.85,
+      tk: 'With ε: also add the states you reach for free, at the start and after each step. — = stuck.',
+      ur: 'ε ho to har qadam ke baad muft teeron se pohanchne wali states bhi tokri mein daalo.',
+      n: { say: 'Start in 0, but the ε arrow lets us slide to 1 for free, so the start basket is {0,1}. Reading b from {0,1}: 1→2, so {2}. — means the basket is empty: the dead state.', ask: 'Is b accepted?', ans: 'Yes: A reads b → C, a Yes state.', watch: 'The free slide is called ε-closure in books.' } },
+
+    { k: 'Example', h: 'Same recipe, bigger NFA', ic: '🧮', lang: '(a|b)*abb',
+      p: 'Thompson’s 11-state NFA gives 5 baskets.',
+      tbl: { h: ['DFA state', 'basket (NFA states)', 'on a', 'on b'], r: [
         ['A  (start)', '{0,1,2,4,7}', 'B', 'C'],
         ['B', '{1,2,3,4,6,7,8}', 'B', 'D'],
         ['C', '{1,2,4,5,6,7}', 'B', 'C'],
         ['D', '{1,2,4,5,6,7,9}', 'B', 'E'],
         ['E  ◎', '{1,2,4,5,6,7,10}', 'B', 'C']
       ] },
-      tk: 'E holds 10 (the NFA Yes state) → E is a Yes state.',
-      ur: 'E ki tokri mein 10 hai, jo NFA ki Yes state hai, is liye E bhi Yes.',
-      n: { say: 'Rows A, B and C come from the last slide. D and E are made the same way. Every letter from E leads to a basket we already have, so we stop.', ask: 'Why is E a Yes state?', ans: 'It contains NFA state 10. One Yes state inside is enough.', watch: 'Do not demand that every state in the basket is a Yes state.' } },
+      tk: 'Bigger machine, same recipe: step with the letter, then free slide (ε). E holds 10 → Yes.',
+      ur: 'Bari machine, wohi tareeqa. E mein 10 hai, is liye E Yes state hai.',
+      n: { say: 'Do not compute all rows in class. Show A: start in 0, free slide gives {0,1,2,4,7}. The rest is the same recipe.', ask: 'Which rows look the same in the a and b columns?', ans: 'A and C: both go to B on a and to C on b.', watch: 'Use the 3D Lab (Thompson NFA) to show the free slides.' } },
 
-    { k: 'Concept', h: 'Find the twins', ic: '👯', lang: '(a|b)*abb',
-      p: 'Two states are twins if they go to the same places.',
-      tbl: { h: ['DFA state', 'on a', 'on b', 'Yes state?'], r: [
-        ['A', 'B', 'C', 'no'],
-        ['C', 'B', 'C', 'no'],
-        ['B', 'B', 'D', 'no'],
-        ['D', 'B', 'E', 'no'],
-        ['E  ◎', 'B', 'C', 'yes']
-      ] },
-      tk: 'A and C: same arrows, both not Yes → twins. Merge them into ONE state.',
-      ur: 'A aur C jurwan hain: ek jaisa kaam, is liye unhein ek state bana do.',
-      n: { say: 'Compare row A with row C: on a both go to B, on b both go to C, and both are not Yes. Nobody can tell them apart, so we merge them. This is called minimising the DFA.', ask: 'Are B and D twins?', ans: 'No. On b, B goes to D but D goes to E (a Yes state).', watch: 'Never merge a Yes state with a non-Yes state.' } },
-
-    { k: 'Animation', h: 'After merging: only 4 states', labLink: true, ic: '🗜️', lang: '(a|b)*abb',
+    { k: 'Animation', h: 'Make it smaller: merge twins', ic: '🗜️', lang: '(a|b)*abb', labLink: true,
       dia: DFAN(4.05, ['A+C', 'B', 'D', 'E'], [0, 1, 2], 0.5, 16),
-      caps: ['A and C are now one state: A+C.', 'Click 1 – loops: A+C reads b → A+C.  B reads a → B.', 'Click 2 – back arrows: every a → B.  E reads b → A+C.'], capY: 1.74, capW: 7.5,
-      tk: 'Same as our first DFA: A+C = 0, B = 1, D = 2, E = 3. Smallest machine done!',
-      ur: 'Yeh wohi pehla DFA hai: A+C=0, B=1, D=2, E=3. Sab se chhoti machine tayyar.',
-      n: { say: 'Pattern → NFA → DFA (5 states) → smaller DFA (4 states). And it is exactly the DFA we drew by hand at the start.', ask: 'How many states did we save?', ans: 'One: 5 became 4.', watch: 'Point at each state and say its old name.' } },
+      caps: ['A and C act the same (a→B, b→C, not Yes) → merge into A+C.', 'Click 1 – loops: A+C reads b → A+C.  B reads a → B.', 'Click 2 – back arrows: every a → B.  E reads b → A+C.'], capY: 1.74, capW: 7.5,
+      tk: '5 states became 4: the same DFA for abb we drew at the start!',
+      ur: 'Jo states bilkul ek jaisa kaam karein unhein mila do: 5 se 4 states.',
+      n: { say: 'Two states are twins when they have the same arrows and are both Yes or both not Yes. Merge them. This is called minimising.', ask: 'Can we merge B and D?', ans: 'No. On b, B goes to D but D goes to E (Yes).', watch: 'Never merge a Yes state with a non-Yes state.' } },
 
     { k: 'Try it', h: 'Try it yourself: 3D Automata Lab', ic: '🧊',
       lab: { tries: [

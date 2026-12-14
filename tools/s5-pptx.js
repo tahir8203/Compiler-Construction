@@ -263,7 +263,24 @@ function walk(s, Wk) {
   const bx = tx + n * (bw + 0.08) + 0.3;
   if (n) captions(s, Wk.steps.map(x => x[2]), 1.99, bx, MX + CW - bx);
   else captions(s, Wk.steps.map(x => x[2]), Wk.capY, Wk.capX, Wk.capW);
+  if (Wk.grid) growTable(s, Wk.grid);
   step = L - 1;
+}
+/* a table whose cells appear click by click (used next to a walk) */
+function growTable(s, G) {
+  const rh = 0.62, hh = 0.5; let x = G.x;
+  G.head.forEach((t, c) => { s.addText(t, { x, y: G.y, w: G.cols[c], h: hh, fill: { color: C.accent1 }, color: C.background1, fontSize: 13, bold: true, charSpacing: 1, align: 'center', valign: 'middle', margin: 0, objectName: A0('fade', 'Grid head ' + c, true) }); x += G.cols[c]; });
+  const tw = G.cols.reduce((p, q) => p + q, 0);
+  G.rows.forEach((row, r) => {
+    const y = G.y + hh + r * rh;
+    s.addShape(pres.ShapeType.rect, { x: G.x, y, w: tw, h: rh, fill: { color: r % 2 ? C.background2 : 'FFFFFF' }, line: { color: 'D5E4E8', width: 0.75 }, objectName: A0('fade', 'Grid row ' + r, true) });
+    let cx = G.x;
+    row.forEach(([t, st], c) => {
+      const yes = /◎/.test(t);
+      s.addText(t, { x: cx, y, w: G.cols[c], h: rh, fontFace: c === 1 ? MONO : undefined, fontSize: c === 1 ? 17 : 18, bold: true, color: c >= 2 ? C.accent2 : yes ? C.accent3 : C.text1, align: 'center', valign: 'middle', margin: 0, objectName: `A|${st}a|zoom|Cell ${r}-${c}` });
+      cx += G.cols[c];
+    });
+  });
 }
 /* quiz: a question card on one click, its answer on the next */
 function quiz(s, items, y) {
