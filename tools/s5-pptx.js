@@ -281,6 +281,7 @@ function growTable(s, G) {
       cx += G.cols[c];
     });
   });
+  if (G.note) s.addText(G.note, { x: G.x, y: G.y + hh + G.rows.length * rh + 0.12, w: tw, h: 0.62, fontSize: 14, italic: true, color: C.accent1, valign: 'top', margin: 0, isTextBox: true, objectName: A0('fade', 'Grid note', true) });
 }
 /* quiz: a question card on one click, its answer on the next */
 function quiz(s, items, y) {

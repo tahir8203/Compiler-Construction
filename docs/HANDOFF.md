@@ -268,3 +268,6 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 
 ## v33 (2026-12-14)
 - Session 5 deck (49 slides): NFA→DFA part (slides 37–46) rebuilt around the easiest example, words that end in ab (3-state NFA → 3-state DFA A={0}, B={0,1}, C={0,2}): why, the NFA, click-by-click basket building with a growing table (`walk.grid` → growTable in s5-pptx.js), draw the DFA, run abab, quiz, tiny ε example (b | ab), then the big (a|b)*abb table and the merge, lab slide. Homework adds "words that end in ba".
+
+## v34 (2026-12-14)
+- Session 5 deck (51 slides): slide 39 table gets a note (A, B, C = names for new baskets = DFA states; `grid.note`); new slides 40 "The basket table, column by column" and 41 "The basket table, row by row" (plain-words meaning of each basket).

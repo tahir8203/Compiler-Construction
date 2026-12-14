@@ -439,7 +439,8 @@ module.exports = {
         grid: { x: 7.05, y: 2.55, cols: [1.25, 1.65, 1.3, 1.38], head: ['DFA state', 'basket', 'on a', 'on b'], rows: [
           [['A  (start)', 0], ['{0}', 0], ['B', 1], ['A', 2]],
           [['B', 1], ['{0,1}', 1], ['B', 3], ['C', 4]],
-          [['C  ◎', 4], ['{0,2}', 4], ['B', 5], ['A', 6]] ] },
+          [['C  ◎', 4], ['{0,2}', 4], ['B', 5], ['A', 6]] ],
+          note: 'A, B, C = short names we give to each new basket. Each name becomes one circle (state) of the new DFA.' },
         steps: [
           [['0'], 0, 'Start basket A = {0}.'],
           [['0', '1'], 0, 'A reads a: 0→0 and 0→1. {0,1} is NEW → B.'],
@@ -452,6 +453,30 @@ module.exports = {
       tk: 'Recipe: basket + letter → collect where EVERY state goes. New basket → new name.',
       ur: 'Tokri lo, letter parho, har state kahan jaati hai sab jama karo. Nayi tokri = naya naam.',
       n: { say: 'Orange rings = the basket we get. Fill the table with the class: one cell per click. Stop when every basket has an answer for a and for b.', ask: 'Why is C a Yes state?', ans: 'Its basket {0,2} holds 2, the NFA Yes state.', watch: 'Students forget that 0 also stays in 0 (the loop).' } },
+
+    { k: 'Explain', h: 'The basket table, column by column', ic: '🔎',
+      tbl: { w: [0.17, 0.5, 0.33], h: ['Part', 'What it means', 'Example from our table'], r: [
+        ['DFA state', 'A new name for a basket = one DFA circle', 'A, B, C'],
+        ['basket', 'NFA states that are active together', 'B = {0,1}: in 0 AND 1'],
+        ['on a', 'Where the WHOLE basket goes on a', 'B on a → {0,1} = B'],
+        ['on b', 'Where the WHOLE basket goes on b', 'B on b → {0,2} = C'],
+        ['(start)', 'The first basket: where the NFA begins', 'A = {0}'],
+        ['◎', 'Holds NFA Yes state 2 → DFA Yes state', 'C = {0,2} has 2']
+      ] },
+      tk: 'Read a cell like this: row B, column "on b" = C  →  from B, reading b takes you to C.',
+      ur: 'Row B aur column "on b" mein C hai: matlab B se b parho to C par pohanch jao.',
+      n: { say: 'Go through the table one part at a time. The letters A, B, C are only names, like naming rooms in a house. What matters is the basket inside.', ask: 'What is inside basket B?', ans: 'NFA states 0 and 1.', watch: 'Students think A, B, C are NFA states. They are new DFA states.' } },
+
+    { k: 'Explain', h: 'The basket table, row by row', ic: '📖', lang: '(a|b)*ab',
+      p: 'Each basket means: how close are we to “ab”?',
+      tbl: { w: [0.19, 0.15, 0.42, 0.12, 0.12], h: ['DFA state', 'basket', 'In plain words', 'on a', 'on b'], r: [
+        ['A  (start)', '{0}', 'nothing useful seen yet', 'B', 'A'],
+        ['B', '{0,1}', 'last letter was a (half of ab)', 'B', 'C'],
+        ['C  ◎', '{0,2}', 'last two letters were ab → Yes!', 'B', 'A']
+      ] },
+      tk: 'A → B → C means “nothing” → “saw a” → “saw ab”. A b from A or C starts over at A.',
+      ur: 'A = abhi kuch nahi, B = a dekha, C = ab dekha (Yes). Har row yahi batati hai.',
+      n: { say: 'Row A: only 0 is active, so we have seen nothing useful. Reading a gives {0,1}: the a might be the start of ab, so B. Reading b keeps us in {0}: A. Row B: a again → still B; b → {0,2}: we finished ab, so C. Row C: a → B (a new start), b → A (bb ruins it).', ask: 'Why does C read a go to B and not A?', ans: 'That a could be the start of a new ab.', watch: 'Link each row to the circle on the next slide.' } },
 
     { k: 'Animation', h: 'Now draw the DFA', ic: '✏️', lang: '(a|b)*ab', labLink: true,
       dia: { r: 0.5, start: 'A', notes: { 'A': '{0}', 'B': '{0,1}', 'C': '{0,2}' },
