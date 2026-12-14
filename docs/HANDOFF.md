@@ -261,3 +261,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - Session 5 deck (46 slides): NFA→DFA part rewritten for beginners — basket = one DFA state ({0},{0,1},{0,2},{0,3}), "fill in every arrow" animation, click-by-click basket building on the 11-state NFA (walk with several rings per step), "find the twins" table, merged 4-state DFA animation.
 - New `automata-lab.html`: three.js 3D lab (DFA abb, NFA abb, 11-state Thompson NFA with animated ε free slide, identifier DFA). Type a word, step or play; rings = active states, basket shown, Roman Urdu lines. three.js 0.160 from unpkg (needs internet). Linked from Session 5 toolbar ("🧊 3D Automata Lab", `LAB` map in app.js).
 - `s5-pptx.js` walk(): steps may list several ids; input may be '' (captions then use capY/capX/capW).
+
+## v32 (2026-12-14)
+- 3D Automata Lab redesigned: header bar, controls column, machine in its own framed view (ResizeObserver fit, no fog), readable edge labels on dark pills, Re-centre button; phone layout stacks view → tape → controls.
+- Session 5 deck (47 slides): new slide 44 "Try it yourself: 3D Automata Lab" (clickable button + 3 try cards); footer "Try it in the 3D Lab →" hyperlink on slides 23, 33, 39, 40, 43 (`labLink: true`, `lab:` kind in s5-pptx.js).

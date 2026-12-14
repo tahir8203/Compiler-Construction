@@ -265,7 +265,7 @@ module.exports = {
       ur: 'ε teer muft ki sawari hai: koi letter parhe baghair aage chale jao.',
       n: { say: 'Word a: start in 0, ride free to 1, read a, reach 2: Yes. ε (epsilon) means empty: nothing is read.', ask: 'Does this machine say Yes to the empty word?', ans: 'No. Free ride reaches 1, but not 2.', watch: 'ε is not a space; it reads nothing.' } },
 
-    { k: 'Animation', h: 'Watch the NFA run on  abb', ic: '🧺',
+    { k: 'Animation', h: 'Watch the NFA run on  abb', labLink: true, ic: '🧺',
       run: { dia: NFA(4.3), input: 'abb', path: [['0'], ['0', '1'], ['0', '2'], ['0', '3']], ok: true, basket: true, text: '✓ Yes: 3 is in the basket' },
       caps: ['Start: only state 0 is active.  Basket = {0}.', 'Read a: 0 stays (loop) AND 0 goes to 1.  Two rings!', 'Read b: 0 stays (loop), 1 goes to 2.  Basket = {0, 2}.', 'Read b: 0 stays, 2 goes to 3.  3 is a double circle → Yes!'], capY: 4.98,
       tk: 'Each click, ALL orange rings move together. All the rings = the basket.',
@@ -361,7 +361,7 @@ module.exports = {
       ur: 'Upar wala teer: dobara a. Neeche wala teer: a ko bilkul chhor do.',
       n: { say: 'Click 1: the "again" arrow makes a loop. Click 2: the "skip" arrow lets the empty word through.', ask: 'Which words does a* accept?', ans: 'Empty, a, aa, aaa, …', watch: 'Students forget the skip arrow, so the empty word fails.' } },
 
-    { k: 'Example', h: 'Put the blocks together', ic: '🏗️', lang: '(a|b)*abb',
+    { k: 'Example', h: 'Put the blocks together', labLink: true, ic: '🏗️', lang: '(a|b)*abb',
       dia: TH(4.2, 1.5, -1.0, true),
       caps: ['Watch the machine grow: one block per click.', 'Click 1 – letters:  2 →a→ 3  and  4 →b→ 5', 'Click 2 – choose (a|b): ε arrows out of 1 and into 6', 'Click 3 – repeat *:  6 → 1 again,  0 → 7 skip,  6 → 7 leave', 'Click 4 – end abb:  7 →a→ 8 →b→ 9 →b→ 10 (Yes)'], capY: 1.74, capW: 7.5,
       tk: 'Click by click: letters → choose a|b → repeat it → join a, b, b. One NFA, 11 states.',
@@ -436,14 +436,14 @@ module.exports = {
       ur: 'NFA ki har tokri DFA ki ek state ban jaati hai. Jis tokri mein 3 ho, woh Yes.',
       n: { say: 'Remember the abb run of the small NFA: {0}, {0,1}, {0,2}, {0,3}. Now draw each basket as ONE circle. A DFA can stand in only one place, so the whole basket becomes that place. This trick is called subset construction.', ask: 'Why is {0,3} a double circle?', ans: 'It contains NFA state 3, a Yes state.', watch: 'The circle label is a whole set, not one number.' } },
 
-    { k: 'Animation', h: 'Fill in every arrow', ic: '➡️', lang: '(a|b)*abb',
+    { k: 'Animation', h: 'Fill in every arrow', labLink: true, ic: '➡️', lang: '(a|b)*abb',
       dia: DFAN(4.05, ['{0}', '{0,1}', '{0,2}', '{0,3}'], [0, 1, 2], 0.55, 16),
       caps: ['The main road comes from the abb run.', 'Click 1 – loops: {0} reads b → {0}.  {0,1} reads a → {0,1}.', 'Click 2 – back arrows: any a → {0,1}.  {0,3} reads b → {0}.'], capY: 1.74, capW: 7.5,
       tk: 'Rename {0}, {0,1}, {0,2}, {0,3} as 0, 1, 2, 3: the same DFA we built by hand!',
       ur: 'Naam badal do: {0}=0, {0,1}=1, {0,2}=2, {0,3}=3. Yeh wohi DFA hai jo humne pehle banaya.',
       n: { say: 'A DFA needs an arrow for every letter from every basket. For each basket ask: where do its NFA states go on a? on b? Put the answers in one new basket.', ask: '{0,2} reads a. Where do we go?', ans: '0 reads a → 0 and 1. 2 has no a. So {0,1}.', watch: 'Show that the drawing matches the DFA from the start of the lecture.' } },
 
-    { k: 'Animation', h: 'Now the big NFA: the first baskets', ic: '✍️', lang: '(a|b)*abb',
+    { k: 'Animation', h: 'Now the big NFA: the first baskets', labLink: true, ic: '✍️', lang: '(a|b)*abb',
       walk: { dia: TH(4.35, 1.5, -0.85, false), input: '', capY: 1.74, capX: 0.7, capW: 7.5, steps: [
         [['0'], 0, 'Start in NFA state 0.'],
         [['0', '1', '7', '2', '4'], 0, 'Free slide (ε) from 0 → basket A = {0,1,2,4,7}'],
@@ -483,12 +483,22 @@ module.exports = {
       ur: 'A aur C jurwan hain: ek jaisa kaam, is liye unhein ek state bana do.',
       n: { say: 'Compare row A with row C: on a both go to B, on b both go to C, and both are not Yes. Nobody can tell them apart, so we merge them. This is called minimising the DFA.', ask: 'Are B and D twins?', ans: 'No. On b, B goes to D but D goes to E (a Yes state).', watch: 'Never merge a Yes state with a non-Yes state.' } },
 
-    { k: 'Animation', h: 'After merging: only 4 states', ic: '🗜️', lang: '(a|b)*abb',
+    { k: 'Animation', h: 'After merging: only 4 states', labLink: true, ic: '🗜️', lang: '(a|b)*abb',
       dia: DFAN(4.05, ['A+C', 'B', 'D', 'E'], [0, 1, 2], 0.5, 16),
       caps: ['A and C are now one state: A+C.', 'Click 1 – loops: A+C reads b → A+C.  B reads a → B.', 'Click 2 – back arrows: every a → B.  E reads b → A+C.'], capY: 1.74, capW: 7.5,
       tk: 'Same as our first DFA: A+C = 0, B = 1, D = 2, E = 3. Smallest machine done!',
       ur: 'Yeh wohi pehla DFA hai: A+C=0, B=1, D=2, E=3. Sab se chhoti machine tayyar.',
       n: { say: 'Pattern → NFA → DFA (5 states) → smaller DFA (4 states). And it is exactly the DFA we drew by hand at the start.', ask: 'How many states did we save?', ans: 'One: 5 became 4.', watch: 'Point at each state and say its old name.' } },
+
+    { k: 'Try it', h: 'Try it yourself: 3D Automata Lab', ic: '🧊',
+      lab: { tries: [
+        ['Try 1 · DFA', 'DFA: words that end in abb', 'abab', 'Watch it go back to state 1 on a. Ends in No.'],
+        ['Try 2 · NFA', 'NFA: words that end in abb', 'babb', 'Watch two rings light up at once: the basket.'],
+        ['Try 3 · Big NFA', 'Thompson NFA (11 states)', 'abb', 'Watch the grey ε arrows: free slides, no letter.']
+      ] },
+      tk: 'Click the button in slide show, or open the link on your phone or laptop.',
+      ur: 'Ghar par khud word likh kar dekho machine kaise chalti hai.',
+      n: { say: 'Open the lab in class and run Try 1 to Try 3 live. Ask students to predict the rings before each click.', ask: 'Before Try 2: which states will be lit after reading b, a?', ans: 'After b: {0}. After a: {0,1}.', watch: 'The lab needs internet (it loads three.js).' } },
 
     { k: 'Summary', h: 'The whole journey', ic: '🗺️',
       flow: [['Pattern', '(a|b)*abb'], ['NFA', 'four blocks'], ['DFA', 'baskets'], ['Small DFA', 'merge']],

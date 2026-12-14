@@ -118,6 +118,33 @@ function tester(s, t, y, hMax) {
 }
 
 /* the language the machine accepts, in a dark pill at the top right */
+
+/* clickable 3D lab: a big button card and "try this" cards */
+const LAB_URL = 'https://compiler-construction-phi.vercel.app/automata-lab.html';
+function labSlide(s, L) {
+  const link = { url: LAB_URL, tooltip: 'Open the 3D Automata Lab in your browser' };
+  s.addText([
+    { text: '🧊  Open the 3D Automata Lab  →', options: { fontSize: 28, bold: true, hyperlink: link, breakLine: true } },
+    { text: LAB_URL.replace('https://', ''), options: { fontSize: 15, color: C.accent6, hyperlink: link } }
+  ], { shape: RR, rectRadius: 0.22, x: MX, y: 1.95, w: CW, h: 1.35, fill: { color: C.background2 }, line: { color: C.accent1, width: 2 }, align: 'center', valign: 'middle', margin: 10, objectName: A0('zoom', 'Lab button', true) });
+  const n = L.tries.length, gap = 0.3, w = (CW - gap * (n - 1)) / n;
+  L.tries.forEach(([head, machine, word, see], k) => {
+    const x = MX + k * (w + gap), y = 3.55, tag = `A|${k + 1}|rise|Try ${k + 1}`;
+    s.addShape(RR, { rectRadius: 0.16, x, y, w, h: 1.85, fill: { color: 'FFFFFF' }, line: { color: C.accent1, width: 1, transparency: 50 }, objectName: tag + ' card' });
+    s.addText(head, { x: x + 0.2, y: y + 0.12, w: w - 0.4, h: 0.4, fontSize: 18, bold: true, color: C.accent2, margin: 0, isTextBox: true, objectName: `A|${k + 1}a|fade|Try ${k + 1} head` });
+    s.addText([
+      { text: 'Machine: ', options: { bold: true, color: C.accent6 } }, { text: machine, options: { breakLine: true } },
+      { text: 'Word: ', options: { bold: true, color: C.accent6 } }, { text: word, options: { fontFace: MONO, bold: true, breakLine: true } },
+      { text: see, options: { italic: true, color: C.accent1 } }
+    ], { x: x + 0.2, y: y + 0.55, w: w - 0.4, h: 1.22, fontSize: 15, color: C.text1, valign: 'top', margin: 0, paraSpaceAfter: 3, isTextBox: true, objectName: `A|${k + 1}a|fade|Try ${k + 1} text` });
+  });
+  step = n;
+}
+/* small "try it in 3D" link in the footer */
+function labChip(s) {
+  s.addText('🧊 Try it in the 3D Lab →', { shape: RR, rectRadius: 0.14, x: W - MX - 1.35 - 2.6, y: 6.8, w: 2.5, h: 0.34, fill: { color: C.background2 }, line: { color: C.accent1, width: 0.75 }, fontSize: 11.5, bold: true, align: 'center', valign: 'middle', margin: 0,
+    hyperlink: { url: LAB_URL, tooltip: 'Open the 3D Automata Lab' }, objectName: 'Lab link' });
+}
 function langBox(s, L) {
   const w = Math.max(3.4, 1.85 + (L.length + 4) * 0.185), x = W - MX - w;
   s.addShape(RR, { x, y: 1.74, w, h: 0.6, rectRadius: 0.14, fill: { color: C.accent5 }, shadow: shadow(), objectName: A0('zoom', 'Language box', true) });
@@ -283,7 +310,8 @@ N.slides.forEach((x, i) => {
   lead(s, x.p);
   if (x.lang) langBox(s, x.lang);
   const y = x.p ? 2.5 : 1.95, hMax = 5.5 - y;
-  if (x.walk) walk(s, x.walk);
+  if (x.lab) labSlide(s, x.lab);
+  else if (x.walk) walk(s, x.walk);
   else if (x.quiz) quiz(s, x.quiz, y + 0.05);
   else if (x.run) run(s, x.run);
   else if (x.dia && x.tbl) { diagram(s, x.dia); table(s, x.tbl, x.tblY, 5.5 - x.tblY); }
@@ -296,6 +324,7 @@ N.slides.forEach((x, i) => {
   else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);
   else if (x.steps) points(s, x.steps, y + 0.1, true, 5.5);
   if (x.caps && !x.walk) { const keep = step; captions(s, x.caps, x.capY, null, x.capW); step = keep; }
+  if (x.labLink) labChip(s);
   takeaway(s, x.tk, x.ur);
   s.addNotes(notesOf(x.n));
 });

@@ -6,46 +6,63 @@
 <title>3D Automata Lab · Session 5 · Compiler Construction</title>
 <meta name="description" content="Type a word and watch a DFA or NFA read it in 3D, one letter at a time.">
 <style>
-  :root { --ink:#0E2433; --teal:#0F6A7A; --amber:#F2A541; --green:#2E9E6B; --red:#D64545; --card:rgba(255,255,255,.92); }
+  :root { --ink:#0E2433; --teal:#0F6A7A; --amber:#F2A541; --green:#2E9E6B; --red:#D64545; --line:#D5E4E8; --muted:#5B7C88; --bg:#F2F7F8; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: Calibri, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #081C33; overflow: hidden; }
-  #scene { position: fixed; inset: 0; }
-  .panel { position: fixed; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(6px); }
-  #top { top: 14px; left: 14px; padding: 14px 16px; width: min(400px, calc(100vw - 28px)); }
-  #top h1 { margin: 0 0 2px; font-size: 20px; }
-  #top .sub { margin: 0 0 10px; font-size: 13px; color: #5B7C88; }
-  label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5B7C88; margin: 8px 0 4px; }
-  select, input[type=text] { width: 100%; font: inherit; font-size: 17px; padding: 7px 10px; border: 1.5px solid #C9DCE1; border-radius: 10px; background: #fff; color: var(--ink); }
-  input[type=text] { font-family: "Courier New", monospace; font-weight: 700; letter-spacing: .1em; }
-  .lang { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-family: "Courier New", monospace; font-weight: 700; font-size: 15px; }
+  html, body { margin: 0; height: 100%; font-family: Calibri, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .bar { height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--line); }
+  .bar h1 { margin: 0; font-size: 20px; }
+  .bar .tag { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--teal); padding: 3px 10px; border-radius: 999px; }
+  .bar a { margin-left: auto; color: var(--teal); font-weight: 700; text-decoration: none; font-size: 15px; white-space: nowrap; }
+  .wrap { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px; height: calc(100vh - 56px); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 14px rgba(14,36,51,.06); }
+  .controls { padding: 16px; overflow: auto; }
+  label, .lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 12px 0 5px; }
+  label:first-child { margin-top: 0; }
+  select, input[type=text] { width: 100%; font: inherit; font-size: 17px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input[type=text] { font-family: "Courier New", monospace; font-weight: 700; letter-spacing: .12em; }
+  .lang { margin-top: 8px; padding: 7px 12px; border-radius: 10px; background: var(--ink); color: #fff; font-family: "Courier New", monospace; font-weight: 700; font-size: 15px; }
   .lang b { color: var(--amber); font-family: Calibri, sans-serif; font-size: 11px; letter-spacing: .15em; margin-right: 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { border: 0; border-radius: 999px; padding: 4px 11px; font: 700 14px "Courier New", monospace; background: #E8F3F5; color: var(--teal); cursor: pointer; }
-  .chip:hover { background: #d4ecef; }
-  .row { display: flex; gap: 8px; margin-top: 12px; }
-  .btn { flex: 1; border: 0; border-radius: 10px; padding: 9px 6px; font: 700 15px Calibri, sans-serif; cursor: pointer; background: #E8F3F5; color: var(--teal); }
+  .chip { border: 0; border-radius: 999px; padding: 5px 12px; font: 700 14px "Courier New", monospace; background: #E6F2F4; color: var(--teal); cursor: pointer; }
+  .chip:hover { background: #d2eaee; }
+  .row { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; margin-top: 14px; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 6px; font: 700 15px Calibri, sans-serif; cursor: pointer; background: #E6F2F4; color: var(--teal); }
   .btn.pri { background: var(--teal); color: #fff; }
   .btn:disabled { opacity: .45; cursor: default; }
-  .speed { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #5B7C88; }
-  .speed input { flex: 1; }
-  #bottom { left: 50%; transform: translateX(-50%); bottom: 14px; padding: 12px 16px; width: min(900px, calc(100vw - 28px)); }
+  .speed { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .speed input { flex: 1; accent-color: var(--teal); }
+  .legend { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .key { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+  .stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+  .view { position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #14385a, #081C33 75%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+  #scene { position: absolute; inset: 0; }
+  #scene canvas { display: block; touch-action: none; }
+  .view .hint { position: absolute; left: 14px; bottom: 10px; font-size: 13px; color: #9fc6ce; pointer-events: none; }
+  .view .recenter { position: absolute; right: 12px; top: 12px; border: 0; border-radius: 999px; padding: 6px 12px; font: 700 13px Calibri, sans-serif; background: rgba(255,255,255,.14); color: #e6f6f8; cursor: pointer; }
+  .view .recenter:hover { background: rgba(255,255,255,.24); }
+  .tape-card { padding: 14px 18px; }
   .tape { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .tape .lbl { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #5B7C88; margin-right: 6px; }
-  .cell { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font: 700 20px "Courier New", monospace; background: #fff; border: 1.5px solid #C9DCE1; transition: all .25s; }
+  .tape .lbl { margin: 0 6px 0 0; }
+  #cells { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .cell { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; font: 700 20px "Courier New", monospace; background: #fff; border: 1.5px solid var(--line); transition: all .25s; }
   .cell.done { background: var(--amber); border-color: var(--amber); color: #fff; }
   .cell.now { transform: translateY(-4px); box-shadow: 0 0 0 3px rgba(242,165,65,.45); }
-  .basket { margin-left: auto; padding: 6px 12px; border-radius: 10px; background: var(--teal); color: #fff; font: 700 16px "Courier New", monospace; }
+  .basket { margin-left: auto; padding: 7px 14px; border-radius: 10px; background: var(--teal); color: #fff; font: 700 16px "Courier New", monospace; }
   #say { margin-top: 10px; font-size: 18px; font-weight: 700; min-height: 24px; }
   #urdu { margin-top: 2px; font-size: 15px; font-style: italic; color: var(--teal); min-height: 20px; }
-  #verdict { display: inline-block; margin-top: 8px; padding: 5px 14px; border-radius: 999px; font-weight: 700; color: #fff; font-size: 16px; visibility: hidden; }
-  #verdict.yes { background: var(--green); visibility: visible; }
-  #verdict.no { background: var(--red); visibility: visible; }
-  #help { top: 14px; right: 14px; padding: 10px 14px; font-size: 13px; max-width: 250px; }
-  #help b { color: var(--teal); }
-  .key { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-  a.back { color: var(--teal); font-weight: 700; text-decoration: none; font-size: 13px; }
-  @media (max-width: 760px) { #help { display: none; } #top { width: calc(100vw - 28px); } #say { font-size: 16px; } }
+  #verdict { display: inline-block; margin-top: 8px; padding: 5px 14px; border-radius: 999px; font-weight: 700; color: #fff; font-size: 16px; }
+  #verdict:empty { display: none; }
+  #verdict.yes { background: var(--green); }
+  #verdict.no { background: var(--red); }
+  @media (max-width: 860px) {
+    .bar { padding: 0 12px; } .bar h1 { font-size: 17px; } .bar .tag { display: none; }
+    .wrap { display: flex; flex-direction: column; height: auto; padding: 10px; gap: 10px; }
+    .stage { order: -1; gap: 10px; }
+    .view { flex: none; height: 36vh; min-height: 230px; }
+    .legend { display: none; }
+    #say { font-size: 16px; }
+  }
   @media (prefers-reduced-motion: reduce) { .cell { transition: none; } }
 </style>
 <script type="importmap">
@@ -56,45 +73,52 @@
 </script>
 </head>
 <body>
-<div id="scene"></div>
-
-<div class="panel" id="top">
-  <h1>🧊 3D Automata Lab</h1>
-  <p class="sub">Session 5 · Type a word and watch the machine read it. <a class="back" href="index.html#/s/5">← Back to Session 5</a></p>
-  <label for="machine">Machine</label>
-  <select id="machine">
-    <option value="dfa">DFA: words that end in abb (4 states)</option>
-    <option value="nfa">NFA: words that end in abb (4 states)</option>
-    <option value="thompson">Thompson NFA for (a|b)*abb (11 states, ε arrows)</option>
-    <option value="ident">DFA: names (letter, then letters or digits)</option>
-  </select>
-  <div class="lang" id="lang"></div>
-  <label for="word">Word</label>
-  <input type="text" id="word" value="abb" autocomplete="off" spellcheck="false">
-  <div class="chips" id="chips"></div>
-  <div class="row">
-    <button class="btn" id="reset">⟲ Reset</button>
-    <button class="btn pri" id="step">Next letter ▶</button>
-    <button class="btn" id="play">▶▶ Play all</button>
-  </div>
-  <div class="speed">Slow <input type="range" id="speed" min="0.4" max="2.5" step="0.1" value="1"> Fast</div>
-</div>
-
-<div class="panel" id="help">
-  <b>How to read it</b>
-  <div class="key"><span class="dot" style="background:#fff;border:2px solid #0F6A7A"></span> state</div>
-  <div class="key"><span class="dot" style="background:#fff;border:4px double #0F6A7A"></span> Yes state (double ring)</div>
-  <div class="key"><span class="dot" style="border:3px solid #F2A541"></span> orange ring = active now</div>
-  <div class="key"><span class="dot" style="background:#F2A541"></span> spark = a move along an arrow</div>
-  <div style="margin-top:6px">Drag to turn the view, scroll to zoom.</div>
-</div>
-
-<div class="panel" id="bottom">
-  <div class="tape"><span class="lbl">INPUT</span><span id="cells"></span><span class="basket" id="basket">{ 0 }</span></div>
-  <div id="say"></div>
-  <div id="urdu"></div>
-  <span id="verdict"></span>
-</div>
+<header class="bar">
+  <h1>🧊 3D Automata Lab</h1><span class="tag">Session 5</span>
+  <a href="index.html#/s/5">← Back to Session 5</a>
+</header>
+<main class="wrap">
+  <aside class="card controls">
+    <label for="machine">1 · Choose a machine</label>
+    <select id="machine">
+      <option value="dfa">DFA: words that end in abb (4 states)</option>
+      <option value="nfa">NFA: words that end in abb (4 states)</option>
+      <option value="thompson">Thompson NFA for (a|b)*abb (11 states, ε arrows)</option>
+      <option value="ident">DFA: names (letter, then letters or digits)</option>
+    </select>
+    <div class="lang" id="lang"></div>
+    <label for="word">2 · Type a word</label>
+    <input type="text" id="word" value="abb" autocomplete="off" spellcheck="false">
+    <div class="chips" id="chips"></div>
+    <span class="lbl" style="margin-top:14px">3 · Run it</span>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="reset">⟲ Reset</button>
+      <button class="btn pri" id="step">Next letter ▶</button>
+      <button class="btn" id="play">▶▶ Play</button>
+    </div>
+    <div class="speed">Slow <input type="range" id="speed" min="0.4" max="2.5" step="0.1" value="1"> Fast</div>
+    <div class="legend">
+      <div class="key"><span class="dot" style="background:#fff;border:2px solid #0F6A7A"></span> a state</div>
+      <div class="key"><span class="dot" style="background:#fff;border:4px double #0F6A7A"></span> Yes state (double ring)</div>
+      <div class="key"><span class="dot" style="border:3px solid #F2A541"></span> orange ring = machine is here now</div>
+      <div class="key"><span class="dot" style="background:#F2A541"></span> spark = moving along an arrow</div>
+      <div class="key"><span class="dot" style="background:#7fa6b0"></span> grey ε arrow = free move, no letter</div>
+    </div>
+  </aside>
+  <section class="stage">
+    <div class="view">
+      <div id="scene"></div>
+      <button class="recenter" id="recenter">⤾ Re-centre</button>
+      <div class="hint">Drag to turn · scroll or pinch to zoom</div>
+    </div>
+    <div class="card tape-card">
+      <div class="tape"><span class="lbl">Input</span><span id="cells"></span><span class="basket" id="basket">{ 0 }</span></div>
+      <div id="say"></div>
+      <div id="urdu"></div>
+      <span id="verdict"></span>
+    </div>
+  </section>
+</main>
 
 <script type="module">
 import * as THREE from 'three';
@@ -123,14 +147,12 @@ const labelsOf = e => e[2].split(',').map(t => t.trim());
 
 /* ---------- three.js scene ---------- */
 const host = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(host.clientWidth, host.clientHeight);
 host.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a2238);
-scene.fog = new THREE.Fog(0x0a2238, 18, 40);
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(40, host.clientWidth / host.clientHeight, 0.1, 200);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 scene.add(new THREE.AmbientLight(0xffffff, 0.75));
@@ -180,7 +202,7 @@ function build(key) {
   });
   /* start arrow */
   const s0 = P[M.start].pos; addArrow(new THREE.LineCurve3(new THREE.Vector3(s0.x - r - 1.1, s0.y, 0), new THREE.Vector3(s0.x - r - 0.05, s0.y, 0)), COLORS.tube);
-  const st = textSprite('start', { size: 0.32, color: '#cfe8ec' }); st.position.set(s0.x - r - 0.6, s0.y + 0.3, 0); world.add(st);
+  const st = textSprite('start', { size: 0.34, color: '#d7eef2', bg: 'rgba(8,28,51,0.88)' }); st.position.set(s0.x - r - 0.6, s0.y + 0.3, 0); world.add(st);
   /* edges */
   M.edges.forEach(e => {
     const a = P[e[0]].pos, b = P[e[1]].pos, bend = e[3], eps = e[2] === 'ε';
@@ -189,7 +211,7 @@ function build(key) {
       const sg = bend === 'loop' ? 1 : -1, h = r + 1.0;
       curve = new THREE.CubicBezierCurve3(new THREE.Vector3(a.x - r * 0.5, a.y + sg * r * 0.85, 0), new THREE.Vector3(a.x - r * 1.5, a.y + sg * h, 0.4),
                                           new THREE.Vector3(a.x + r * 1.5, a.y + sg * h, 0.4), new THREE.Vector3(a.x + r * 0.5, a.y + sg * r * 0.88, 0));
-      lp = new THREE.Vector3(a.x, a.y + sg * (h * 0.78 + 0.3), 0.3);
+      lp = new THREE.Vector3(a.x, a.y + sg * (h + 0.12), 0.3);
     } else {
       const dir = b.clone().sub(a).normalize();
       let perp = new THREE.Vector3(-dir.y, dir.x, 0); if (perp.y < 0 || (perp.y === 0 && perp.x > 0)) perp.negate();
@@ -206,7 +228,7 @@ function build(key) {
       }
     }
     const tube = addArrow(curve, eps ? COLORS.eps : COLORS.tube);
-    const lab = textSprite(e[2].replace(',', ', '), { size: M.r < 0.4 ? 0.32 : 0.38, color: eps ? '#cfe8ec' : '#F2A541', mono: true }); lab.position.copy(lp); world.add(lab);
+    const lab = textSprite(e[2].replace(',', ', '), { size: M.r < 0.4 ? 0.34 : 0.42, color: eps ? '#d7eef2' : '#FFC46B', bg: 'rgba(8,28,51,0.88)', mono: true }); lab.position.copy(lp); world.add(lab);
     E.push({ e, curve, tube });
   });
   /* camera fits the machine */
@@ -215,12 +237,9 @@ function build(key) {
 function fitCamera() {
   if (!M) return;
   const xs = M.states.map(s => s[1]), ys = M.states.map(s => s[2]), tan = Math.tan(THREE.MathUtils.degToRad(22.5));
-  const w = Math.max(...xs) - Math.min(...xs) + 3.4, h = Math.max(...ys) - Math.min(...ys) + 3.6;
-  const wide = innerWidth > 760, k = wide ? 1.55 : 1.15; // leave room for the panels
-  const dist = Math.max(w / (2 * tan * camera.aspect), h / (2 * tan)) * k;
-  const vh = 2 * tan * dist, vw = vh * camera.aspect;
-  const sx = wide ? -vw * 0.1 : 0, sy = wide ? vh * 0.11 : vh * 0.14; // machine sits right of the left panel, above the bottom panel
-  camera.position.set(sx, sy - 2.2, dist); controls.target.set(sx, sy, 0); controls.update();
+  const w = Math.max(...xs) - Math.min(...xs) + 5.0, h = Math.max(...ys) - Math.min(...ys) + 3.6;
+  const dist = Math.max(w / (2 * tan * camera.aspect), h / (2 * tan)) * 1.08;
+  camera.position.set(-0.8, -dist * 0.16, dist); controls.target.set(-0.8, 0.15, 0); controls.update();
 }
 function addArrow(curve, color) {
   const mat = new THREE.MeshStandardMaterial({ color, emissive: 0x000000, roughness: 0.5 });
@@ -324,7 +343,8 @@ ui('word').onkeydown = e => { if (e.key === 'Enter') reset(); };
 ui('reset').onclick = reset; ui('step').onclick = step; ui('play').onclick = playAll;
 ui('speed').oninput = e => speed = +e.target.value;
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); step(); } if (e.key === 'r') reset(); });
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); fitCamera(); });
+new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); fitCamera(); }).observe(host);
+ui('recenter').onclick = fitCamera;
 
 /* ---------- render loop ---------- */
 const clock = new THREE.Clock();
@@ -343,7 +363,7 @@ renderer.setAnimationLoop(() => {
     if (!R.on && R.mesh.scale.x < 0.02) R.mesh.visible = false;
     R.mesh.rotation.x = 0.35 * Math.sin(t * 1.6); R.mesh.rotation.y = 0.35 * Math.cos(t * 1.3);
   });
-  if (world) world.rotation.y = 0.08 * Math.sin(t * 0.25);
+  if (world) world.rotation.y = 0.05 * Math.sin(t * 0.25);
   controls.update(); renderer.render(scene, camera);
 });
 
