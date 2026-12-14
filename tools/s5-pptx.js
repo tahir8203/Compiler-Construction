@@ -58,7 +58,7 @@ function takeaway(s, t, ur) {
   s.addText(runs, { x: MX + 0.85, y, w: CW - 1.0, h, fontSize: ur ? 19 : 20, valign: 'middle', margin: 0, paraSpaceAfter: ur ? 4 : 0, isTextBox: true, objectName: A('zoom', 'Takeaway') });
 }
 
-const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Read|Possible states|NFA states inside|on a|on b|Helper)$/;
+const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Read|Possible states|NFA states inside|on a|on b|Helper|Word|Last three letters)$/;
 const isMono = (h, txt) => MONOCOLS.test(h) && (/→/.test(txt) || !/[a-z]{3,},? [a-z]{3,}/.test(txt));
 function table(s, t, y, hMax) {
   const n = t.r.length, gap = 0.1, rh = Math.min(0.8, hMax / (n + 1) - gap), fs = n > 4 ? 18 : 20, cols = t.h.length;
@@ -211,6 +211,43 @@ function run(s, R) {
   s.addText(R.text || (R.ok ? '✓ Yes: stopped in a double circle' : '✗ No: ' + (R.why || 'not a double circle')), { shape: RR, rectRadius: 0.22, x: vx, y: 2.04, w: R.ok ? 4.3 : 3.2, h: 0.46, fill: { color: R.ok ? C.accent3 : C.accent4 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${n}a|zoom|Verdict` });
   step = n;
 }
+/* captions that change on each click: caps[k] shows on step k and hides on step k+1 */
+function captions(s, caps, y, x0, w0) {
+  const x = x0 || MX, w = w0 || CW;
+  caps.forEach((t, k) => {
+    if (!t) return; const last = k === caps.length - 1;
+    s.addText(clean(t), { shape: RR, rectRadius: 0.1, x, y, w, h: 0.56, fill: { color: last ? 'E3F4EA' : 'E8F3F5' }, line: { color: last ? C.accent3 : C.accent1, width: 1.25 }, color: C.text1, fontSize: 18, bold: true, align: 'left', valign: 'middle', margin: 10, objectName: `A|${k}${k ? '' : 'a'}|fade|Caption ${k}` + (last ? '' : `|${k + 1}`) });
+  });
+}
+/* one road through an NFA: one click per move, the letter lights up only when it is really read */
+function walk(s, Wk) {
+  const n = Wk.input.length, bw = 0.62, tx = MX + 1.25;
+  s.addText('INPUT', { x: MX, y: 2.0, w: 1.2, h: 0.54, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Input label', true) });
+  [...Wk.input].forEach((ch, k) => s.addText(ch, { shape: RR, rectRadius: 0.06, x: tx + k * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, color: C.text1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('fade', 'Letter ' + (k + 1)) }));
+  const P = diagram(s, Wk.dia, { still: true }), r = Wk.dia.r, L = Wk.steps.length;
+  let readSoFar = 0;
+  Wk.steps.forEach(([id, read], k) => {
+    const q = P[id], tag = k ? `A|${k}|zoom|` : 'A|0a|zoom|';
+    s.addShape(OVAL, { x: q.x - r - 0.1, y: q.y - r - 0.1, w: 2 * r + 0.2, h: 2 * r + 0.2, line: { color: AMBER, width: 5 }, objectName: tag + `Ring ${k}` + (k < L - 1 ? `|${k + 1}` : '') });
+    for (let j = readSoFar; j < read; j++) s.addText(Wk.input[j], { shape: RR, rectRadius: 0.06, x: tx + j * (bw + 0.08), y: 2.0, w: bw, h: 0.54, fill: { color: AMBER }, color: C.background1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: `A|${k}|zoom|Read ${j + 1}` });
+    readSoFar = Math.max(readSoFar, read);
+  });
+  const bx = tx + n * (bw + 0.08) + 0.3;
+  captions(s, Wk.steps.map(x => x[2]), 1.99, bx, MX + CW - bx);
+  step = L - 1;
+}
+/* quiz: a question card on one click, its answer on the next */
+function quiz(s, items, y) {
+  const gap = Math.min(0.9, (5.5 - y) / items.length), ch = gap - 0.14;
+  items.forEach(([qq, ans], i) => {
+    step++; const yy = y + i * gap;
+    s.addShape(RR, { x: MX, y: yy, w: CW, h: ch, rectRadius: 0.12, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Question card ' + (i + 1)) });
+    s.addText('Q' + (i + 1), { shape: OVAL, x: MX + 0.18, y: yy + (ch - 0.54) / 2, w: 0.54, h: 0.54, fill: { color: C.accent1 }, color: C.background1, fontSize: 16, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('rise', 'Question mark ' + (i + 1)) });
+    s.addText(clean(qq), { x: MX + 0.95, y: yy, w: CW - 5.9, h: ch, fontSize: 20, color: C.text1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('rise', 'Question ' + (i + 1)) });
+    step++;
+    s.addText('✓ ' + clean(ans), { shape: RR, rectRadius: 0.2, x: MX + CW - 4.85, y: yy + (ch - 0.5) / 2, w: 4.65, h: 0.5, fill: { color: C.accent3 }, color: C.background1, fontSize: 17, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('zoom', 'Answer ' + (i + 1)) });
+  });
+}
 /* Thompson's building blocks: a 2 x 2 grid of cards, one click each */
 function blocks(s, list) {
   const cw = (CW - 0.3) / 2, ch = 1.88;
@@ -244,7 +281,9 @@ N.slides.forEach((x, i) => {
   lead(s, x.p);
   if (x.lang) langBox(s, x.lang);
   const y = x.p ? 2.5 : 1.95, hMax = 5.5 - y;
-  if (x.run) run(s, x.run);
+  if (x.walk) walk(s, x.walk);
+  else if (x.quiz) quiz(s, x.quiz, y + 0.05);
+  else if (x.run) run(s, x.run);
   else if (x.dia && x.tbl) { diagram(s, x.dia); table(s, x.tbl, x.tblY, 5.5 - x.tblY); }
   else if (x.blocks) blocks(s, x.blocks);
   else if (x.dia) diagram(s, x.dia);
@@ -254,6 +293,7 @@ N.slides.forEach((x, i) => {
   else if (x.code) code(s, x.code, y, hMax);
   else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);
   else if (x.steps) points(s, x.steps, y + 0.1, true, 5.5);
+  if (x.caps && !x.walk) { const keep = step; captions(s, x.caps, x.capY, null, x.capW); step = keep; }
   takeaway(s, x.tk, x.ur);
   s.addNotes(notesOf(x.n));
 });

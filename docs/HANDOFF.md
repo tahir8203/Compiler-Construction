@@ -255,3 +255,4 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - v27: Session 5 deck shows the accepted language (L = ...) on slides 5, 8, 13 and 14.
 - v28: Session 5 deck rewritten easier: 35 slides, everyday examples, Roman Urdu line on every slide (`ur`), state notes, No-case runs, one slide per Thompson block.
 - v29: Session 5 deck: machine + language on every NFA/Thompson/subset slide, animated NFA basket run (several rings at once), worked "first baskets" slide. 37 slides.
+- v30: Session 5 deck 44 slides: words-accepted table, "meet the four states", step captions on the NFA run and Thompson build, baabb walk through the 11-state NFA, two click-to-reveal quizzes (new kinds: caps, walk, quiz).
