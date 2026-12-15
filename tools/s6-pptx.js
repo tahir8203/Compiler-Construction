@@ -86,11 +86,11 @@ function code(s, txt, y, hMax) {
 function points(s, pts, y, numbered, yMax) {
   const gap = Math.min(0.95, ((yMax || 6.0) - y) / pts.length), fs = pts.length > 5 ? 19 : 21, ch = gap - 0.14, d = Math.min(0.54, ch - 0.12);
   pts.forEach((p, i) => {
-    step++; const yy = y + i * gap, mark = numbered ? String(i + 1) : clean(p[0]), txt = clean(numbered ? p : p[1]);
+    step++; const yy = y + i * gap, mark = numbered ? String(i + 1) : clean(p[0]), txt = clean(numbered ? (Array.isArray(p) ? p[0] : p) : p[1]), ur = numbered ? (Array.isArray(p) ? p[1] : null) : p[2];
     const col = mark === '✓' ? C.accent3 : mark === '✗' ? C.accent4 : C.accent1;
     s.addShape(RR, { x: MX, y: yy, w: CW, h: ch, rectRadius: 0.12, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Card ' + (i + 1)) });
     s.addText(mark, { shape: OVAL, x: MX + 0.18, y: yy + (ch - d) / 2, w: d, h: d, fill: { color: col }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('rise', 'Mark ' + (i + 1)) });
-    s.addText(txt, { x: MX + 0.95, y: yy, w: CW - 1.1, h: ch, fontSize: fs, color: C.text1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('rise', 'Point ' + (i + 1)) });
+    s.addText(ur ? [{ text: txt, options: { fontSize: fs - 1, color: C.text1, breakLine: true } }, { text: clean(ur), options: { fontSize: 16, italic: true, color: C.accent1 } }] : txt, { x: MX + 0.95, y: yy, w: CW - 1.1, h: ch, fontSize: fs, color: C.text1, valign: 'middle', margin: 0, paraSpaceAfter: ur ? 2 : 0, isTextBox: true, objectName: A('rise', 'Point ' + (i + 1)) });
   });
 }
 /* Urdu (Nastaliq) cards: right to left, number circle on the right, one click each */
@@ -198,7 +198,7 @@ function diagram(s, d, o = {}) {
     const q = P[st[0]], lc = q.dead ? '9AA9B0' : INK;
     s.addText(st[0], { shape: OVAL, x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r, fill: { color: q.dead ? 'EEF1F3' : 'FFFFFF' }, line: { color: lc, width: 2.25, dashType: q.dead ? 'dash' : 'solid' }, color: q.dead ? '7A8A91' : '0E2433', fontSize: fs, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: nm(q.g, 'zoom', 'State ' + st[0], true) });
     if (q.acc) s.addShape(OVAL, { x: q.x - r + 0.07, y: q.y - r + 0.07, w: 2 * r - 0.14, h: 2 * r - 0.14, line: { color: lc, width: 1.5 }, objectName: nm(q.g, 'zoom', `State ${st[0]} inner`) });
-    if (d.notes && d.notes[st[0]]) s.addText(d.notes[st[0]], { x: q.x - 1.2, y: q.y + r + 0.08, w: 2.4, h: 0.36, fontSize: 15, italic: true, color: C.accent6, align: 'center', valign: 'top', margin: 0, isTextBox: true, objectName: nm(q.g, 'fade', `State ${st[0]} note`, true) });
+    if (d.notes && d.notes[st[0]]) s.addText(d.notes[st[0]], { x: d.noteSide === 'right' && /^[234]/.test(st[0]) ? q.x + r + 0.3 : q.x - 1.2, y: d.noteSide === 'right' && /^[234]/.test(st[0]) ? q.y - 0.18 : q.y + r + 0.08, w: 2.4, h: 0.36, fontSize: 15, italic: true, color: C.accent6, align: d.noteSide === 'right' && /^[234]/.test(st[0]) ? 'left' : 'center', valign: 'top', margin: 0, isTextBox: true, objectName: nm(q.g, 'fade', `State ${st[0]} note`, true) });
   });
   d.edges.forEach((e, i) => {
     const a = P[e[0]], b = P[e[1]], g = e[4] || 0, bend = e[3], lab = e[2], dash = b.dead;

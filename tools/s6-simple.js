@@ -3,10 +3,10 @@
    Every slide: one small idea, an everyday example, a "Remember" line (tk) and a Roman Urdu line (ur). */
 
 /* the tiny relop pieces and the name / number machines, drawn the same way on every slide */
-const LT = (y) => ({
-  r: 0.45, start: '0', notes: { '2': 'token LE', '4*': 'token LT' },
-  states: [['0', 2.4, y], ['1', 6.0, y], ['2', 9.9, y - 0.75, true], ['4*', 9.9, y + 0.75, true]],
-  edges: [['0', '1', '<', 0], ['1', '2', '=', 0], ['1', '4*', 'other', 0, 0, 'below']]
+const LT = (y, g = [0, 0, 0]) => ({
+  r: 0.42, start: '0', noteSide: 'right', notes: { '0': 'start', '1': 'saw <', '2': 'token LE  ( <= )', '3': 'token NE  ( <> )', '4*': 'token LT  ( < )' },
+  states: [['0', 2.4, y], ['1', 6.0, y], ['2', 9.6, y - 0.95, true, g[0]], ['3', 9.6, y, true, g[1]], ['4*', 9.6, y + 0.95, true, g[2]]],
+  edges: [['1', '2', '=', 0, g[0]], ['1', '3', '>', 0, g[1]], ['1', '4*', 'other', 0, g[2], 'below'], ['0', '1', '<', 0]]
 });
 const GT = (y, g = [0, 0, 0]) => ({
   r: 0.45, start: '0', notes: { '0': 'start', '6': 'saw >', '7': 'token GE', '8*': 'token GT' },
@@ -78,10 +78,10 @@ module.exports = {
 
     { k: 'Idea', h: 'What is a transition diagram?', ic: '🗺️',
       pts: [
-        ['📋', 'A recipe card for ONE kind of token, like  <=  or a name.'],
-        ['⭕', 'Circles are steps. Arrows say which character moves you on.'],
-        ['🎯', 'Double circle = the token is finished: hand it to the parser.'],
-        ['⛔', 'No arrow for the character? This diagram gives up.']
+        ['📋', 'A recipe card for ONE kind of token, like  <=  or a name.', 'Aik nuskha jo sirf aik qisam ka token parhta hai, jaise <= ya koi naam.'],
+        ['⭕', 'Circles are steps. Arrows say which character moves you on.', 'Circle aik qadam hai. Teer batata hai kaunsa character aage le jaye ga.'],
+        ['🎯', 'Double circle = the token is finished: hand it to the parser.', 'Double circle aa gaya to token mukammal: parser ko de do.'],
+        ['⛔', 'No arrow for the character? This diagram gives up.', 'Character ke liye teer hi nahi? To yeh diagram haar maan leta hai.']
       ],
       tk: 'Transition diagram = a small DFA for one kind of token.',
       ur: 'Transition diagram ek token parhne ka nuskha hai: har character par ek qadam.',
@@ -126,18 +126,25 @@ module.exports = {
 
     { k: 'Idea', h: 'Sometimes we read one too many', ic: '↩️',
       pts: [
-        ['🏏', 'Cricket score on the radio: you hear “1”… and wait. Is it 1 or 12?'],
-        ['👂', 'The next word is “wicket”, so the score was just 1.'],
-        ['↩️', 'The scanner is the same: to know  <  is finished, it must look at the NEXT character.'],
-        ['⭐', 'If that character does not belong, give it back. We mark this with a  *.']
+        ['🏏', 'Cricket score on the radio: you hear “1”… and wait. Is it 1 or 12?', 'Radio par score: aap ne "1" suna aur ruk gaye. 1 hai ya 12?'],
+        ['👂', 'The next word is “wicket”, so the score was just 1.', 'Agla lafz "wicket" aaya, to score sirf 1 tha.'],
+        ['↩️', 'The scanner is the same: to know  <  is finished, it must look at the NEXT character.', 'Scanner bhi aisa hi hai: < khatam hua ya nahi, yeh agla character dekh kar pata chalta hai.'],
+        ['⭐', 'If that character does not belong, give it back. We mark this with a  *.', 'Agar woh character is token ka nahi, to wapas kar do. Is ka nishan * hai.']
       ],
       tk: '* on a circle = “I read one character too many: give it back for the next token.”',
       ur: '* ka matlab: aik character zyada parh liya, usay wapas kar do.',
       n: { say: 'Write a<b on the board. Put a finger on <. To know the token is only <, the scanner must read b. b is not part of this token, so the finger moves back one place. That is called retract.', ask: 'Why do we not just stop at <?', ans: 'Because &lt;= and &lt;&gt; also start with &lt;. We must look at the next character.', watch: 'Book word: retract. Our word: give back.' } },
 
     /* ---------- Relational operators ---------- */
-    { sec: true, k: 'Animation', h: 'Run it on  <x', ic: '⭐',
-      run: { dia: LT(3.8), input: '<x', path: ['0', '1', '4*'], ok: true, text: '✓ ⟨relop, LT⟩, then give x back' },
+    { sec: true, k: 'Animation', h: 'After  &lt;  there are three roads', ic: '🛣️',
+      dia: LT(3.35, [1, 2, 3]),
+      caps: ['Start in 0. Read  <  and go to 1. Now look at the NEXT character.', 'Click 1 – next is  = : go to 2. Token LE  ( <= ). Nothing to give back.', 'Click 2 – next is  &gt; : go to 3. Token NE  ( &lt;&gt;  means not equal). Nothing to give back.', 'Click 3 – anything else: go to 4*. Token LT  ( < ). Give that character back.'], capY: 5.0, capW: 11.9,
+      tk: 'Numbers are just names of circles. After &lt; :   =  → 2,    &gt;  → 3,    other → 4*.',
+      ur: 'Numbers sirf circles ke naam hain. &lt; ke baad teen raaste; sirf 4* par aik character wapas.',
+      n: { say: 'This is the full < part of the book diagram: states 0, 1, 2, 3, 4. State 5 is for = alone, and 6, 7, 8 are for the > side. Click once per road.', ask: 'Why do 2 and 3 have no star?', ans: 'Their second character (= or >) belongs to the token, so we did not read too far.', watch: 'Students ask “where is state 3?”: it is the <> (not equal) road.' } },
+
+    { k: 'Animation', h: 'Run it on  <x', ic: '⭐',
+      run: { dia: LT(3.75), input: '<x', path: ['0', '1', '4*'], ok: true, text: '✓ ⟨relop, LT⟩, then give x back' },
       tk: 'x is not = so we go to 4*. The * says: give x back. It starts the next token.',
       ur: 'x, = nahi hai, is liye 4* par gaye. * kehta hai: x wapas do, yeh agla token hai.',
       n: { say: 'other means: any character that has no other arrow. From 1, x is other, so we reach 4*. Return LT and move the finger back to x.', ask: 'What token will x become?', ans: 'An id (a name), on the next call.', watch: 'State 2 (LE) has no star: we did not read too far.' } },
@@ -145,10 +152,10 @@ module.exports = {
     { k: 'Concept', h: 'Give back, step by step', ic: '👆',
       p: 'Input:  a < b   (a was already returned as a name)',
       steps: [
-        'The finger is on <. Read it: go to state 1.',
-        'Read b. b is not = and not >, so it is “other”: go to 4*.',
-        'The * says: move the finger back by one. It is on b again.',
-        'Return ⟨relop, LT⟩. The next token starts at b.'
+        ['The finger is on  < . Read it: go to state 1.', 'Ungli < par hai. Usay parho aur state 1 par jao.'],
+        ['Read b. b is not  =  and not  &gt; , so it is “other”: go to 4*.', 'b parho. b na = hai na >, is liye "other": 4* par jao.'],
+        ['The * says: move the finger back by one. It is on b again.', '* kehta hai: ungli aik qadam peeche. Ungli phir b par hai.'],
+        ['Return ⟨relop, LT⟩. The next token starts at b.', 'LT wapas karo. Agla token b se shuru hoga.']
       ],
       tk: 'Give back = move the reading finger back one place.',
       ur: 'Parhne wali ungli ko aik qadam peeche le jao.',
@@ -169,7 +176,7 @@ module.exports = {
 
     { k: 'Animation', h: 'The  &gt;  side works the same way', ic: '🔁',
       dia: GT(3.35, [1, 2, 3]),
-      caps: ['Start in 0.', 'Click 1 – read  >  and go to 6.', 'Click 2 – if the next character is  = , go to 7: token GE.', 'Click 3 – any other character: go to 8*, token GT, give that character back.'], capY: 5.02, capW: 11.9,
+      caps: ['Start in 0. (State 5 is for  =  alone, so the  &gt;  side uses 6, 7 and 8.)', 'Click 1 – read  >  and go to 6.', 'Click 2 – if the next character is  = , go to 7: token GE.', 'Click 3 – any other character: go to 8*, token GT, give that character back.'], capY: 5.02, capW: 11.9,
       tk: '>=  → GE (no give back).   >  followed by anything else → GT, and give that character back.',
       ur: '> ke baad = aaye to GE. Koi aur character aaye to GT, aur woh character wapas.',
       n: { say: 'It is a mirror of the < side. Compare it with the <x slide.', ask: 'Which state has the star here?', ans: '8.', watch: 'Book numbers: 6, 7, 8.' } },
@@ -218,10 +225,10 @@ module.exports = {
 
     { k: 'Idea', h: 'Problem:  if  looks like a name', ic: '🤔',
       pts: [
-        ['🔤', 'i is a letter, f is a letter. The name diagram accepts  if  too!'],
-        ['🔑', 'But  if  is a keyword (a reserved word). It is not a variable name.'],
-        ['🪪', 'Like the word “Doctor”: it looks like a name, but it is a title.'],
-        ['❓', 'So how does the scanner say keyword  if  and not  ⟨id, if⟩ ?']
+        ['🔤', 'i is a letter, f is a letter. The name diagram accepts  if  too!', 'i bhi letter, f bhi letter. Is liye naam wala diagram if ko bhi maan leta hai.'],
+        ['🔑', 'But  if  is a keyword (a reserved word). It is not a variable name.', 'Magar if keyword hai (makhsoos lafz). Yeh variable ka naam nahi ban sakta.'],
+        ['🪪', 'Like the word “Doctor”: it looks like a name, but it is a title.', 'Jaise "Doctor": naam jaisa lagta hai magar asal mein laqab hai.'],
+        ['❓', 'So how does the scanner say keyword  if  and not  ⟨id, if⟩ ?', 'To scanner kaise pehchane ke yeh keyword if hai, naam nahi?']
       ],
       tk: 'Keywords (if, else, while) look exactly like names. We need one more step.',
       ur: 'if, else, while bhi naam jaise dikhte hain, magar yeh keywords hain.',
@@ -229,10 +236,10 @@ module.exports = {
 
     { k: 'Concept', h: 'The fix: put keywords in the table first', ic: '📒',
       steps: [
-        'Before reading any code, put  if, else, while … in the symbol table, marked “keyword”.',
-        'Read a word with the name diagram as usual.',
-        'Look the word up in the table.',
-        'Found as a keyword → return that keyword. Not found → it is a name: return ⟨id⟩.'
+        ['First put  if, else, while …  in the table, marked “keyword”.', 'Pehle if, else, while waghaira table mein rakh do, "keyword" likh kar.'],
+        ['Read a word with the name diagram as usual.', 'Phir naam wale diagram se aik poora word parho.'],
+        ['Look the word up in the table.', 'Is word ko table mein dhoondo.'],
+        ['Found as keyword → return the keyword. Not found → it is a name ⟨id⟩.', 'Keyword mila to keyword wapas karo. Na mila to yeh naam (id) hai.']
       ],
       tk: 'Same diagram for keywords and names. The table lookup decides which one it is.',
       ur: 'Keywords pehle se table mein rakho. Word dhoondo: mila to keyword, warna naam.',
@@ -291,10 +298,10 @@ module.exports = {
 
     { k: 'Concept', h: 'Spaces: read, but never returned', ic: '␣',
       pts: [
-        ['📖', 'Blanks, tabs and new lines only separate tokens.'],
-        ['🙈', 'The scanner reads them and throws them away: no token.'],
-        ['🗣️', 'Like reading a sentence aloud: you pause at spaces but do not say “space”.'],
-        ['🧪', 'x   =   1   gives three tokens:  ⟨id, x⟩   ⟨=⟩   ⟨num, 1⟩.']
+        ['📖', 'Blanks, tabs and new lines only separate tokens.', 'Space, tab aur nayi line sirf tokens ko alag karte hain.'],
+        ['🙈', 'The scanner reads them and throws them away: no token.', 'Scanner inhein parhta hai aur phenk deta hai: koi token nahi banta.'],
+        ['🗣️', 'Like reading a sentence aloud: you pause at spaces but do not say “space”.', 'Jaise jumla parhte waqt space par rukte hain, magar "space" bolte nahi.'],
+        ['🧪', 'x   =   1   gives three tokens:  ⟨id, x⟩   ⟨=⟩   ⟨num, 1⟩.', 'Jitni bhi spaces hon, x = 1 se teen hi token bante hain.']
       ],
       tk: 'Whitespace is recognised and skipped. The parser never sees it.',
       ur: 'Spaces sirf tokens ko alag karte hain. Scanner unhein chhor deta hai.',
@@ -328,9 +335,9 @@ module.exports = {
     /* ---------- Lex ---------- */
     { sec: true, k: 'Idea', h: 'Lex: a tool that writes the scanner', ic: '🤖',
       pts: [
-        ['✍️', 'You write the patterns and what to do for each one.'],
-        ['⚙️', 'Lex (or Flex) turns them into a scanner in C, for free.'],
-        ['🧵', 'Like a tailor: you give your measurements, the tailor sews the suit.']
+        ['✍️', 'You write the patterns and what to do for each one.', 'Aap patterns likhte hain, aur har pattern par kya karna hai.'],
+        ['⚙️', 'Lex (or Flex) turns them into a scanner in C, for free.', 'Lex (ya Flex) in se poora scanner C mein khud bana deta hai.'],
+        ['🧵', 'Like a tailor: you give your measurements, the tailor sews the suit.', 'Jaise darzi: aap naap dete hain, darzi suit si deta hai.']
       ],
       tk: 'Lex: patterns + actions in, a ready scanner (C code) out.',
       ur: 'Lex ko patterns aur kaam batao, woh poora scanner C mein bana deta hai.',
@@ -395,10 +402,10 @@ int main() { yylex(); return 0; }`,
 
     { k: 'Concept', h: 'Two words you will see:  yylex()  and  yytext', ic: '🏪',
       pts: [
-        ['🛒', 'Think of a shop. The parser is the customer: “Give me the next item.”'],
-        ['🙋', 'yylex()  is the shopkeeper: each call finds and returns ONE next token.'],
-        ['📦', 'yytext  is the item itself: the exact letters that were just matched.'],
-        ['🧪', 'Input  x1 :  yylex() returns ID, and yytext holds  "x1".']
+        ['🛒', 'Think of a shop. The parser is the customer: “Give me the next item.”', 'Dukaan socho: parser gahak hai jo kehta hai "agli cheez do".'],
+        ['🙋', 'yylex()  is the shopkeeper: each call finds and returns ONE next token.', 'yylex() dukandaar hai: har baar aik agla token dhoond kar deta hai.'],
+        ['📦', 'yytext  is the item itself: the exact letters that were just matched.', 'yytext woh cheez khud hai: jo huroof abhi match huay.'],
+        ['🧪', 'Input  x1 :  yylex() returns ID, and yytext holds  "x1".', 'Input x1 par: yylex() ID deta hai, aur yytext mein "x1" hota hai.']
       ],
       tk: 'yylex() = “give me the next token”.  yytext = the text of that token.',
       ur: 'yylex() agla token deta hai. yytext mein us token ke asal huroof hote hain.',
@@ -406,9 +413,9 @@ int main() { yylex(); return 0; }`,
 
     { k: 'Concept', h: 'Two patterns match? Two simple rules', ic: '⚖️',
       steps: [
-        'Rule 1 – longest match wins.  iffy  is one ID, not IF + fy.  <=  is one token, not < and =.',
-        'Rule 2 – same length? The rule written FIRST wins.  if  matches "if" and the name rule: "if" is first → IF.',
-        'So in a Lex file, always write keyword rules ABOVE the name rule.'
+        ['Rule 1 – the longest match wins:  iffy  is ONE name, not  if + fy.', 'Pehla usool: sab se lamba match jeet-ta hai. iffy aik hi naam hai.'],
+        ['Rule 2 – same length? The rule written FIRST wins:  if  → IF.', 'Doosra usool: lambai barabar ho to jo rule pehle likha, woh jeet-ta hai.'],
+        ['So: write keyword rules ABOVE the name rule.', 'Is liye keyword wale rules naam wale rule se oopar likho.']
       ],
       tk: 'Longest match first. Tie → the earlier rule. So keywords go ABOVE the name rule.',
       ur: 'Sab se lamba match jeet-ta hai. Barabar ho to jo rule pehle likha, woh jeet-ta hai.',

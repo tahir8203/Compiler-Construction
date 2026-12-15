@@ -208,7 +208,7 @@ function assessHTML(a){
 
 /* lectures that have a PowerPoint file to download (web only) */
 const LAB={5:'automata-lab.html'};
-const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=34',6:'assets/downloads/Session-06-Transition-Diagrams-and-Lex.pptx?v=36'};
+const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=34',6:'assets/downloads/Session-06-Transition-Diagrams-and-Lex.pptx?v=37'};
 function study(id){
   const s = sess(id); if(!s) return notFound();
   const prev=prevOf(s), next=nextOf(s);

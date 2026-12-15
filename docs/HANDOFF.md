@@ -277,3 +277,5 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - Note: clean() strips anything between < and > as HTML — write &lt; / &gt; when a string has both.
 
 - v36 (2026-12-15): Session 6 deck expanded to 42 slides: scanner intro, five parts of a diagram, lock example, > side + >5 run, names quiz, if; run with table lookup, 42; run (B->E* short cut), whole-line walk-through, Lex cheat sheet, yylex/yytext, rule-order table. Urdu stays as the extra Roman Urdu line on each slide (user did not want full-Urdu slides).
+
+- v37 (2026-12-15): Session 6 deck 43 slides: new "After < there are three roads" slide (states 0-4 incl. 3 = NE), < diagram now shows state 3, Roman Urdu line under every point and step card.
