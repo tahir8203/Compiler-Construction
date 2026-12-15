@@ -283,3 +283,5 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - v38 (2026-12-15): Session 6 deck 44 slides: new slide 14 "Why does the > side start at 6?" (state numbering plan 0 / 1-4 / 5 / 6-8 / 9-11 / A-E); captions on > and names slides and the 12.5 run explain their numbers.
 
 - v39 (2026-12-15): Session 6 deck 53 slides: 9 Lex theory slides (three commands, four files, pattern symbols, reading patterns aloud, Lex file line by line x2, three parts simply, what Lex repeats, print quiz). MONOCOLS gains Line|File.
+
+- v40 (2026-12-15): new session-06-3d.html (built by tools/s6-html.js from s6-simple.js): two related slides side by side as cards over a three.js background, animated SVG diagrams/runs, Urdu lines, teacher notes. Lex code shown beside its line-by-line slides (GROUPS). Linked from Session 6 toolbar; LAB map now holds [url,label].

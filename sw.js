@@ -1,8 +1,8 @@
 /* Offline support for the Compiler Construction portal. Bump VERSION with the ?v= number in index.html. */
-const VERSION = 'cc-v39';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/styles.css?v=39', 'assets/portal.css?v=39',
-  'assets/sessions/part1.js?v=39', 'assets/sessions/part2.js?v=39', 'assets/sessions/part3.js?v=39', 'assets/sessions/part4.js?v=39',
-  'assets/demos.js?v=39', 'assets/tools.js?v=39', 'assets/live.js?v=39', 'assets/terms.js?v=39', 'assets/portal-data.js?v=39', 'assets/portal.js?v=39', 'assets/app.js?v=39', 'assets/cloud-config.js?v=39', 'assets/cloud.js?v=39', 'assets/editor.js?v=39',
+const VERSION = 'cc-v40';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/styles.css?v=40', 'assets/portal.css?v=40',
+  'assets/sessions/part1.js?v=40', 'assets/sessions/part2.js?v=40', 'assets/sessions/part3.js?v=40', 'assets/sessions/part4.js?v=40',
+  'assets/demos.js?v=40', 'assets/tools.js?v=40', 'assets/live.js?v=40', 'assets/terms.js?v=40', 'assets/portal-data.js?v=40', 'assets/portal.js?v=40', 'assets/app.js?v=40', 'assets/cloud-config.js?v=40', 'assets/cloud.js?v=40', 'assets/editor.js?v=40',
   'assets/instructor.jpg', 'assets/icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

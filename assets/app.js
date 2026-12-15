@@ -207,8 +207,8 @@ function assessHTML(a){
 }
 
 /* lectures that have a PowerPoint file to download (web only) */
-const LAB={5:'automata-lab.html'};
-const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=34',6:'assets/downloads/Session-06-Transition-Diagrams-and-Lex.pptx?v=39'};
+const LAB={5:['automata-lab.html','🧊 3D Automata Lab'],6:['session-06-3d.html','🌈 Side-by-side 3D slides']};
+const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=34',6:'assets/downloads/Session-06-Transition-Diagrams-and-Lex.pptx?v=40'};
 function study(id){
   const s = sess(id); if(!s) return notFound();
   const prev=prevOf(s), next=nextOf(s);
@@ -216,7 +216,7 @@ function study(id){
     <h1>${esc(label(s))}: ${esc(s.title)}</h1><p class="muted" style="font-size:18px">${esc(s.sub)}</p>
     <div class="top2" style="display:flex;gap:8px;flex-wrap:wrap">${kindChip(s)}<span class="chip">⏱ 90 minutes</span><span class="chip">LO ${s.lo.join(', ')}</span>${s.book?`<span class="chip">📚 ${esc(s.book)}</span>`:''}</div>
     <div style="margin-top:12px">${insBadge}</div>
-    <div class="toolbar"><a class="btn pri" href="#/p/${s.id}/1">🖥 Present slides (${deck(s).length})</a><a class="btn watch" href="#/w/${s.id}">▶ Watch animated lecture</a><button class="btn" id="bm">${st.bm[s.id]?'🔖 Bookmarked':'🔖 Bookmark'}</button><button class="btn" id="done">${st.done[s.id]?'✔ Completed':'Mark as completed'}</button><button class="btn" onclick="print()">🖨 Print handout</button>${PPTX[s.id]&&!window.AndroidApp?`<a class="btn" href="${PPTX[s.id]}" download>⬇ PowerPoint slides</a>`:''}${LAB[s.id]?`<a class="btn" href="${LAB[s.id]}">🧊 3D Automata Lab</a>`:''}<button class="btn" id="focusBtn" title="Hide the top bar and the side list (press F)">🎯 Focus mode</button></div></div>
+    <div class="toolbar"><a class="btn pri" href="#/p/${s.id}/1">🖥 Present slides (${deck(s).length})</a><a class="btn watch" href="#/w/${s.id}">▶ Watch animated lecture</a><button class="btn" id="bm">${st.bm[s.id]?'🔖 Bookmarked':'🔖 Bookmark'}</button><button class="btn" id="done">${st.done[s.id]?'✔ Completed':'Mark as completed'}</button><button class="btn" onclick="print()">🖨 Print handout</button>${PPTX[s.id]&&!window.AndroidApp?`<a class="btn" href="${PPTX[s.id]}" download>⬇ PowerPoint slides</a>`:''}${LAB[s.id]?`<a class="btn" href="${LAB[s.id][0]}">${LAB[s.id][1]}</a>`:''}<button class="btn" id="focusBtn" title="Hide the top bar and the side list (press F)">🎯 Focus mode</button></div></div>
     <div class="layout"><nav class="toc" aria-label="On this page"><b class="tiny">ON THIS PAGE</b>${s.intro?'<a href="#intro" data-jump>👋 Introduction</a>':''}<a href="#obj" data-jump>🎯 Objectives</a>${s.bloom?'<a href="#bloom" data-jump>🌸 Head · Heart · Hand</a>':''}${s.slides.map((x,i)=>`<a href="#c${i}" data-jump>${i+1}. ${esc(strip(x.h))}</a>`).join('')}${s.lab?'<a href="#lab" data-jump>🛠 Activity</a>':''}${s.disc?'<a href="#disc" data-jump>💬 Discussion</a>':''}<a href="#mist" data-jump>⚠️ Common mistakes</a><a href="#rev" data-jump>✔ Summary</a><a href="#quiz" data-jump>📝 Knowledge check</a>${s.assessment?'<a href="#assess" data-jump>📌 '+esc(s.assessment.title)+'</a>':''}${s.hw?'<a href="#hw" data-jump>🏠 Homework</a>':''}<a href="#terms" data-jump>📘 Key terms</a></nav>
     <div>
       ${s.intro?`<div class="card" id="intro"><h2>👋 Introduction</h2><p class="muted" style="font-size:17px">${s.intro}</p></div><br>`:''}
