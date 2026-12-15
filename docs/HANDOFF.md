@@ -275,3 +275,5 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v35 (2026-12-15)
 - New Session 6 easy deck (30 slides, animated): tools/s6-simple.js (content) + tools/s6-pptx.js (copy of s5-pptx.js reading s6-simple.js; footer uses N.short; code() font now fits line height). Download Session-06-Transition-Diagrams-and-Lex.pptx added to PPTX map in app.js.
 - Note: clean() strips anything between < and > as HTML — write &lt; / &gt; when a string has both.
+
+- v36 (2026-12-15): Session 6 deck expanded to 42 slides: scanner intro, five parts of a diagram, lock example, > side + >5 run, names quiz, if; run with table lookup, 42; run (B->E* short cut), whole-line walk-through, Lex cheat sheet, yylex/yytext, rule-order table. Urdu stays as the extra Roman Urdu line on each slide (user did not want full-Urdu slides).

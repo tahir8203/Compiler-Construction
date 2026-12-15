@@ -93,6 +93,18 @@ function points(s, pts, y, numbered, yMax) {
     s.addText(txt, { x: MX + 0.95, y: yy, w: CW - 1.1, h: ch, fontSize: fs, color: C.text1, valign: 'middle', margin: 0, isTextBox: true, objectName: A('rise', 'Point ' + (i + 1)) });
   });
 }
+/* Urdu (Nastaliq) cards: right to left, number circle on the right, one click each */
+const URDU = 'Urdu Typesetting';
+function urdu(s, items, y) {
+  const gap = Math.min(0.92, (5.5 - y) / items.length), ch = gap - 0.13, d = Math.min(0.5, ch - 0.12), cw = 3.7;
+  items.forEach(([mark, txt, chip], i) => {
+    step++; const yy = y + i * gap;
+    s.addShape(RR, { x: MX, y: yy, w: CW, h: ch, rectRadius: 0.12, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Urdu card ' + (i + 1)) });
+    s.addText(String(mark), { shape: OVAL, x: MX + CW - 0.18 - d, y: yy + (ch - d) / 2, w: d, h: d, fill: { color: C.accent1 }, color: C.background1, fontSize: 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('rise', 'Urdu mark ' + (i + 1)) });
+    s.addText(txt, { x: MX + cw + 0.35, y: yy, w: CW - cw - 1.15, h: ch, fontFace: URDU, fontSize: 28, color: C.text1, align: 'right', valign: 'middle', rtlMode: true, lang: 'ur-PK', margin: 0, isTextBox: true, objectName: A('rise', 'Urdu line ' + (i + 1)) });
+    if (chip) s.addText(chip, { shape: RR, rectRadius: 0.1, x: MX + 0.15, y: yy + (ch - 0.5) / 2, w: cw, h: 0.5, fill: { color: 'E8F3F5' }, line: { color: 'C9DCE1', width: 1 }, color: C.accent1, fontFace: MONO, fontSize: 16, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: A('rise', 'Urdu example ' + (i + 1)) });
+  });
+}
 function flow(s, steps, y) {
   const g = 0.5, w = (CW - g * (steps.length - 1)) / steps.length;
   steps.forEach((st, i) => {
@@ -330,6 +342,7 @@ N.slides.forEach((x, i) => {
   const y = x.p ? 2.5 : 1.95, hMax = 5.5 - y;
   if (x.lab) labSlide(s, x.lab);
   else if (x.walk) walk(s, x.walk);
+  else if (x.urdu) urdu(s, x.urdu, y + 0.05);
   else if (x.quiz) quiz(s, x.quiz, y + 0.05);
   else if (x.run) run(s, x.run);
   else if (x.dia && x.tbl) { diagram(s, x.dia); table(s, x.tbl, x.tblY, 5.5 - x.tblY); }

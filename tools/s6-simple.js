@@ -8,6 +8,18 @@ const LT = (y) => ({
   states: [['0', 2.4, y], ['1', 6.0, y], ['2', 9.9, y - 0.75, true], ['4*', 9.9, y + 0.75, true]],
   edges: [['0', '1', '<', 0], ['1', '2', '=', 0], ['1', '4*', 'other', 0, 0, 'below']]
 });
+const GT = (y, g = [0, 0, 0]) => ({
+  r: 0.45, start: '0', notes: { '0': 'start', '6': 'saw >', '7': 'token GE', '8*': 'token GT' },
+  states: [['0', 2.4, y], ['6', 6.0, y, false, g[0]], ['7', 9.9, y - 0.75, true, g[1]], ['8*', 9.9, y + 0.75, true, g[2]]],
+  edges: [['0', '6', '>', 0, g[0]], ['6', '7', '=', 0, g[1]], ['6', '8*', 'other', 0, g[2], 'below']]
+});
+/* number machine with the short cut B → E* (a number without a dot, like 42) */
+const NUM2 = (y) => ({
+  r: 0.42, start: 'A',
+  states: [['A', 1.9, y], ['B', 4.4, y], ['C', 6.9, y], ['D', 9.4, y], ['E*', 11.9, y, true]],
+  edges: [['A', 'B', 'digit', 0], ['B', 'B', 'digit', 'up'], ['B', 'C', '.', 0], ['C', 'D', 'digit', 0],
+          ['D', 'D', 'digit', 'up'], ['D', 'E*', 'other', 0], ['B', 'E*', 'other', -0.55]]
+});
 const NAME = (y, g = [0, 0, 0]) => ({
   r: 0.45, start: '9', notes: { '9': 'start', '10': 'inside the name', '11*': 'token id' },
   states: [['9', 2.6, y], ['10', 6.4, y], ['11*', 10.2, y, true]],
@@ -49,9 +61,21 @@ module.exports = {
     'Write a Lex rule for the keyword while, and say where it must go.'
   ],
   sections: ['Diagrams', 'Relational operators', 'Names and keywords', 'Numbers and spaces', 'Lex'],
-  sectionOf: i => i < 4 ? 0 : i < 8 ? 1 : i < 13 ? 2 : i < 18 ? 3 : 4,
+  sectionOf: i => module.exports.slides.slice(0, i + 1).filter(x => x.sec).length - 1,
   slides: [
     /* ---------- Diagrams ---------- */
+    { sec: true, k: 'Idea', h: 'What does a scanner do?', ic: '✂️',
+      p: 'Input:   if  x1  <=  42',
+      tbl: { w: [0.3, 0.32, 0.38], h: ['Piece of text', 'Token', 'In simple words'], r: [
+        ['if', 'IF', 'a keyword (reserved word)'],
+        ['x1', '⟨id, x1⟩', 'a name, made by the programmer'],
+        ['&lt;=', '⟨relop, LE⟩', 'less than or equal'],
+        ['42', '⟨num, 42⟩', 'a number']
+      ] },
+      tk: 'The scanner cuts the code into tokens, like cutting a sentence into words.',
+      ur: 'Scanner code ko tokens mein kaat-ta hai, jaise jumle ko alfaaz mein.',
+      n: { say: 'Read the line aloud slowly: if … x1 … less-or-equal … 42. You just did what a scanner does. Today: HOW it knows where each piece ends.', ask: 'How many tokens are in  if x1 <= 42 ?', ans: 'Four. The spaces are not tokens.', watch: 'Piece of text = lexeme (book word).' } },
+
     { k: 'Idea', h: 'What is a transition diagram?', ic: '🗺️',
       pts: [
         ['📋', 'A recipe card for ONE kind of token, like  <=  or a name.'],
@@ -62,6 +86,27 @@ module.exports = {
       tk: 'Transition diagram = a small DFA for one kind of token.',
       ur: 'Transition diagram ek token parhne ka nuskha hai: har character par ek qadam.',
       n: { say: 'Last session we drew machines that say Yes or No. A scanner needs more: it must say WHICH token it found. A transition diagram is that machine, plus an action on the double circle.', ask: 'What does a double circle mean here?', ans: 'The token is complete: return it.', watch: 'Arrows carry characters. Token names go on the double circles, not on arrows.' } },
+
+    { k: 'Concept', h: 'The five parts of a diagram', ic: '🧩',
+      tbl: { w: [0.16, 0.26, 0.58], h: ['Shape', 'Name', 'What it means'], r: [
+        ['○', 'circle (state)', 'one step: “where am I now?”'],
+        ['start →', 'start arrow', 'always begin here'],
+        ['→  a', 'arrow with a character', 'read this character and move along the arrow'],
+        ['◎', 'double circle', 'the token is finished: return it'],
+        ['*', 'star', 'we read one character too many: give it back']
+      ] },
+      tk: 'Circle = step, arrow = read a character, double circle = token done, * = give one back.',
+      ur: 'Circle qadam hai, teer character parhta hai, double circle par token mukammal, * par aik character wapas.',
+      n: { say: 'Point to each shape on the board as you read the row.', ask: 'Which shape tells us the token is finished?', ans: 'The double circle.', watch: 'The star is written inside the circle, next to the number, like 4*.' } },
+
+    { k: 'Example', h: 'An everyday diagram: a lock with the code 12', ic: '🔐',
+      p: 'Press 1, then 2. Only then does the lock open.',
+      dia: { r: 0.5, start: '0', notes: { '0': 'locked', '1': 'got 1', '2': 'open!' },
+        states: [['0', 2.6, 3.95], ['1', 6.4, 3.95, false, 1], ['2', 10.2, 3.95, true, 2]],
+        edges: [['0', '1', '1', 0, 1], ['1', '2', '2', 0, 2]] },
+      tk: 'Right characters in the right order → you reach the double circle. A scanner works the same way.',
+      ur: 'Sahi characters sahi tarteeb mein: double circle aa jata hai. Scanner bhi aise hi kaam karta hai.',
+      n: { say: 'Click twice: press 1, the lock moves to state 1; press 2, it opens. Now replace 1 and 2 with < and = and you have the next slide.', ask: 'What if you press 2 first?', ans: 'There is no arrow for 2 from state 0, so the lock stays shut: this diagram gives up.', watch: 'Students like this one: let one of them “press” the buttons.' } },
 
     { k: 'Example', h: 'A tiny diagram for  <=', ic: '🔍',
       p: 'Three circles. Two arrows. One token.',
@@ -88,10 +133,10 @@ module.exports = {
       ],
       tk: '* on a circle = “I read one character too many: give it back for the next token.”',
       ur: '* ka matlab: aik character zyada parh liya, usay wapas kar do.',
-      n: { say: 'Write a<b on the board. Put a finger on <. To know the token is only <, the scanner must read b. b is not part of this token, so the finger moves back one place. That is called retract.', ask: 'Why do we not just stop at <?', ans: 'Because <= and <> also start with <. We must look at the next character.', watch: 'Book word: retract. Our word: give back.' } },
+      n: { say: 'Write a<b on the board. Put a finger on <. To know the token is only <, the scanner must read b. b is not part of this token, so the finger moves back one place. That is called retract.', ask: 'Why do we not just stop at <?', ans: 'Because &lt;= and &lt;&gt; also start with &lt;. We must look at the next character.', watch: 'Book word: retract. Our word: give back.' } },
 
     /* ---------- Relational operators ---------- */
-    { k: 'Animation', h: 'Run it on  <x', ic: '⭐',
+    { sec: true, k: 'Animation', h: 'Run it on  <x', ic: '⭐',
       run: { dia: LT(3.8), input: '<x', path: ['0', '1', '4*'], ok: true, text: '✓ ⟨relop, LT⟩, then give x back' },
       tk: 'x is not = so we go to 4*. The * says: give x back. It starts the next token.',
       ur: 'x, = nahi hai, is liye 4* par gaye. * kehta hai: x wapas do, yeh agla token hai.',
@@ -122,6 +167,19 @@ module.exports = {
       ur: 'Sirf LT aur GT mein aik character wapas dena parta hai.',
       n: { say: 'This is the full relop diagram from the book, written as a table. States 4 and 8 have a star.', ask: 'Why does = (state 5) have no star?', ans: 'Nothing can follow = in this diagram, so we never read too far.', watch: 'In this book language, <> means not equal.' } },
 
+    { k: 'Animation', h: 'The  &gt;  side works the same way', ic: '🔁',
+      dia: GT(3.35, [1, 2, 3]),
+      caps: ['Start in 0.', 'Click 1 – read  >  and go to 6.', 'Click 2 – if the next character is  = , go to 7: token GE.', 'Click 3 – any other character: go to 8*, token GT, give that character back.'], capY: 5.02, capW: 11.9,
+      tk: '>=  → GE (no give back).   >  followed by anything else → GT, and give that character back.',
+      ur: '> ke baad = aaye to GE. Koi aur character aaye to GT, aur woh character wapas.',
+      n: { say: 'It is a mirror of the < side. Compare it with the <x slide.', ask: 'Which state has the star here?', ans: '8.', watch: 'Book numbers: 6, 7, 8.' } },
+
+    { k: 'Animation', h: 'Run it on  &gt;5', ic: '▶️',
+      run: { dia: GT(3.8), input: '>5', path: ['0', '6', '8*'], ok: true, text: '✓ ⟨relop, GT⟩, then give 5 back' },
+      tk: '5 is not = , so we go to 8*. Return GT and give 5 back: 5 becomes a number token next.',
+      ur: '5, = nahi hai, is liye 8* par gaye. GT wapas karo aur 5 ko agle token ke liye chhor do.',
+      n: { say: 'Same steps as <x. Ask the class to predict the ring before each click.', ask: 'What will 5 become?', ans: '⟨num, 5⟩.', watch: 'Students sometimes say >5 is one token. It is two: > and 5.' } },
+
     { k: 'Quiz', h: 'Your turn: relational operators', ic: '🙋',
       quiz: [
         ['Input  >=  : which token?', 'GE, no give back'],
@@ -134,7 +192,7 @@ module.exports = {
       n: { say: 'Give 20 seconds per question.', ask: 'Who got all four?', ans: '—', watch: 'For >5, the 5 becomes a number token next.' } },
 
     /* ---------- Names and keywords ---------- */
-    { k: 'Animation', h: 'The diagram for names', ic: '🔤', lang: 'letter ( letter | digit )*',
+    { sec: true, k: 'Animation', h: 'The diagram for names', ic: '🔤', lang: 'letter ( letter | digit )*',
       dia: NAME(3.95, [1, 2, 3]),
       caps: ['Start in 9. A name must begin with a letter.', 'Click 1 – the first letter takes us to 10.', 'Click 2 – letters and digits keep us in 10 (the loop).', 'Click 3 – anything else ends the name: 11*, give it back.'], capY: 5.0, capW: 11.9,
       tk: 'Name diagram: letter first, then any letters or digits. The first “other” ends it.',
@@ -146,6 +204,17 @@ module.exports = {
       tk: 'x → 10, 2 → stay in 10, ; → 11*. Return the name x2 and give ; back.',
       ur: 'x2 naam hai. ; naam ka hissa nahi, is liye wapas.',
       n: { say: 'Same as relop: the last character is only looked at, then given back.', ask: 'What happens to ; next?', ans: 'It is read again as its own token.', watch: 'Point at each input letter while the ring moves.' } },
+
+    { k: 'Quiz', h: 'Names: yes or no?', ic: '🙋',
+      quiz: [
+        ['Is  count1  a name?', 'Yes: letter, then letters/digits'],
+        ['Is  2x  a name?', 'No: it starts with a digit'],
+        ['Is  x  a name?', 'Yes: one letter is enough'],
+        ['Is  total_2  a name in our diagram?', 'No: _ is not a letter (C allows it)']
+      ],
+      tk: 'A name starts with a letter. After that, only letters and digits.',
+      ur: 'Naam letter se shuru hota hai. Us ke baad sirf letters aur digits.',
+      n: { say: 'Run each word through the name diagram with your finger.', ask: 'How would you let _ in names?', ans: 'Add _ to the arrows: letter or _ first, then letter, digit or _.', watch: 'For 2x the diagram gives up at the very first character.' } },
 
     { k: 'Idea', h: 'Problem:  if  looks like a name', ic: '🤔',
       pts: [
@@ -169,6 +238,12 @@ module.exports = {
       ur: 'Keywords pehle se table mein rakho. Word dhoondo: mila to keyword, warna naam.',
       n: { say: 'This is the easy method from the book. The other method is a separate diagram for every keyword, but then the order matters.', ask: 'Why is this easy to change?', ans: 'To add a keyword, just add it to the table.', watch: 'The table lookup happens at the double circle.' } },
 
+    { k: 'Animation', h: 'Run it on  if;  then check the table', ic: '▶️',
+      run: { dia: NAME(4.2), input: 'if;', path: ['9', '10', '10', '11*'], ok: true, text: '✓ Word “if” → table says keyword → IF' },
+      tk: 'The diagram reads if like any name. The table lookup at 11* turns it into the keyword IF.',
+      ur: 'Diagram if ko naam ki tarah parhta hai. 11* par table dekhte hain: if keyword hai, to token IF.',
+      n: { say: 'Exactly the same moves as x2; . The only difference comes AFTER the diagram: the table lookup.', ask: 'What would iffy; give?', ans: '⟨id, iffy⟩: iffy is not in the table.', watch: 'The lookup uses the whole word, not the first letters.' } },
+
     { k: 'Example', h: 'Keyword or name?', ic: '🔑',
       tbl: { h: ['Word read', 'In the table?', 'Token'], r: [
         ['if', 'yes, as a keyword', 'IF  (keyword)'],
@@ -181,7 +256,7 @@ module.exports = {
       n: { say: 'The name diagram reads the whole word first, then we look it up.', ask: 'Is Int a keyword in C?', ans: 'No. C is case-sensitive: only int is.', watch: 'Do not stop at the first two letters of iffy.' } },
 
     /* ---------- Numbers and spaces ---------- */
-    { k: 'Idea', h: 'A number has up to three parts', ic: '🔢',
+    { sec: true, k: 'Idea', h: 'A number has up to three parts', ic: '🔢',
       tbl: { w: [0.5, 0.22, 0.28], h: ['Part', 'Example', 'Needed?'], r: [
         ['Whole part: digits', '12', 'always'],
         ['Fraction: a dot and digits', '.5', 'optional'],
@@ -195,7 +270,13 @@ module.exports = {
       run: { dia: NUM(4.25), input: '12.5;', path: ['A', 'B', 'B', 'C', 'D', 'E*'], ok: true, text: '✓ ⟨num, 12.5⟩, give ; back' },
       tk: '1, 2 → whole part. . → C. 5 → fraction. ; → done, give it back.',
       ur: '12 poora hissa, . ke baad 5, aur ; par number khatam.',
-      n: { say: 'Same pattern again: loops collect digits, and the first other character ends the token and is given back.', ask: 'What if the input is 12; ?', ans: 'From B, ; ends the number too (12 is a number). The full diagram has that arrow as well.', watch: 'This slide shows a simplified diagram, without the E part.' } },
+      n: { say: 'Same pattern again: loops collect digits, and the first other character ends the token and is given back.', ask: 'What if the input is 12; ?', ans: 'From B, ; ends the number too (12 is a number). The next slide adds that arrow.', watch: 'This slide shows a simplified diagram, without the E part.' } },
+
+    { k: 'Animation', h: 'A number with no dot:  42;', ic: '▶️',
+      run: { dia: NUM2(4.0), input: '42;', path: ['A', 'B', 'B', 'E*'], ok: true, text: '✓ ⟨num, 42⟩, give ; back' },
+      tk: 'The new arrow B → E* is the short cut: digits only, then any other character ends the number.',
+      ur: 'Point ke baghair number: 4, 2 parho, phir ; aaya to seedha E* par. ; wapas.',
+      n: { say: 'Point at the curved arrow under the diagram: it skips the fraction part.', ask: 'What about 42. followed by a space?', ans: 'After . we need a digit. There is none, so this diagram fails: 42. is not a number here.', watch: 'Two ways to finish: B → E* (no dot) and D → E* (with a fraction).' } },
 
     { k: 'Quiz', h: 'Your turn: numbers', ic: '🙋',
       quiz: [
@@ -231,8 +312,21 @@ module.exports = {
       ur: 'Pehla character dekh kar scanner sahi diagram chunta hai.',
       n: { say: 'This is how the diagrams join into one scanner. It loops: skip spaces, pick a diagram, return a token, repeat.', ask: 'Which diagram for 7up?', ans: 'Number: it starts with 7. It returns 7, then up is a name.', watch: 'Errors: report and skip the bad character.' } },
 
+    { k: 'Example', h: 'A whole line, token by token', ic: '🧵',
+      p: 'Input:   while  count1 &lt;&gt; 12.5',
+      tbl: { w: [0.17, 0.2, 0.37, 0.26], h: ['Text', 'First character', 'Diagram used', 'Token'], r: [
+        ['␣␣', 'space', 'whitespace: skip', '(none)'],
+        ['while', 'w, a letter', 'name, then table: keyword', 'WHILE'],
+        ['count1', 'c, a letter', 'name, then table: not found', '⟨id, count1⟩'],
+        ['&lt;&gt;', '&lt;', 'relational operator', '⟨relop, NE⟩'],
+        ['12.5', '1, a digit', 'number', '⟨num, 12.5⟩']
+      ] },
+      tk: 'Every token: skip spaces → look at the first character → run that diagram → return the token.',
+      ur: 'Har token ke liye: spaces chhoro, pehla character dekho, us ka diagram chalao, token wapas karo.',
+      n: { say: 'This puts the whole day together. Go row by row and ask the class which diagram before revealing.', ask: 'How many tokens does the parser get?', ans: 'Four: WHILE, id, relop, num. The spaces give none.', watch: '<> is ONE token (not equal), not &lt; and &gt;.' } },
+
     /* ---------- Lex ---------- */
-    { k: 'Idea', h: 'Lex: a tool that writes the scanner', ic: '🤖',
+    { sec: true, k: 'Idea', h: 'Lex: a tool that writes the scanner', ic: '🤖',
       pts: [
         ['✍️', 'You write the patterns and what to do for each one.'],
         ['⚙️', 'Lex (or Flex) turns them into a scanner in C, for free.'],
@@ -247,6 +341,19 @@ module.exports = {
       tk: 'Three commands: flex, then gcc, then run.',
       ur: 'Teen commands: flex, gcc, phir program chalao.',
       n: { say: 'Write the three commands on the board.', ask: 'Which file does flex make?', ans: 'lex.yy.c, which holds the function yylex().', watch: 'On some systems add -lfl to gcc.' } },
+
+    { k: 'Concept', h: 'Lex patterns: a tiny cheat sheet', ic: '📝',
+      tbl: { w: [0.22, 0.48, 0.3], h: ['Pattern', 'Means', 'Matches'], r: [
+        ['[0-9]', 'any ONE digit', '7'],
+        ['[a-z]', 'any ONE small letter', 'k'],
+        ['[0-9]+', 'one or more digits', '2026'],
+        ['ab*', 'a, then zero or more b', 'a   ab   abbb'],
+        ['"if"', 'exactly these letters', 'if'],
+        ['.', 'any one character (not a new line)', '@']
+      ] },
+      tk: '[ ] = pick one character from the box.  + = one or more.  * = zero or more.',
+      ur: '[ ] dabbe mein se aik character. + matlab aik ya zyada. * matlab sifar ya zyada.',
+      n: { say: 'These are the regular expressions from Session 4, written the Lex way.', ask: 'Write a pattern for a 3-digit PIN.', ans: '[0-9][0-9][0-9]', watch: 'Inside [ ], the - means a range: a-z is all small letters.' } },
 
     { k: 'Example', h: 'A small Lex file', ic: '📄',
       code: `digit   [0-9]
@@ -286,6 +393,17 @@ int main() { yylex(); return 0; }`,
       ur: 'Lex baayen se daayen parhta hai aur har hisse ke liye uska rule chalata hai.',
       n: { say: 'Run the file in class if you can: flex, gcc, then type the line.', ask: 'What if the input has @ ?', ans: 'No rule matches. Lex copies it to the output; real scanners add an error rule.', watch: 'Spaces print nothing because the action is empty.' } },
 
+    { k: 'Concept', h: 'Two words you will see:  yylex()  and  yytext', ic: '🏪',
+      pts: [
+        ['🛒', 'Think of a shop. The parser is the customer: “Give me the next item.”'],
+        ['🙋', 'yylex()  is the shopkeeper: each call finds and returns ONE next token.'],
+        ['📦', 'yytext  is the item itself: the exact letters that were just matched.'],
+        ['🧪', 'Input  x1 :  yylex() returns ID, and yytext holds  "x1".']
+      ],
+      tk: 'yylex() = “give me the next token”.  yytext = the text of that token.',
+      ur: 'yylex() agla token deta hai. yytext mein us token ke asal huroof hote hain.',
+      n: { say: 'In a real compiler the action says  return ID;  and the parser calls yylex() again for the next token.', ask: 'What is yytext after matching 42?', ans: 'The string "42".', watch: 'yytext changes after every match: copy it if you need to keep it.' } },
+
     { k: 'Concept', h: 'Two patterns match? Two simple rules', ic: '⚖️',
       steps: [
         'Rule 1 – longest match wins.  iffy  is one ID, not IF + fy.  <=  is one token, not < and =.',
@@ -295,6 +413,17 @@ int main() { yylex(); return 0; }`,
       tk: 'Longest match first. Tie → the earlier rule. So keywords go ABOVE the name rule.',
       ur: 'Sab se lamba match jeet-ta hai. Barabar ho to jo rule pehle likha, woh jeet-ta hai.',
       n: { say: 'These two rules solve the keyword problem in Lex without any table.', ask: 'What if we put the name rule above "if"?', ans: 'if would always come out as ID. The keyword rule would never win.', watch: 'Rule order is the most common Lex mistake.' } },
+
+    { k: 'Example', h: 'Rule order: right way and wrong way', ic: '🔀',
+      p: 'Input:  if      Both rules match 2 letters, so it is a tie.',
+      tbl: { w: [0.42, 0.2, 0.38], h: ['Order in the Lex file', 'Result', 'Why'], r: [
+        ['1. "if"     2. name rule', '✓ IF', 'tie → the first rule wins'],
+        ['1. name rule     2. "if"', '✗ ID', 'tie → the name rule is first'],
+        ['Input  iffy  (any order)', '✓ ID', 'longest match: 4 letters beat 2']
+      ] },
+      tk: 'Keywords ABOVE the name rule. Otherwise every keyword comes out as a name.',
+      ur: 'Keyword wale rules naam wale rule se OOPAR likho, warna har keyword naam ban jaye ga.',
+      n: { say: 'Show both orders in a real Lex file if you can and run them.', ask: 'Does the order matter for iffy?', ans: 'No: longest match decides first, and only the name rule matches 4 letters.', watch: 'flex warns “rule cannot be matched” when the keyword rule is below the name rule.' } },
 
     { k: 'Quiz', h: 'Your turn: Lex', ic: '🙋',
       quiz: [
