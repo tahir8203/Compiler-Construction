@@ -271,3 +271,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 
 ## v34 (2026-12-14)
 - Session 5 deck (51 slides): slide 39 table gets a note (A, B, C = names for new baskets = DFA states; `grid.note`); new slides 40 "The basket table, column by column" and 41 "The basket table, row by row" (plain-words meaning of each basket).
+
+## v35 (2026-12-15)
+- New Session 6 easy deck (30 slides, animated): tools/s6-simple.js (content) + tools/s6-pptx.js (copy of s5-pptx.js reading s6-simple.js; footer uses N.short; code() font now fits line height). Download Session-06-Transition-Diagrams-and-Lex.pptx added to PPTX map in app.js.
+- Note: clean() strips anything between < and > as HTML — write &lt; / &gt; when a string has both.
