@@ -58,7 +58,7 @@ function takeaway(s, t, ur) {
   s.addText(runs, { x: MX + 0.85, y, w: CW - 1.0, h, fontSize: ur ? 19 : 20, valign: 'middle', margin: 0, paraSpaceAfter: ur ? 4 : 0, isTextBox: true, objectName: A('zoom', 'Takeaway') });
 }
 
-const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Read|Possible states|NFA states inside|on a|on b|Helper|Word|Last three letters)$/;
+const MONOCOLS = /^(Written|Pattern|Example|Shorthand|Symbol|String|Strings|Piece|Text|Input|Matches|Read|Possible states|NFA states inside|on a|on b|Helper|Word|Last three letters|Line|File)$/;
 const isMono = (h, txt) => MONOCOLS.test(h) && (/→/.test(txt) || !/[a-z]{3,},? [a-z]{3,}/.test(txt));
 function table(s, t, y, hMax) {
   const n = t.r.length, gap = 0.1, rh = Math.min(0.8, hMax / (n + 1) - gap), fs = n > 4 ? 18 : 20, cols = t.h.length;

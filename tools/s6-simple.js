@@ -141,7 +141,7 @@ module.exports = {
       caps: ['Start in 0. Read  <  and go to 1. Now look at the NEXT character.', 'Click 1 – next is  = : go to 2. Token LE  ( <= ). Nothing to give back.', 'Click 2 – next is  &gt; : go to 3. Token NE  ( &lt;&gt;  means not equal). Nothing to give back.', 'Click 3 – anything else: go to 4*. Token LT  ( < ). Give that character back.'], capY: 5.0, capW: 11.9,
       tk: 'Numbers are just names of circles. After &lt; :   =  → 2,    &gt;  → 3,    other → 4*.',
       ur: 'Numbers sirf circles ke naam hain. &lt; ke baad teen raaste; sirf 4* par aik character wapas.',
-      n: { say: 'This is the full < part of the book diagram: states 0, 1, 2, 3, 4. State 5 is for = alone, and 6, 7, 8 are for the > side. Click once per road.', ask: 'Why do 2 and 3 have no star?', ans: 'Their second character (= or >) belongs to the token, so we did not read too far.', watch: 'Students ask “where is state 3?”: it is the <> (not equal) road.' } },
+      n: { say: 'This is the full &lt; part of the book diagram: states 0, 1, 2, 3, 4. State 5 is for = alone, and 6, 7, 8 are for the &gt; side. Click once per road.', ask: 'Why do 2 and 3 have no star?', ans: 'Their second character (= or >) belongs to the token, so we did not read too far.', watch: 'Students ask “where is state 3?”: it is the <> (not equal) road.' } },
 
     { k: 'Animation', h: 'Run it on  <x', ic: '⭐',
       run: { dia: LT(3.75), input: '<x', path: ['0', '1', '4*'], ok: true, text: '✓ ⟨relop, LT⟩, then give x back' },
@@ -363,6 +363,28 @@ module.exports = {
       ur: 'Teen commands: flex, gcc, phir program chalao.',
       n: { say: 'Write the three commands on the board.', ask: 'Which file does flex make?', ans: 'lex.yy.c, which holds the function yylex().', watch: 'On some systems add -lfl to gcc.' } },
 
+    { k: 'Concept', h: 'The three commands, one by one', ic: '⌨️',
+      steps: [
+        ['flex scan.l  →  Flex reads your rules and WRITES a C file called lex.yy.c.', 'Flex aap ke rules parh kar lex.yy.c naam ki C file khud likhta hai.'],
+        ['gcc lex.yy.c -o scan  →  the C compiler turns that file into a program called scan.', 'gcc us C file ko chalne wala program "scan" bana deta hai.'],
+        ['./scan &lt; test.txt  →  run it. The &lt; means: take the input from test.txt.', 'Program chalao. &lt; ka matlab: input test.txt file se lo.'],
+        ['The scanner prints one line for every token it finds.', 'Scanner har token ke liye aik line print karta hai.']
+      ],
+      tk: 'You write only scan.l. flex writes the C code, gcc makes the program.',
+      ur: 'Aap sirf scan.l likhte hain. Baqi kaam flex aur gcc karte hain.',
+      n: { say: 'Type the commands live if a lab PC is available. Show that lex.yy.c is long and looks scary: nobody writes it by hand, that is the point of Lex.', ask: 'Which file do you edit when you want a new rule?', ans: 'scan.l only. Then run flex and gcc again.', watch: 'Students edit lex.yy.c: their change is lost the next time flex runs.' } },
+
+    { k: 'Concept', h: 'Four files: who makes each one?', ic: '📁',
+      tbl: { w: [0.2, 0.2, 0.6], h: ['File', 'Made by', 'What is inside'], r: [
+        ['scan.l', 'you', 'your patterns and actions (the Lex file)'],
+        ['lex.yy.c', 'flex', 'C code: the function yylex() and the DFA as tables'],
+        ['scan', 'gcc', 'the finished scanner program you can run'],
+        ['test.txt', 'you', 'the code you want to cut into tokens']
+      ] },
+      tk: 'scan.l → lex.yy.c → scan. test.txt is only the input.',
+      ur: 'scan.l se lex.yy.c, us se scan program. test.txt sirf input hai.',
+      n: { say: 'Draw the four files as boxes with arrows between them.', ask: 'Where is the DFA from Session 5?', ans: 'Inside lex.yy.c, stored as tables.', watch: 'On Windows the program is scan.exe.' } },
+
     { k: 'Concept', h: 'Lex patterns: a tiny cheat sheet', ic: '📝',
       tbl: { w: [0.22, 0.48, 0.3], h: ['Pattern', 'Means', 'Matches'], r: [
         ['[0-9]', 'any ONE digit', '7'],
@@ -375,6 +397,31 @@ module.exports = {
       tk: '[ ] = pick one character from the box.  + = one or more.  * = zero or more.',
       ur: '[ ] dabbe mein se aik character. + matlab aik ya zyada. * matlab sifar ya zyada.',
       n: { say: 'These are the regular expressions from Session 4, written the Lex way.', ask: 'Write a pattern for a 3-digit PIN.', ans: '[0-9][0-9][0-9]', watch: 'Inside [ ], the - means a range: a-z is all small letters.' } },
+
+    { k: 'Concept', h: 'The special symbols in a pattern', ic: '🔣',
+      tbl: { w: [0.16, 0.5, 0.34], h: ['Symbol', 'Meaning', 'Example'], r: [
+        ['[ ]', 'pick ONE character from the box', '[abc] → a or b or c'],
+        ['-', 'inside [ ]: a range', '[a-z] → any small letter'],
+        ['+   *   ?', 'one or more  /  zero or more  /  zero or one', '[0-9]+   x*   -?'],
+        ['|', 'OR', 'a|b → a or b'],
+        ['( )', 'group things together', '(ab)+ → ab, abab'],
+        ['{name}', 'use a name made in part 1', '{digit} → [0-9]']
+      ] },
+      tk: 'These are the regular expressions from Session 4, written with a few extra symbols.',
+      ur: 'Yeh wohi regular expressions hain jo Session 4 mein parhe, bas kuch naye nishan hain.',
+      n: { say: 'Read each row aloud and write one more example on the board.', ask: 'What does [0-9]? match?', ans: 'Nothing or one digit.', watch: 'Quotes "if" mean the exact letters; no symbol inside quotes is special.' } },
+
+    { k: 'Example', h: 'Read the patterns aloud', ic: '🗣️',
+      tbl: { w: [0.28, 0.4, 0.16, 0.16], h: ['Pattern', 'Say it in words', 'Yes', 'No'], r: [
+        ['[0-9]+', 'one or more digits', '42', 'x'],
+        ['[a-z][a-z0-9]*', 'a small letter, then small letters or digits', 'x1', '1x'],
+        ['"if"', 'exactly i, then f', 'if', 'If'],
+        ['ab*', 'a, then any number of b', 'abb', 'ba'],
+        ['[ \\t\\n]', 'one space, tab or new line', '␣', 'a']
+      ] },
+      tk: 'Before writing a rule, say the pattern in words and test one Yes and one No example.',
+      ur: 'Rule likhne se pehle pattern ko lafzon mein bolo, aur aik "haan" aur aik "nahi" misaal se check karo.',
+      n: { say: 'Cover the Yes and No columns and let students fill them.', ask: 'Why is If a No for "if"?', ans: 'Lex is case-sensitive: capital I is a different character.', watch: '\\t means tab and \\n means new line.' } },
 
     { k: 'Example', h: 'A small Lex file', ic: '📄',
       code: `digit   [0-9]
@@ -390,6 +437,29 @@ int main() { yylex(); return 0; }`,
       ur: 'Har rule: pattern aur uske saath { kaam }. %% file ko teen hisson mein baant-ta hai.',
       n: { say: 'Read it top to bottom. Part 1 names digit and letter. Part 2 has four rules. Part 3 has main, which calls yylex().', ask: 'Which rule skips spaces?', ans: 'The last rule: its action is empty.', watch: 'Rule order matters: the next slides show why "if" is first.' } },
 
+    { k: 'Concept', h: 'The Lex file, line by line (part 1 and part 3)', ic: '🔍',
+      tbl: { w: [0.36, 0.64], h: ['Line', 'What it says, in simple words'], r: [
+        ['digit   [0-9]', 'make a short name: digit means “any one digit”'],
+        ['letter  [a-zA-Z]', 'letter means “any small or capital letter”'],
+        ['%%', 'part 1 ends here, the rules start'],
+        ['%%', 'the rules end here, normal C code starts'],
+        ['int main() { yylex(); return 0; }', 'start the program: call the scanner yylex()']
+      ] },
+      tk: 'Part 1 only gives short names. Part 3 only starts the scanner. The real work is in the rules.',
+      ur: 'Pehla hissa sirf chhote naam deta hai, teesra hissa scanner chalata hai. Asal kaam rules mein hai.',
+      n: { say: 'Short names are like nicknames: write {digit} later instead of [0-9].', ask: 'Why give names at all?', ans: 'Rules become short and easy to read, and you write [0-9] only once.', watch: 'A name in part 1 is used with braces: {digit}.' } },
+
+    { k: 'Concept', h: 'The four rules, line by line', ic: '📏',
+      tbl: { w: [0.46, 0.34, 0.2], h: ['Pattern', 'In simple words', 'Action'], r: [
+        ['"if"', 'exactly the word if', 'print IF'],
+        ['{letter}({letter}|{digit})*', 'a letter, then letters or digits', 'print ID'],
+        ['{digit}+', 'one or more digits', 'print NUM'],
+        ['[ \\t\\n]', 'a space, tab or new line', 'do nothing (skip)']
+      ] },
+      tk: 'Each rule = WHEN you see this pattern, DO this action.  { } holds the action, written in C.',
+      ur: 'Har rule ka matlab: jab yeh pattern nazar aaye, to { } wala kaam karo.',
+      n: { say: 'printf("IF\\n") prints IF and goes to a new line. In a real compiler the action is  return IF;  instead of printing.', ask: 'Which rule has an empty action, and why?', ans: 'The space rule: spaces are skipped, so nothing is done.', watch: 'The pattern starts at the very left of the line; the action comes after some spaces.' } },
+
     { k: 'Concept', h: 'The three parts of a Lex file', ic: '🧩',
       tbl: { h: ['Part', 'What goes there', 'In our file'], r: [
         ['1  Declarations', 'short names for patterns (and C includes)', 'digit  [0-9]'],
@@ -402,6 +472,17 @@ int main() { yylex(); return 0; }`,
       ur: 'Pehle declarations, phir rules, phir apna C code. Beech mein %%.',
       n: { say: 'An exam favourite: name the three parts and what goes in each.', ask: 'Which part is the most important?', ans: 'Part 2, the rules.', watch: 'Part 3 may be empty if you link the Lex library.' } },
 
+    { k: 'Idea', h: 'The three parts, explained simply', ic: '📚',
+      pts: [
+        ['📖', 'Part 1 is a small dictionary: short names for patterns, like digit.', 'Pehla hissa chhoti dictionary hai: patterns ke chhote naam, jaise digit.'],
+        ['📜', 'Part 2 is the rule book: “if you see this, do that”.', 'Doosra hissa qaida-kitaab hai: "yeh nazar aaye to yeh karo".'],
+        ['💻', 'Part 3 is normal C code, like main(), that starts the scanner.', 'Teesra hissa aam C code hai, jaise main(), jo scanner chalata hai.'],
+        ['✂️', 'Part 1 and part 3 may be empty, but the first  %%  must always be there.', 'Pehla aur teesra hissa khali ho sakte hain, magar pehla %% zaroori hai.']
+      ],
+      tk: 'Dictionary  %%  rule book  %%  C code.',
+      ur: 'Dictionary, phir qaide, phir C code. Beech mein %%.',
+      n: { say: 'Compare with a recipe book: a glossary of terms, the recipes, and a note at the end.', ask: 'Where do #include lines go?', ans: 'In part 1, between the special lines %{ and %}.', watch: 'Do not put rules in part 1: Lex will not treat them as rules.' } },
+
     { k: 'Example', h: 'Run it on:  if x1 42', ic: '▶️',
       tbl: { h: ['Text read', 'Rule that matched', 'Printed'], r: [
         ['if', '"if"', 'IF'],
@@ -413,6 +494,28 @@ int main() { yylex(); return 0; }`,
       tk: 'Lex reads left to right, finds the matching rule and runs its action.',
       ur: 'Lex baayen se daayen parhta hai aur har hisse ke liye uska rule chalata hai.',
       n: { say: 'Run the file in class if you can: flex, gcc, then type the line.', ask: 'What if the input has @ ?', ans: 'No rule matches. Lex copies it to the output; real scanners add an error rule.', watch: 'Spaces print nothing because the action is empty.' } },
+
+    { k: 'Concept', h: 'What Lex does, again and again', ic: '🔁',
+      steps: [
+        ['Look at the text from the current position.', 'Jahan tak parha hai, wahan se aage dekho.'],
+        ['Try ALL the patterns. Take the one that matches the MOST characters.', 'Saare patterns aazmao. Jo sab se zyada characters match kare, woh lo.'],
+        ['Run the action of that rule (print IF, print ID, or skip).', 'Us rule ka kaam karo: IF print, ID print, ya chhor do.'],
+        ['Move past the matched text and repeat until the input ends.', 'Match hua text chhor kar aage barho, aur input khatam hone tak yahi karo.']
+      ],
+      tk: 'Lex repeats four steps: look, pick the longest match, do the action, move on.',
+      ur: 'Lex baar baar chaar kaam karta hai: dekho, sab se lamba match chuno, kaam karo, aage barho.',
+      n: { say: 'Walk  if x1 42  through these four steps on the board once more.', ask: 'When does the loop stop?', ans: 'At the end of the input.', watch: 'Step 2 is the longest-match rule: it comes again on the next slides.' } },
+
+    { k: 'Quiz', h: 'Your turn: what does our Lex file print?', ic: '🙋',
+      quiz: [
+        ['Input  99', 'NUM'],
+        ['Input  x9y', 'ID: letter, then letters/digits'],
+        ['Input  iffy', 'ID: longest match beats if'],
+        ['Input  if 7', 'IF, then NUM (space skipped)']
+      ],
+      tk: 'Find the longest match, then look at that rule’s action.',
+      ur: 'Sab se lamba match dhoondo, phir us rule ka kaam dekho.',
+      n: { say: 'Give 20 seconds each, then reveal.', ask: 'Input  9x  ?', ans: 'NUM for 9, then ID for x.', watch: 'iffy: students say IF. Remind them of longest match.' } },
 
     { k: 'Concept', h: 'Two words you will see:  yylex()  and  yytext', ic: '🏪',
       pts: [
