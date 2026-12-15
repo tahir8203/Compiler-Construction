@@ -279,3 +279,5 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - v36 (2026-12-15): Session 6 deck expanded to 42 slides: scanner intro, five parts of a diagram, lock example, > side + >5 run, names quiz, if; run with table lookup, 42; run (B->E* short cut), whole-line walk-through, Lex cheat sheet, yylex/yytext, rule-order table. Urdu stays as the extra Roman Urdu line on each slide (user did not want full-Urdu slides).
 
 - v37 (2026-12-15): Session 6 deck 43 slides: new "After < there are three roads" slide (states 0-4 incl. 3 = NE), < diagram now shows state 3, Roman Urdu line under every point and step card.
+
+- v38 (2026-12-15): Session 6 deck 44 slides: new slide 14 "Why does the > side start at 6?" (state numbering plan 0 / 1-4 / 5 / 6-8 / 9-11 / A-E); captions on > and names slides and the 12.5 run explain their numbers.

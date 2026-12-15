@@ -174,9 +174,23 @@ module.exports = {
       ur: 'Sirf LT aur GT mein aik character wapas dena parta hai.',
       n: { say: 'This is the full relop diagram from the book, written as a table. States 4 and 8 have a star.', ask: 'Why does = (state 5) have no star?', ans: 'Nothing can follow = in this diagram, so we never read too far.', watch: 'In this book language, <> means not equal.' } },
 
+    { k: 'Concept', h: 'Why does the  &gt;  side start at 6?', ic: '🔢',
+      p: 'All the small diagrams are parts of ONE big scanner, so every circle gets its own number.',
+      tbl: { w: [0.2, 0.38, 0.42], h: ['State numbers', 'Used for', 'Why these numbers?'], r: [
+        ['0', 'the start of  &lt;  =  &gt;', 'one start circle for all of them'],
+        ['1, 2, 3, 4', 'the  &lt;  side', 'already used on slide 10'],
+        ['5', '=  alone', 'the next free number'],
+        ['6, 7, 8', 'the  &gt;  side', 'the next free numbers'],
+        ['9, 10, 11', 'names (coming next)', 'we keep counting'],
+        ['A, B, C, D, E', 'numbers (later)', 'letters, so they never mix with 0 – 11']
+      ] },
+      tk: 'Like roll numbers in a class: no two circles share a number.',
+      ur: 'Jaise roll number: 1 se 5 pehle hi istemal ho chuke, is liye &gt; wali taraf ko 6, 7, 8 mile.',
+      n: { say: 'Students ask why the > side does not start at 1. Because 1–4 already belong to the < side and 5 to =. In the book all relop states sit in ONE picture, numbered 0 to 8.', ask: 'If we added a new diagram after names, which number would it start at?', ans: '12, the next free number.', watch: 'The numbers carry no meaning. They are only names, so they must not repeat.' } },
+
     { k: 'Animation', h: 'The  &gt;  side works the same way', ic: '🔁',
       dia: GT(3.35, [1, 2, 3]),
-      caps: ['Start in 0. (State 5 is for  =  alone, so the  &gt;  side uses 6, 7 and 8.)', 'Click 1 – read  >  and go to 6.', 'Click 2 – if the next character is  = , go to 7: token GE.', 'Click 3 – any other character: go to 8*, token GT, give that character back.'], capY: 5.02, capW: 11.9,
+      caps: ['Start in 0. (1 – 4 are the  &lt;  side and 5 is  = , so the  &gt;  side uses 6, 7, 8.)', 'Click 1 – read  >  and go to 6.', 'Click 2 – if the next character is  = , go to 7: token GE.', 'Click 3 – any other character: go to 8*, token GT, give that character back.'], capY: 5.02, capW: 11.9,
       tk: '>=  → GE (no give back).   >  followed by anything else → GT, and give that character back.',
       ur: '> ke baad = aaye to GE. Koi aur character aaye to GT, aur woh character wapas.',
       n: { say: 'It is a mirror of the < side. Compare it with the <x slide.', ask: 'Which state has the star here?', ans: '8.', watch: 'Book numbers: 6, 7, 8.' } },
@@ -201,7 +215,7 @@ module.exports = {
     /* ---------- Names and keywords ---------- */
     { sec: true, k: 'Animation', h: 'The diagram for names', ic: '🔤', lang: 'letter ( letter | digit )*',
       dia: NAME(3.95, [1, 2, 3]),
-      caps: ['Start in 9. A name must begin with a letter.', 'Click 1 – the first letter takes us to 10.', 'Click 2 – letters and digits keep us in 10 (the loop).', 'Click 3 – anything else ends the name: 11*, give it back.'], capY: 5.0, capW: 11.9,
+      caps: ['Start in 9 (0 – 8 are already used by  &lt; = &gt; ). A name must begin with a letter.', 'Click 1 – the first letter takes us to 10.', 'Click 2 – letters and digits keep us in 10 (the loop).', 'Click 3 – anything else ends the name: 11*, give it back.'], capY: 5.0, capW: 11.9,
       tk: 'Name diagram: letter first, then any letters or digits. The first “other” ends it.',
       ur: 'Naam pehle letter se shuru hota hai, phir letters ya digits. Koi aur cheez aaye to naam khatam.',
       n: { say: 'count1, x, total2 are names. 2x is not: it starts with a digit.', ask: 'Why does 11 have a star?', ans: 'We only know the name ended by reading one more character, like a space or ;.', watch: 'Book numbers: states 9, 10, 11.' } },
@@ -275,8 +289,8 @@ module.exports = {
 
     { k: 'Animation', h: 'Run it on  12.5;', ic: '▶️',
       run: { dia: NUM(4.25), input: '12.5;', path: ['A', 'B', 'B', 'C', 'D', 'E*'], ok: true, text: '✓ ⟨num, 12.5⟩, give ; back' },
-      tk: '1, 2 → whole part. . → C. 5 → fraction. ; → done, give it back.',
-      ur: '12 poora hissa, . ke baad 5, aur ; par number khatam.',
+      tk: 'Letters A – E keep these apart from 0 – 11.  12 → whole part,  .5 → fraction,  ; → done.',
+      ur: 'States ke naam A se E, taake 0 se 11 se na milein. ; aaya to number khatam.',
       n: { say: 'Same pattern again: loops collect digits, and the first other character ends the token and is given back.', ask: 'What if the input is 12; ?', ans: 'From B, ; ends the number too (12 is a number). The next slide adds that arrow.', watch: 'This slide shows a simplified diagram, without the E part.' } },
 
     { k: 'Animation', h: 'A number with no dot:  42;', ic: '▶️',
