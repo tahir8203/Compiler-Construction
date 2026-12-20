@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 7 · Hand-Coded Scanners · side by side</title>
+<meta name="description" content="Session 7 of Compiler Construction: hand-coded scanners, two slides side by side, with animated diagrams and Urdu explanations.">
+<style>
+:root{--a:#0fb5c9;--b:#7b5cff;--c:#ff7a59;--ink:#0e2433;--muted:#5b7c88;--amber:#f2a541;--green:#2e9e6b;--red:#d64545;--card:rgba(255,255,255,.9)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Calibri,system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c));transition:background 1s;overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(10,20,40,.35);backdrop-filter:blur(10px);color:#fff;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:600;opacity:.9}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.3px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;padding:5px 12px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600}
+.tab.on{background:#fff;color:var(--ink)}
+main{flex:1;overflow:auto;padding:18px 22px 10px}
+.page{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1500px;margin:0 auto;align-items:start}
+.page.one{grid-template-columns:minmax(0,980px);justify-content:center}
+.page.enter .card{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.page.enter .card:nth-child(2){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.card{background:var(--card);backdrop-filter:blur(14px);border-radius:22px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(10,30,60,.28);border-top:6px solid var(--a);position:relative;min-width:0}
+.card:nth-child(2){border-top-color:var(--c)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.no{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--c));color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center;box-shadow:0 6px 14px rgba(242,165,65,.45)}
+.kick{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#fff;background:var(--b);padding:3px 10px;border-radius:999px}
+.head h2{margin:3px 0 0;font-size:23px;line-height:1.2}
+.lead{font-size:17px;margin:4px 0 10px;color:#22394a}
+.list{display:flex;flex-direction:column;gap:9px;margin:6px 0}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:9px 12px;box-shadow:0 3px 10px rgba(10,40,70,.08);animation:rise .45s both}
+.mark{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--a),var(--b));font-size:16px}
+.item .t{font-size:16.5px;line-height:1.35}
+.urs{display:block;font-style:italic;color:#0f6a7a;font-size:14.5px;margin-top:2px}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15.5px}
+th{background:linear-gradient(90deg,#0f6a7a,var(--b));color:#fff;text-align:left;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 10px}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{background:#fff;padding:8px 10px;vertical-align:middle}
+td:first-child{border-radius:10px 0 0 10px;font-weight:700;border-left:4px solid var(--amber)}td:last-child{border-radius:0 10px 10px 0}
+tr{animation:rise .4s both}
+.mono,code,pre{font-family:Consolas,"Courier New",monospace}
+td.mono{color:#0f6a7a;font-weight:700}
+.yes{color:var(--green);font-weight:800}.no-{color:var(--red);font-weight:800}
+.tk{margin-top:12px;background:linear-gradient(135deg,#fff7e6,#ffeccc);border:1.5px solid var(--amber);border-radius:14px;padding:10px 14px;font-size:15.5px}
+.tk b{color:#a8650a}.tk .u{display:block;margin-top:4px;color:#0f6a7a;font-style:italic}.tk .u b{color:#0f6a7a;font-style:normal}
+details{margin-top:8px;font-size:14px;color:#34505e}
+summary{cursor:pointer;font-weight:700;color:var(--b)}
+details p{margin:4px 0}
+.svgwrap{background:linear-gradient(180deg,#f4fbfd,#eef3ff);border-radius:16px;padding:6px;margin:6px 0}
+svg.dia{width:100%;height:auto;display:block}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.ctl button{border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;background:#e8f3f5;color:#0f6a7a;font-size:14px}
+.ctl button.pri{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+.cap{flex:1;min-width:200px;font-weight:600;font-size:15px;background:#e8f3f5;border-left:4px solid #0f6a7a;border-radius:10px;padding:7px 10px}
+.cap.done{background:#e3f4ea;border-left-color:var(--green)}
+.tape{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.tape .lab{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--muted);margin-right:6px}
+.ch{width:38px;height:38px;border-radius:9px;background:#fff;border:1.5px solid #c9dce1;display:grid;place-items:center;font:700 20px Consolas,monospace;transition:.3s}
+.ch.read{background:var(--amber);color:#fff;border-color:var(--amber);transform:translateY(-3px)}
+.verdict{margin-left:8px;padding:7px 14px;border-radius:999px;background:var(--green);color:#fff;font-weight:700;opacity:0;transform:scale(.8);transition:.35s}
+.verdict.on{opacity:1;transform:none}
+.quiz .q{flex:1}
+.ans{flex:none;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;background:#eef1ff;color:var(--b);font-size:14px;max-width:55%}
+.ans.open{background:var(--green);color:#fff}
+pre{background:#0e2433;color:#fff;border-radius:16px;padding:16px 18px;font-size:14.5px;overflow:auto;margin:6px 0;line-height:1.55;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+pre .ind{color:var(--amber)}pre .pp{color:#7fe3f0}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:10px 0}
+.fstep{flex:1;min-width:110px;border-radius:16px;padding:12px;color:#fff;text-align:center;background:linear-gradient(135deg,#0f6a7a,var(--b));box-shadow:0 8px 18px rgba(15,106,122,.3);animation:rise .45s both}
+.fstep:last-child{background:linear-gradient(135deg,var(--green),#5fd39b)}
+.fstep b{display:block;font-size:22px}.fstep .h{font-weight:700;font-size:16px;margin:2px 0}.fstep small{opacity:.9}
+.arrow{align-self:center;color:var(--amber);font-size:22px;font-weight:900}
+.langb{display:inline-block;background:#0e2433;color:#fff;border-radius:12px;padding:6px 12px;font:700 15px Consolas,monospace;margin:2px 0 6px}
+.langb span{color:var(--amber);font:800 11px "Segoe UI";letter-spacing:2px;margin-right:8px}
+.hero{color:#fff;text-align:center;padding:30px 10px;text-shadow:0 2px 12px rgba(10,20,60,.45)}
+.hero h2{font-size:44px;margin:8px 0}
+.hero p{font-size:19px;max-width:820px;margin:8px auto;opacity:.95}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);padding:6px 14px;border-radius:999px;font:700 16px Consolas,monospace}
+footer{display:flex;align-items:center;gap:12px;padding:8px 18px 12px;color:#fff}
+footer button{border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink);font-size:15px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+footer button:disabled{opacity:.4;cursor:default}
+.bar{flex:1;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),#fff);transition:width .5s}
+.count{font-weight:700;min-width:70px;text-align:center}
+.hint{font-size:12px;opacity:.85}
+@media (max-width:980px){header h1{font-size:15px}.page,.page.one{grid-template-columns:1fr}body{overflow:auto}.app{height:auto;min-height:100%}main{overflow:visible}.tabs{margin-left:0}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="app">
+  <header>
+    <a href="index.html#/s/7">← Session 7</a>
+    <h1>Hand-Coded Scanners · side by side</h1>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main id="main"></main>
+  <footer>
+    <button id="prev">◀ Back</button>
+    <div class="bar"><i id="bar"></i></div>
+    <span class="count" id="count"></span>
+    <button id="next">Next ▶</button>
+    <span class="hint">Keys: ← → pages · Space = next step</span>
+  </footer>
+</div>
+<script id="data" type="application/json">{"num":7,"title":"Hand-Coded Scanners","subtitle":"Turning the transition diagrams of Session 6 into real code","week":"Week 4  ·  Implementing scanners  ·  Muhammad Tahir Mehmood","intro":"Last time we drew transition diagrams and let Lex write the scanner. Today we write the scanner ourselves: every circle and arrow of a diagram becomes a few lines of code. We learn nextChar(), peek(), the keyword table, longest match by hand, line and column numbers, and error messages.","chips":["getToken()","nextChar()","peek()","while","if (isLetter(c))","line 2, col 5","<= first"],"obj":["Say what getToken() does and what a Token holds.","Use nextChar(), peek() and retract() to read the input.","Turn a transition diagram into if and while code.","Write the code for names, keywords, numbers and operators.","Keep line and column numbers and print a clear error message."],"rev":["A hand-coded scanner is a DFA written as if, while and switch.","getToken() returns ONE token per call, with its line and column.","nextChar() reads and moves on. peek() only looks.","Circle → place in code, arrow → if, loop → while, double circle → return.","Read the whole word, then check the keyword table.","Peek for the second character first: <= before <.","Skip blanks and comments; report bad characters as file:line:col."],"homework":["Write the identifier branch from memory, using nextChar() and peek().","Trace  a<=b  and  x1y2=3.25;  token by token, with line:col.","Add the operator  >=  to the operator code. Which case do you test first?"],"sections":["The big idea","Reading the input","Diagram to code","Numbers and operators","The whole scanner"],"slides":[{"sec":0,"k":"Idea","h":"Last time and today","ic":"🔗","pts":[["6","Session 6: we DREW diagrams, and Lex wrote the scanner for us.","Session 6: humne diagram banaye, aur Lex ne scanner khud likh diya."],["7","Session 7: we WRITE the scanner ourselves, in C-like code.","Session 7: ab scanner hum khud code mein likhenge."],["🔁","Each circle and arrow of a diagram becomes a few lines of code.","Diagram ka har circle aur har teer code ki chand lines ban jata hai."],["🎯","By the end of class: a small scanner of about 50 lines.","Class ke aakhir tak: taqreeban 50 lines ka chhota sa scanner."]],"tk":"Today = the same diagrams, but written by hand as code.","ur":"Aaj wohi diagrams, magar hum unhein haath se code mein likhenge.","n":{"say":"Draw the name diagram 9 → 10 → 11* on the board from memory. Ask: how would you write this in C? Take two or three ideas.","ask":"Why write a scanner by hand if Lex can do it?","ans":"Big compilers want speed, clear error messages and full control. The next slides show this.","watch":"Keep the Session 6 diagrams on a side board all lesson."},"no":3},{"k":"Concept","h":"Three ways to build the same scanner","ic":"🧭","p":"Every scanner runs a DFA. The only question: where does the DFA live?","tbl":{"w":[0.24,0.46,0.3],"h":["Way","Where the DFA lives","When we study it"],"r":[["Hand-coded","inside if, while and switch code","today (Session 7)"],["Table-driven","in a table, read by a small loop","Session 8"],["Generated","a tool like Lex makes it for you","Session 6 and 8"]]},"tk":"Same DFA, three ways to build it. They all find exactly the same tokens.","ur":"DFA aik hi hai, banane ke teen tareeqe. Teeno aik jaise tokens dhoondte hain.","n":{"say":"Directions to a friend’s house: memorise the turns (hand-coded), carry a printed table of turns (table-driven), or let Google Maps work it out (generated).","ask":"Which way is “correct”?","ans":"All three, if they come from the same DFA. They differ in speed and effort, not in the tokens they find.","watch":"Hand-coded does NOT mean “no DFA”. The DFA is hidden in the code."},"sec":0,"no":4},{"k":"Idea","h":"Why do real compilers write it by hand?","ic":"🧵","pts":[["🏎️","Speed: plain if and while code runs very fast.","Raftaar: seedha if aur while code bohat tez chalta hai."],["🩺","Clear error messages, exactly the way the authors want.","Ghalti ke paigham bilkul waise jaise banane wale chahte hain."],["🧩","Odd rules are easy, like nested comments or Python indentation.","Ajeeb qaide bhi aasan: jaise comments ke andar comments."],["✂️","Like a tailor: hand-stitched clothes take longer but fit perfectly.","Jaise darzi: haath ki silai der leti hai magar fitting kamaal ki."]],"tk":"GCC, Clang and Go all use hand-written scanners.","ur":"GCC, Clang aur Go jaise bare compilers scanner haath se likhte hain.","n":{"say":"Production compilers do not use Lex. Their scanners are hand-written because speed and error messages matter to millions of users.","ask":"When would you still choose Lex?","ans":"For a quick project or a language that changes often: Lex is faster to write.","watch":"Do not say generated scanners are always slow. Session 8 shows they can be fast too."},"sec":0,"no":5},{"k":"Concept","h":"The plan: one function,  getToken()","ic":"🎯","steps":[["The parser calls  getToken()  when it wants the next token.","Parser jab agla token chahta hai to getToken() ko bulata hai."],["getToken()  skips blanks and comments.","getToken() pehle spaces aur comments chhorta hai."],["It reads ONE lexeme and makes ONE token.","Phir aik lexeme parhta hai aur aik token banata hai."],["It returns the token. The next call starts where this one stopped.","Token wapas karta hai. Agli baar wahin se shuru karta hai jahan ruka tha."]],"tk":"One call → one token. Like a waiter: one ring of the bell, one dish.","ur":"Aik call, aik token. Jaise waiter: aik ghanti, aik plate.","n":{"say":"The waiter brings exactly one dish every time the cook rings the bell. The parser is the one ringing.","ask":"Why not give the parser ALL tokens at once in a list?","ans":"You can, but compilers usually scan on demand: less memory, and the parser can stop at the first big error.","watch":"getToken() remembers where it stopped: the position is kept between calls."},"sec":0,"no":6},{"k":"Example","h":"What does a token hold?","ic":"📦","code":"struct Token {\n    int    kind;      // ID, NUM, RELOP, IF ...\n    string lexeme;    // the text: \"count1\"\n    int    attr;      // extra: LE, or a table entry\n    int    line, col; // where it starts\n};","tk":"A token = its kind + its text + extra info + its position.","ur":"Token mein chaar cheezein: qisam, asal text, izafi maloomat, aur jagah (line, col).","n":{"say":"Write the struct on the board. Point out line and col: storing them costs little and makes every later error message better.","ask":"For  <=  what are kind and attr?","ans":"kind = RELOP, attr = LE.","watch":"Keep the kind (ID) separate from the attribute (which name). Students often mix them."},"sec":0,"no":7},{"k":"Example","h":"A token, field by field","ic":"🔍","p":"Line 1 is   if (count1 <= 42)   — here are two of its tokens:","tbl":{"w":[0.2,0.4,0.4],"h":["Field","Token for  count1","Token for  <="],"r":[["kind","ID","RELOP"],["lexeme","\"count1\"","\"<=\""],["attr","its symbol-table entry","LE  (less or equal)"],["line, col","1, 5","1, 12"]]},"tk":"The parser never sees characters. It only sees these small records.","ur":"Parser kabhi characters nahi dekhta, sirf yeh chhote records dekhta hai.","n":{"say":"Count the columns with the class: i=1, f=2, space=3, (=4, c=5. So count1 starts at column 5.","ask":"Where does  42  start?","ans":"Line 1, column 15.","watch":"Columns start at 1, not 0."},"sec":0,"no":8},{"k":"Quiz","h":"Your turn: the big idea","ic":"🙋","quiz":[["Hand-coded: where is the DFA?","Inside if / while / switch code"],["How many tokens per getToken() call?","Exactly one"],["Who calls getToken()?","The parser"],["Why keep line and col in a token?","For clear error messages"]],"tk":"Hand-coded scanner = DFA in code; one token per call, with its position.","ur":"Haath ka scanner = code mein DFA; har call par aik token, apni jagah ke saath.","n":{"say":"Give 20 seconds per question.","ask":"Which big compilers hand-code their scanner?","ans":"GCC, Clang, Go.","watch":"—"},"sec":0,"no":9},{"sec":1,"k":"Concept","h":"Two fingers on the input","ic":"👉","p":"The source text sits in a buffer. The scanner keeps two markers in it:","tbl":{"w":[0.26,0.74],"h":["Marker","Its job"],"r":[["lexemeBegin","where the current lexeme STARTS"],["forward","the NEXT character to read"],["the lexeme","the text from lexemeBegin up to (not including) forward"]]},"tk":"Like highlighting a word: one end is where you started, the other is where your pen is now.","ur":"Jaise highlighter: aik sira jahan se shuru kiya, doosra jahan qalam abhi hai.","n":{"say":"Move two pens along a word on the board. At the start of each token set lexemeBegin = forward, then move forward until the token ends.","ask":"Is buf[forward] part of the lexeme?","ans":"No. forward points to the next UNREAD character.","watch":"Off-by-one errors start here."},"no":10},{"k":"Example","h":"The two fingers at work","ic":"✌️","p":"Buffer:   c o u n t 1 ␣ < = ␣ 4 2      (index 0 is c)","tbl":{"w":[0.36,0.2,0.16,0.28],"h":["Moment","lexemeBegin","forward","Lexeme"],"r":[["start of token 1","0","0","(empty)"],["after reading count1","0","6","\"count1\""],["start of token 2 (blank skipped)","7","7","(empty)"],["after reading <=","7","9","\"<=\""]]},"tk":"Lexeme = buf[lexemeBegin … forward − 1]. Then the next token starts at forward.","ur":"Lexeme = lexemeBegin se forward se aik pehle tak. Agla token forward se shuru.","n":{"say":"Do this with two fingers on the board buffer.","ask":"What are the two markers after reading 42?","ans":"lexemeBegin = 10, forward = 12, lexeme \"42\".","watch":"The blank at index 6 is skipped, so token 2 starts at 7."},"sec":1,"no":11},{"k":"Example","h":"Three tiny helper routines","ic":"🧰","code":"char nextChar() { return buf[forward++]; } // read, move on\nchar peek()     { return buf[forward]; }   // look, stay\nvoid retract()  { forward--; }             // give one back","tk":"Every arrow in a diagram becomes one or two calls of these three helpers.","ur":"Diagram ka har teer in teen chhote functions ki aik do calls ban jata hai.","n":{"say":"Read each line aloud. forward++ means: take the character, THEN move one step.","ask":"Which helper changes forward the wrong way round?","ans":"retract(): it moves forward back by one.","watch":"Only nextChar() really consumes a character."},"sec":1,"no":12},{"k":"Idea","h":"nextChar()  and  peek()  in everyday words","ic":"🍽️","pts":[["👆","nextChar(): read the next dish on the menu AND move your finger on.","nextChar(): menu ki agli dish parho aur ungli aage le jao."],["👀","peek(): only glance at the next dish. Your finger stays.","peek(): sirf agli dish par nazar dalo. Ungli wahin rehti hai."],["↩️","retract(): move your finger back one dish.","retract(): ungli aik dish peeche le aao."],["💡","Peek first, then decide. Then we rarely need retract().","Pehle peek karo, phir faisla. Is tarah retract ki zaroorat kam parti hai."]],"tk":"nextChar() moves. peek() only looks. retract() moves back.","ur":"nextChar() aage barhta hai, peek() sirf dekhta hai, retract() peeche jata hai.","n":{"say":"Use a real menu or a printed line. Let one student be the finger.","ask":"Which one should we use to look at the character AFTER a name?","ans":"peek(): we must not eat the blank or the ; that ends the name.","watch":"Students call nextChar() just to “check” a character and forget to give it back."},"sec":1,"no":13},{"k":"Example","h":"Trace the helpers on  x<=1","ic":"🔍","p":"buf = x < = 1    ·    lexemeBegin = forward = 1  (the finger is on <)","tbl":{"w":[0.26,0.24,0.24,0.26],"h":["Call","Returns","forward","Note"],"r":[["peek()","'<'","stays 1","only looked"],["nextChar()","'<'","2","read it"],["nextChar()","'='","3","read it"],["retract()","—","2","gave = back"],["lexeme","\"<\"","—","buf[1 … 1]"]]},"tk":"Watch forward: peek() keeps it, nextChar() adds 1, retract() takes 1 away.","ur":"forward par nazar rakho: peek() wahin, nextChar() +1, retract() −1.","n":{"say":"Cover the forward column and let students fill it.","ask":"After this, what does the next getToken() read first?","ans":"The = at index 2.","watch":"The lexeme stops BEFORE forward."},"sec":1,"no":14},{"k":"Example","h":"Keeping the line and column","ic":"📏","code":"int line = 1, col = 1;          // where the NEXT char is\nchar nextChar() {\n    char c = buf[forward++];\n    if (c == '\\n') { line++; col = 1; }  // new line\n    else col++;                         // next column\n    return c;\n}","tk":"Only nextChar() moves the position. A newline sets col back to 1.","ur":"Sirf nextChar() jagah badalta hai. Nayi line par col phir 1 ho jata hai.","n":{"say":"Like a car’s odometer: every metre moves it forward; a new trip resets the trip counter.","ask":"Why must peek() NOT change line or col?","ans":"It does not consume anything. If it counted, the same newline would be counted twice.","watch":"\\n is the newline character."},"sec":1,"no":15},{"k":"Example","h":"Line and column, step by step","ic":"🧮","p":"Input:   a ⏎ b c        (⏎ = new line)","tbl":{"w":[0.34,0.33,0.33],"h":["After reading","line","col"],"r":[["(start)","1","1"],["a","1","2"],["⏎","2","1"],["b","2","2"],["c","2","3"]]},"tk":"Save (line, col) BEFORE reading the first character of a token. Then b is at 2:1.","ur":"Token ka pehla character parhne se PEHLE (line, col) save karo. Tab b ki jagah 2:1.","n":{"say":"Two counters on the board. Ask: if the token b starts here, what position does it get?","ask":"What goes wrong if we save the position AFTER reading b?","ans":"We get 2:2, one column too far.","watch":"Save first, then read."},"sec":1,"no":16},{"k":"Quiz","h":"Your turn: reading the input","ic":"🙋","quiz":[["Which helper never moves forward?","peek()"],["Which helper updates line and col?","Only nextChar()"],["lexemeBegin = 3, forward = 6: lexeme length?","3 characters"],["After reading a newline, col = ?","1"]],"tk":"peek() looks, nextChar() reads and counts, retract() gives back.","ur":"peek() dekhta hai, nextChar() parhta aur ginta hai, retract() wapas deta hai.","n":{"say":"Let pairs discuss for one minute.","ask":"buf[forward]: read yet or not?","ans":"Not yet: it is the NEXT character.","watch":"—"},"sec":1,"no":17},{"sec":2,"k":"Concept","h":"Five rules: diagram → code","ic":"🔁","tbl":{"w":[0.3,0.3,0.4],"h":["In the diagram","In the code","Name diagram example"],"r":[["start circle","the start of a branch","if (isLetter(c)) {"],["arrow","an  if  test on the character","isLetter(c)"],["loop on a circle","a  while  loop","while (isLetterOrDigit(peek()))"],["double circle","a  return","return Token(ID, ...)"],["*  (give back)","nothing: we only peeked","—"]]},"tk":"Circles → places in code, arrows → if, loops → while, double circle → return.","ur":"Circle code mein jagah, teer = if, loop = while, double circle = return.","n":{"say":"Like turning a flowchart into a recipe: each box a step, each diamond an if, each “repeat until golden” a loop.","ask":"Why does the * disappear?","ans":"We use peek() to look at the extra character without reading it, so nothing has to be given back.","watch":"This table is an exam favourite."},"no":18},{"k":"Animation","h":"The name diagram, as code","ic":"🔤","dia":{"r":0.45,"start":"9","notes":{"9":"start","10":"inside the name","11*":"token id"},"states":[["9",2.6,3.4],["10",6.4,3.4,false,1],["11*",10.2,3.4,true,3]],"edges":[["9","10","letter",0,1],["10","10","letter, digit","up",2],["10","11*","other",0,3]]},"caps":["Start in 9: this is the start of the name branch.","Click 1 – arrow 9 → 10 is a test:   if (isLetter(c))","Click 2 – the loop on 10 is:   while (isLetterOrDigit(peek())) nextChar();","Click 3 – double circle 11* is:   return Token(ID, lexeme());"],"capY":5,"capW":11.9,"tk":"Read the diagram arrow by arrow, and write one line of code for each.","ur":"Diagram ko teer ba teer parho, aur har teer ke liye code ki aik line likho.","n":{"say":"Click slowly. After each click, write the code line on the board next to the arrow.","ask":"Which part of the diagram became the while loop?","ans":"The loop “letter, digit” on state 10.","watch":"The loop uses peek(), so the blank after the name is not eaten."},"sec":2,"no":19},{"k":"Example","h":"Names and keywords in code","ic":"💻","code":"if (isLetter(c)) {                    // 9 -> 10\n    while (isLetterOrDigit(peek()))   // loop on 10\n        nextChar();\n    string w = lexeme();              // the whole word\n    if (keywords.contains(w))         // keyword?\n        return Token(keywordKind(w), w);\n    return Token(ID, w);              // a name\n}","tk":"Read the WHOLE word first. Only then ask: keyword or name?","ur":"Pehle poora lafz parho. Phir poochho: keyword hai ya naam?","n":{"say":"Same as the gate guard who reads your full name before checking the VIP list. This is the keyword-table method from Session 6.","ask":"Where is the * of state 11 in this code?","ans":"Nowhere: we only peeked at the blank, so nothing is given back.","watch":"In C, compare strings with strcmp, not ==."},"sec":2,"no":20},{"k":"Concept","h":"That code, line by line","ic":"📏","tbl":{"w":[0.42,0.58],"h":["Code","In simple words"],"r":[["if (isLetter(c))","the first character is a letter: this is a name"],["while (isLetterOrDigit(peek()))","is the NEXT one a letter or digit? keep going"],["nextChar();","yes: eat it"],["w = lexeme();","cut out the whole word"],["keywords.contains(w)","is the word in the keyword table?"],["return Token(ID, w);","no: it is a name (id)"]]},"tk":"One loop reads the word; one lookup decides keyword or name.","ur":"Aik loop lafz parhta hai, aik lookup faisla karta hai: keyword ya naam.","n":{"say":"Read each row and point at the matching code line on the previous slide.","ask":"Who reads the FIRST letter?","ans":"getToken() reads it with nextChar() before this branch; c holds it.","watch":"—"},"sec":2,"no":21},{"k":"Animation","h":"Run the name code on  while1 ;","ic":"▶️","run":{"dia":{"r":0.45,"start":"9","notes":{"9":"start","10":"inside the name","11*":"token id"},"states":[["9",2.6,4.2],["10",6.4,4.2,false,0],["11*",10.2,4.2,true,0]],"edges":[["9","10","letter",0,0],["10","10","letter, digit","up",0],["10","11*","other",0,0]]},"input":"while1;","path":["9","10","10","10","10","10","10","11*"],"ok":true,"text":"✓ \"while1\" not a keyword → ID"},"tk":"w, h, i, l, e, 1 are read in the loop. ; is only peeked. \"while1\" is not a keyword → ID.","ur":"while1 poora parha gaya; ; sirf dekha. while1 keyword nahi, is liye naam (ID).","n":{"say":"Compare with  while(  : there the loop stops at ( and w = \"while\", which IS a keyword → WHILE.","ask":"What would  while(  give?","ans":"The keyword token WHILE.","watch":"Do not stop at the first five letters: the whole word decides."},"sec":2,"no":22},{"k":"Example","h":"Keyword or name? Try these words","ic":"🔑","tbl":{"w":[0.2,0.3,0.26,0.24],"h":["Input","Loop stops at","Word w","Token"],"r":[["while(","(","while","WHILE (keyword)"],["while1;",";","while1","ID"],["if x","blank","if","IF (keyword)"],["iffy=2","=","iffy","ID"]]},"tk":"The loop stops at the first character that is not a letter or digit.","ur":"Loop pehle aise character par rukta hai jo na letter ho na digit.","n":{"say":"Cover the last two columns and let students predict.","ask":"What about  _tmp ?","ans":"With our test isLetter(c), _ is not a letter: error. In C we add  || c == '_'.","watch":"—"},"sec":2,"no":23},{"k":"Concept","h":"Making the keyword lookup fast","ic":"⚡","p":"EVERY name is looked up, so the lookup must be quick. For the 32 keywords of C:","tbl":{"w":[0.36,0.34,0.3],"h":["Method","Cost per word","Note"],"r":[["Linear search in a list","up to 32 compares","simple but slow"],["Sorted list + binary search","about 5 compares","easy, no hashing"],["Hash table","one hash, ~1 compare","what GCC and Clang do"],["Perfect hash","one hash, exactly 1 compare","only for a fixed list"]]},"tk":"Use a hash: one hash and one compare per word. Like typing a name in your phone contacts.","ur":"Hash istemal karo: har lafz ke liye aik hash aur aik muqabla. Jaise phone mein naam type karna.","n":{"say":"Scrolling an alphabetical contact list is binary search; typing the name is hashing.","ask":"Why is a perfect hash possible for keywords but not for names?","ans":"The keyword list is fixed in advance. Programmers invent names, so nobody knows them beforehand.","watch":"2⁵ = 32, so binary search needs about 5 compares."},"sec":2,"no":24},{"k":"Quiz","h":"Your turn: diagram to code","ic":"🙋","quiz":[["A loop on a circle becomes…","a while loop"],["A double circle becomes…","a return"],["while1 : keyword or ID?","ID (whole word is while1)"],["Why peek() in the while test?","So the blank / ; is not eaten"]],"tk":"Loop → while, double circle → return, and always read the whole word first.","ur":"Loop = while, double circle = return, aur hamesha poora lafz pehle parho.","n":{"say":"Give 20 seconds per question.","ask":"Which part of the diagram becomes an if?","ans":"An arrow.","watch":"—"},"sec":2,"no":25},{"sec":3,"k":"Animation","h":"The number diagram, as code","ic":"🔢","dia":{"r":0.42,"start":"A","notes":{"A":"start","B":"whole part","C":"just read .","D":"fraction","E*":"token num"},"states":[["A",1.9,3.4],["B",4.4,3.4,false,1],["C",6.9,3.4,false,2],["D",9.4,3.4,false,2],["E*",11.9,3.4,true,4]],"edges":[["A","B","digit",0,1],["B","B","digit","up",1],["B","C",".",0,2],["C","D","digit",0,2],["D","D","digit","up",3],["D","E*","other",0,4]]},"caps":["Start in A: the number branch. (Letters A – E, as in Session 6.)","Click 1 – digits, then the loop on B:   while (isDigit(peek())) nextChar();","Click 2 – a dot WITH a digit after it:   if (peek() == '.' && isDigit(peekAt(1)))","Click 3 – the loop on D reads the fraction digits: another while.","Click 4 – double circle E*:   return Token(NUM, lexeme());"],"capY":5,"capW":11.9,"tk":"Same rules as names: loops → while, the dot → an if, the double circle → return.","ur":"Wohi qaide: loop = while, point = if, double circle = return.","n":{"say":"Click slowly and write each code line beside its arrow.","ask":"What is peekAt(1)?","ans":"Look TWO characters ahead (one past peek), without moving.","watch":"The E (exponent) part works the same way; we leave it out to keep the code small."},"no":26},{"k":"Example","h":"Numbers in code","ic":"💻","code":"if (isDigit(c)) {                          // A -> B\n    while (isDigit(peek())) nextChar();    // loop on B\n    if (peek() == '.' && isDigit(peekAt(1))) {\n        nextChar();                        // take the dot\n        while (isDigit(peek())) nextChar(); // loop on D\n    }\n    return Token(NUM, lexeme());           // E*\n}","tk":"Take the dot ONLY if a digit comes after it. Then nothing is ever given back.","ur":"Point sirf tab lo jab us ke baad digit ho. Phir kuch wapas nahi karna parta.","n":{"say":"Before stepping onto a bridge, look two planks ahead. That is peekAt(1).","ask":"Why peekAt(1) and not just peek()?","ans":"peek() sees the dot; peekAt(1) checks that a digit follows the dot.","watch":""},"sec":3,"no":27},{"k":"Example","h":"Why look two steps ahead?","ic":"🌉","tbl":{"w":[0.18,0.3,0.2,0.32],"h":["Input","After the digits","Token","Next call starts at"],"r":[["42;","peek is ;","NUM 42",";"],["3.14)",". then 1: take it","NUM 3.14",")"],["12.x",". then x: leave it","NUM 12","."],["7.",". then end: leave it","NUM 7","."]]},"tk":"Without peekAt(1),  12.x  would wrongly give the bad number  \"12.\"","ur":"peekAt(1) ke baghair 12.x se ghalat number \"12.\" ban jata.","n":{"say":"Cover the Token column and ask students to predict.","ask":"What token comes after NUM 12 in 12.x ?","ans":"The dot (a DOT token, or an error if the language has none), then x.","watch":"—"},"sec":3,"no":28},{"k":"Animation","h":"The  <  diagram, as code","ic":"⚖️","dia":{"r":0.42,"start":"0","noteSide":"right","notes":{"0":"start","1":"saw <","2":"token LE  ( <= )","4*":"token LT  ( < )"},"states":[["0",2.4,3.6],["1",6,3.6],["2",9.6,2.85,true],["4*",9.6,4.35,true]],"edges":[["0","1","<",0],["1","2","=",0],["1","4*","other",0,0,"below"]]},"caps":[],"tk":"After < :  is the next one = ?  Yes → LE.  No → LT, and nothing is eaten.","ur":"< ke baad dekho: = hai? Haan to LE. Nahi to LT, aur agla character nahi khaya.","n":{"say":"This is the Session 6 diagram (without state 3, which C does not have). In code, “other → 4*” becomes: just return LT without reading the next character.","ask":"Where is the * of 4* in the code?","ans":"Nowhere: we only peeked, so nothing is given back.","watch":""},"sec":3,"no":29},{"k":"Example","h":"Operators: try the LONG one first","ic":"💻","code":"switch (c) {\n  case '<': if (peek() == '=') { nextChar(); return Token(RELOP, LE); }\n            return Token(RELOP, LT);\n  case '=': if (peek() == '=') { nextChar(); return Token(RELOP, EQ); }\n            return Token(ASSIGN);\n  case ';': return Token(SEMI);\n}","tk":"Peek for the second character FIRST. That is longest match, written by hand.","ur":"Pehle doosra character dekho. Yahi \"sab se lamba match\" hai, haath se likha hua.","n":{"say":"A shopkeeper hears “two” and waits: is it two or twenty? Only when the customer stops does he write the number.","ask":"In C, what is = alone and what is == ?","ans":"= is assignment (ASSIGN); == is the equality test (EQ).","watch":"Testing the short case first is the classic bug: <= becomes two tokens."},"sec":3,"no":30},{"k":"Example","h":"Run the operator code","ic":"🧪","tbl":{"w":[0.18,0.3,0.52],"h":["Input","peek() sees","Tokens"],"r":[["a<=b","=","ID a,  RELOP LE,  ID b"],["a<b","b","ID a,  RELOP LT,  ID b"],["x==y","=","ID x,  RELOP EQ,  ID y"],["x=5","5","ID x,  ASSIGN,  NUM 5"]]},"tk":"When peek() does not see = , the short token is returned and the next character stays unread.","ur":"Jab peek() ko = na mile, chhota token wapas, aur agla character parha hi nahi gaya.","n":{"say":"Trace a<b: read <, peek sees b, return LT. b is still waiting for the next call.","ask":"How would you add >= ?","ans":"case '>': if (peek() == '=') { nextChar(); return GE; } return GT;","watch":""},"sec":3,"no":31},{"k":"Concept","h":"The classic bug: short one first","ic":"🐞","steps":[["Wrong:  case '<': return LT;   — it returns at once.","Ghalat: < milte hi foran LT wapas kar diya."],["Input  <= :  the < gives LT …","Input <= par: < se LT ban gaya …"],["… then the next call reads = alone and gives ASSIGN.","… phir agli call mein akela = ASSIGN ban gaya."],["One token  <=  became TWO tokens. Always test the long form first.","Aik token <= do tokens ban gaya. Hamesha lamba pehle check karo."]],"tk":"Long form first (<=), short form second (<).","ur":"Pehle lamba (<=), phir chhota (<).","n":{"say":"Write the wrong code on the board, run a<=b through it, and let students find the bug.","ask":"Is this the same rule Lex uses?","ans":"Yes: longest match from Session 6.","watch":""},"sec":3,"no":32},{"k":"Quiz","h":"Your turn: numbers and operators","ic":"🙋","quiz":[["12.x : which number?","NUM 12 (dot left unread)"],["3.25; : which number?","NUM 3.25"],["a<=b : how many tokens?","Three: ID, RELOP LE, ID"],["Which case is tested first for < ?","peek() == '='  (the long one)"]],"tk":"Look ahead before you take: the dot needs a digit, < checks for = first.","ur":"Lene se pehle aage dekho: point ke baad digit, aur < ke baad = pehle check.","n":{"say":"Give 20 seconds per question.","ask":"x==y : how many tokens?","ans":"Three: ID x, RELOP EQ, ID y.","watch":""},"sec":3,"no":33},{"sec":4,"k":"Example","h":"Skipping blanks and  //  comments","ic":"🧹","code":"void skipBlanksAndComments() {\n  for (;;) {\n    if (isspace(peek())) nextChar();          // a blank\n    else if (peek() == '/' && peekAt(1) == '/')\n      while (peek() != '\\n' && peek() != EOF)\n        nextChar();                           // skip the comment\n    else return;                              // a real token starts\n  }\n}","tk":"Keep skipping until the next character starts a real token, or the file ends.","ur":"Tab tak chhorte raho jab tak asal token shuru na ho, ya file khatam na ho.","n":{"say":"Before reading a letter aloud you skip empty lines and doodles in the margin.","ask":"Why the EOF test inside the comment loop?","ans":"Without it, a comment at the very end of the file would loop forever.","watch":"Forgetting EOF is the most common endless loop in student scanners."},"no":34},{"k":"Idea","h":"Why a loop? Why the EOF check?","ic":"🔄","pts":[["🔁","Blanks and comments can come one after another:  ␣ // a ⏎ ␣ x","Spaces aur comments baar baar aa sakte hain, is liye loop."],["📏","Every character goes through nextChar(), so line numbers stay correct.","Har character nextChar() se guzarta hai, is liye line number sahi rehta hai."],["🛑","EOF = end of file. Without this check the loop never ends.","EOF yani file ka khatma. Yeh check na ho to loop kabhi khatam nahi hota."],["🚪","The loop leaves only when a real token begins.","Loop sirf tab rukta hai jab asal token shuru ho."]],"tk":"A loop for many blanks and comments; an EOF test so it can always stop.","ur":"Kai spaces aur comments ke liye loop; EOF check taake loop hamesha ruk sake.","n":{"say":"Write ␣//a⏎␣x on the board and walk the loop round three times.","ask":"What about  /* … */  block comments?","ans":"Same idea: after /* keep reading until */; if EOF comes first, report “unterminated comment”.","watch":""},"sec":4,"no":35},{"k":"Concept","h":"Good error messages","ic":"🩺","p":"Standard form:    prog.c:1:7: error: illegal character '$'","tbl":{"w":[0.3,0.7],"h":["Part","Meaning"],"r":[["prog.c","the file name"],["1","line 1 (counted from 1)"],["7","column 7 (counted from 1)"],["error:","the kind of message"],["illegal character '$'","what is wrong, showing the bad character"]]},"tk":"file:line:col: message — editors like VS Code jump straight to that place.","ur":"file:line:col: paigham — VS Code jaise editor seedha usi jagah le jate hain.","n":{"say":"A good teacher marks the exact line and word in your answer sheet, not “wrong somewhere on page 3”.","ask":"Which character is at column 7 of  x = 5 $ 3; ?","ans":"The $.","watch":"Columns start at 1."},"sec":4,"no":36},{"k":"Idea","h":"After an error: panic mode","ic":"🏃","pts":[["🗑️","Report the bad character, delete it, and keep scanning.","Ghalat character batao, usay hatao, aur scanning jaari rakho."],["📋","So the programmer sees SEVERAL errors in one compile.","Taake programmer aik hi dafa mein kai ghaltiyan dekh le."],["🔢","Count the errors; stop after a limit like 20.","Ghaltiyan gino; 20 jaisi had ke baad ruk jao."],["🧪","x = 5 $ 3;  →  error at 1:7, then NUM 3 and SEMI still come.","x = 5 $ 3; mein $ par error, phir bhi 3 aur ; ke tokens bante hain."]],"tk":"Panic mode: report, delete the bad character, carry on.","ur":"Panic mode: batao, ghalat character hatao, aage chalo.","n":{"say":"Panic mode in the scanner is simple: skip the illegal character and call getToken() again.","ask":"Is retract() the same as panic mode?","ans":"No. retract gives back a GOOD character for the next token; panic mode throws away a BAD one.","watch":""},"sec":4,"no":37},{"k":"Example","h":"The whole  getToken()","ic":"🧩","code":"Token getToken() {\n  skipBlanksAndComments();\n  tokLine = line; tokCol = col;  // save FIRST\n  lexemeBegin = forward;\n  if (peek() == EOF) return Token(END);\n  char c = nextChar();\n  if (isLetter(c)) ...name...\n  if (isDigit(c))  ...number...\n  switch (c)       ...operators...\n  error(tokLine, tokCol);        // panic mode:\n  return getToken();             // skip, try again\n}","tk":"Skip, save the position, read one character, pick the branch, return one token.","ur":"Chhoro, jagah save karo, aik character parho, sahi branch chuno, aik token wapas.","n":{"say":"Fill each “...” by pointing back at the name, number and operator slides.","ask":"Why is the position saved before nextChar()?","ans":"Otherwise every token would be one column too far right.","watch":"Without the EOF test, nextChar() reads past the end of the buffer."},"sec":4,"no":38},{"k":"Concept","h":"getToken(), step by step","ic":"👣","steps":[["Skip blanks and comments.","Spaces aur comments chhoro."],["Save line and col, and set lexemeBegin = forward.","Line aur col save karo, aur lexemeBegin = forward."],["End of file? Return END: no more tokens.","File khatam? END wapas karo: aur koi token nahi."],["Read the first character: letter → name, digit → number, symbol → operator.","Pehla character parho: letter = naam, digit = number, nishan = operator."],["Nothing fits? Report the error, skip it, try again.","Kuch fit nahi? Error batao, chhoro, dobara koshish karo."]],"tk":"The FIRST character picks the branch, just like in Session 6.","ur":"Pehla character hi branch chunta hai, bilkul Session 6 ki tarah.","n":{"say":"Like a post-office desk: throw away empty envelopes, note where each letter came from, send it to the right counter by its first mark.","ask":"What does the parser get at the end of the file?","ans":"The token END.","watch":""},"sec":4,"no":39},{"k":"Example","h":"A full run:   ␣␣x1<=42;","ic":"▶️","p":"Five calls of getToken() on line 1:","tbl":{"w":[0.14,0.18,0.18,0.5],"h":["Call","line:col","Token","How"],"r":[["1","1:3","ID  x1","2 blanks skipped; letter → name branch"],["2","1:5","RELOP  LE","< , peek sees = → take it"],["3","1:7","NUM  42","digit → number branch; ; only peeked"],["4","1:9","SEMI","one-character operator"],["5","—","END","end of the input"]]},"tk":"Each row is one call. Every token knows where it starts.","ur":"Har row aik call hai. Har token ko maloom hai woh kahan se shuru hua.","n":{"say":"Count the columns with the class: two blanks, so x1 starts at 3; < at 5; 4 at 7; ; at 9.","ask":"Why is x1 one token and not x and 1?","ans":"After the first letter, the loop takes letters AND digits.","watch":""},"sec":4,"no":40},{"k":"Example","h":"Trace a tricky line:   x1y2=3.25;","ic":"🔍","tbl":{"w":[0.14,0.18,0.2,0.48],"h":["Call","line:col","Token","Why"],"r":[["1","1:1","ID  x1y2","letters and digits mixed: ONE name"],["2","1:5","ASSIGN","= , but peek sees 3, not ="],["3","1:6","NUM  3.25","dot taken: a digit follows it"],["4","1:10","SEMI",";"],["5","—","END","nothing left"]]},"tk":"No character was ever read and then given back: peek() did all the looking.","ur":"Koi character parh kar wapas nahi kiya gaya: saara dekhna peek() ne kiya.","n":{"say":"Ask students to predict all tokens before showing the rows.","ask":"What about  x1y2 = 3.;  ?","ans":"ID, ASSIGN, NUM 3, then the dot and ; as their own tokens (or an error for the dot).","watch":"Students split x1y2 into x1 and y2."},"sec":4,"no":41},{"k":"Concept","h":"Hand-coding: good and bad","ic":"⚖️","tbl":{"w":[0.5,0.5],"h":["👍 Good","👎 Bad"],"r":[["fastest: no tables","more code to write and test"],["full control of error messages","harder to add new tokens"],["odd rules are easy","easy to make off-by-one or EOF bugs"],["no extra tool needed","token rules are spread through the code"]]},"tk":"Hand-code when speed and good error messages matter most.","ur":"Jab raftaar aur achhe error paigham sab se zaroori hon, tab haath se likho.","n":{"say":"Cooking at home versus buying ready-made: tastier and cheaper, but you wash every pot yourself.","ask":"A language that changes every week: hand-code or not?","ans":"Probably not: a generator or table (Session 8) is easier to change.","watch":""},"sec":4,"no":42},{"k":"Quiz","h":"Your turn: the whole scanner","ic":"🙋","quiz":[["Which loop can run forever without a check?","The comment loop (no EOF test)"],["When is (line, col) saved?","Before reading the first character"],["What does panic mode do?","Report, delete the bad char, go on"],["x1y2 : how many tokens?","One: ID x1y2"]],"tk":"Skip, save, pick a branch, return — and survive bad characters.","ur":"Chhoro, save karo, branch chuno, wapas karo — aur ghalat characters se bacho.","n":{"say":"Let pairs discuss for one minute.","ask":"Which two helpers never change forward?","ans":"peek() and peekAt(k).","watch":""},"sec":4,"no":43},{"k":"Summary","h":"The exam table: every part and its job","ic":"📋","tbl":{"w":[0.34,0.66],"h":["Part","Job"],"r":[["getToken()","returns the next token, one per call"],["nextChar() / peek()","read and move on  /  only look"],["lexemeBegin, forward","start of the lexeme  /  next character to read"],["keyword table","after the whole word: keyword or ID?"],["longest first","peek for = before returning < alone"],["panic mode","report the bad character, delete it, continue"]]},"tk":"Know each part’s job and one example of it.","ur":"Har hisse ka kaam aur us ki aik misaal yaad rakho.","n":{"say":"Cover the Job column and ask students to explain each part. A typical exam question: “Write a hand-coded routine for relational operators.”","ask":"Which part separates while from while1?","ans":"The keyword table, after the whole word is read.","watch":""},"sec":4,"no":44}]}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const PAL = [['#0fb5c9','#3b6cff','#8a5cff'],['#ff7a59','#ff4f8b','#8a5cff'],['#7b5cff','#3fa9f5','#18c7a0'],['#20b26b','#0fb5c9','#f2a541'],['#3b6cff','#c04dff','#ff7a59']];
+const dec = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const esc = s => dec(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const MONO = /^(Written|Pattern|Example|Symbol|Text|Input|Matches|Read|Word read|Line|File|Piece of text|Token|You type|Path in the diagram|State numbers|Text read|Rule that matched|Yes|No|Code|Call)$/;
+
+/* ---------- pages: two slides of the same section side by side ---------- */
+/* keep each code slide next to its explanation or trace */
+const GROUPS = { 1: [[10, 11], [12, 13], [12, 14], [15, 16], [17]], 3: [[26, 27], [27, 28], [29, 30], [30, 31], [32, 33]] };
+const pages = [{ type: 'intro', sec: 0 }];
+D.sections.forEach((name, s) => {
+  const list = D.slides.filter(x => x.sec === s), by = no => D.slides.find(x => x.no === no);
+  if (GROUPS[s]) GROUPS[s].forEach(g => pages.push({ type: 'pair', sec: s, cards: g.map(by) }));
+  else for (let i = 0; i < list.length; i += 2) pages.push({ type: 'pair', sec: s, cards: list.slice(i, i + 2) });
+});
+pages.push({ type: 'end', sec: 4 });
+
+/* ---------- SVG transition diagrams (same geometry as the PowerPoint) ---------- */
+const SV = 'http://www.w3.org/2000/svg', U = 64;
+function E(t, a, p) { const e = document.createElementNS(SV, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };
+function diagram(d) {
+  const r = d.r, lfs = r >= 0.4 ? 20 : 15, P = {}, parts = [], pts = [];
+  d.states.forEach(s => { P[s[0]] = { x: s[1], y: s[2], acc: s[3], g: s[4] || 0 }; });
+  const svg = E('svg', { class: 'dia', role: 'img', 'aria-label': 'Transition diagram' });
+  const defs = E('defs', {}, svg);
+  const mk = E('marker', { id: 'ah' + (++diagram.n), viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+  E('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#0f6a7a' }, mk);
+  const sh = E('filter', { id: 'sh' + diagram.n, x: '-30%', y: '-30%', width: '160%', height: '160%' }, defs);
+  E('feDropShadow', { dx: 0, dy: 2, stdDeviation: 2.5, 'flood-color': '#0a2540', 'flood-opacity': .18 }, sh);
+  const layer = (g) => { const e = E('g', { class: 'grp', 'data-g': g || 0 }, svg); return e; };
+  const line = (p, g) => E('path', { d: p, fill: 'none', stroke: '#0f6a7a', 'stroke-width': 2.4, 'marker-end': 'url(#ah' + diagram.n + ')' }, layer(g));
+  const label = (x, y, t, g) => { E('text', { x: x * U, y: y * U, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Consolas,monospace', 'font-weight': 700, 'font-size': lfs / 72 * U, fill: '#a8650a' }, layer(g)).textContent = t; pts.push([x, y, t.length * 0.62 * lfs / 72 / 2 + 0.1]); };
+  const S0 = P[d.start], al = Math.max(0.45, Math.min(0.75, r * 1.6));
+  line('M' + (S0.x - r - al) * U + ',' + S0.y * U + ' L' + (S0.x - r - 0.03) * U + ',' + S0.y * U, S0.g);
+  E('text', { x: (S0.x - r - al / 2) * U, y: (S0.y - 0.28) * U, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#5b7c88' }, layer(S0.g)).textContent = 'start';
+  pts.push([S0.x - r - al - 0.1, S0.y, 0.1]);
+  d.edges.forEach(e => {
+    const a = P[e[0]], b = P[e[1]], g = e[4] || 0, bend = e[3], lab = e[2];
+    const lw = Math.max(0.5, lab.length * 0.62 * lfs / 72 + 0.3);
+    if (bend === 'up' || bend === 'down') {
+      const sg = bend === 'up' ? -1 : 1, sx = r * .5, sy = r * .866, cy = r + Math.max(.55, r * 2);
+      line('M' + (a.x - sx) * U + ',' + (a.y + sg * sy) * U + ' C' + (a.x - r * 1.3) * U + ',' + (a.y + sg * cy) * U + ' ' + (a.x + r * 1.3) * U + ',' + (a.y + sg * cy) * U + ' ' + (a.x + sx) * U + ',' + (a.y + sg * sy) * U, g);
+      label(a.x, a.y + sg * (0.75 * cy + 0.25 * sy + 0.2), lab, g);
+    } else {
+      const dir = unit(b.x - a.x, b.y - a.y); let perp = { x: dir.y, y: -dir.x }; if (perp.y > 0) perp = { x: -perp.x, y: -perp.y };
+      if (!bend) {
+        line('M' + (a.x + dir.x * r) * U + ',' + (a.y + dir.y * r) * U + ' L' + (b.x - dir.x * (r + .03)) * U + ',' + (b.y - dir.y * (r + .03)) * U, g);
+        const off = Math.abs(dir.y) > .95 ? .08 + lw / 2 : .24 + Math.abs(dir.x * dir.y) * lw, side = e[5] === 'below' ? -1 : 1;
+        label((a.x + b.x) / 2 + perp.x * off * side, (a.y + b.y) / 2 + perp.y * off * side, lab, g);
+      } else {
+        const sgn = Math.sign(bend), t = .6, c = Math.cos(t), sn = Math.sin(t);
+        const d0 = unit(dir.x * c + perp.x * sgn * sn, dir.y * c + perp.y * sgn * sn), d1 = unit(-dir.x * c + perp.x * sgn * sn, -dir.y * c + perp.y * sgn * sn);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        line('M' + (a.x + d0.x * r) * U + ',' + (a.y + d0.y * r) * U + ' Q' + (mid.x + perp.x * 2 * bend) * U + ',' + (mid.y + perp.y * 2 * bend) * U + ' ' + (b.x + d1.x * (r + .03)) * U + ',' + (b.y + d1.y * (r + .03)) * U, g);
+        label(mid.x + perp.x * (bend + sgn * .3), mid.y + perp.y * (bend + sgn * .3), lab, g);
+      }
+    }
+  });
+  const ringG = E('g', { class: 'ring', opacity: 0 }, svg);
+  E('circle', { cx: 0, cy: 0, r: (r + .12) * U, fill: 'none', stroke: '#f2a541', 'stroke-width': 5 }, ringG);
+  d.states.forEach(s => {
+    const q = P[s[0]], L = layer(q.g);
+    E('circle', { cx: q.x * U, cy: q.y * U, r: r * U, fill: '#fff', stroke: '#0f6a7a', 'stroke-width': 2.4, filter: 'url(#sh' + diagram.n + ')' }, L);
+    if (q.acc) E('circle', { cx: q.x * U, cy: q.y * U, r: (r - .07) * U, fill: 'none', stroke: '#0f6a7a', 'stroke-width': 1.5 }, L);
+    E('text', { x: q.x * U, y: q.y * U, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (r >= .4 ? 22 : 15) / 72 * U, 'font-weight': 800, fill: '#0e2433' }, L).textContent = s[0];
+    pts.push([q.x, q.y, r + .15]);
+    const note = d.notes && d.notes[s[0]];
+    if (note) {
+      const right = d.noteSide === 'right' && /^[234]/.test(s[0]);
+      const nx = right ? q.x + r + .2 : q.x, ny = right ? q.y : q.y + r + .25;
+      E('text', { x: nx * U, y: ny * U, 'text-anchor': right ? 'start' : 'middle', 'dominant-baseline': 'central', 'font-size': 13.5, 'font-style': 'italic', fill: '#5b7c88' }, L).textContent = note;
+      pts.push(right ? [nx + note.length * 0.075, ny, 0.12] : [nx, ny, note.length * 0.04 + .1]);
+      if (right) pts.push([nx, ny, .12]);
+    }
+  });
+  svg.appendChild(ringG);
+  const xs = pts.map(p => [p[0] - p[2], p[0] + p[2]]).flat(), ys = pts.map(p => [p[1] - .3, p[1] + .3]).flat();
+  const x0 = Math.min(...xs) - .25, x1 = Math.max(...xs) + .25, y0 = Math.min(...ys) - .2, y1 = Math.max(...ys) + .2;
+  svg.setAttribute('viewBox', [x0 * U, y0 * U, (x1 - x0) * U, (y1 - y0) * U].join(' '));
+  const maxg = Math.max(0, ...[...svg.querySelectorAll('.grp')].map(e => +e.dataset.g));
+  return {
+    svg, maxg,
+    show(k) { svg.querySelectorAll('.grp').forEach(e => { const on = +e.dataset.g <= k; e.style.transition = 'opacity .45s'; e.style.opacity = on ? 1 : 0.08; }); },
+    ring(id) { if (!id) { ringG.setAttribute('opacity', 0); return; } const q = P[id]; ringG.style.transition = 'transform .45s cubic-bezier(.3,.9,.3,1), opacity .3s'; ringG.style.transform = 'translate(' + q.x * U + 'px,' + q.y * U + 'px)'; ringG.setAttribute('opacity', 1); }
+  };
+}
+diagram.n = 0;
+
+/* ---------- one card = one slide ---------- */
+let animators = [];
+function card(x) {
+  const c = document.createElement('section'); c.className = 'card';
+  c.innerHTML = '<div class="head"><div class="no">' + x.no + '</div><div><span class="kick">' + esc(x.k) + '</span><h2>' + (x.ic ? x.ic + ' ' : '') + esc(x.h) + '</h2></div></div>' + (x.p ? '<p class="lead">' + esc(x.p) + '</p>' : '') + (x.lang ? '<div class="langb"><span>LANGUAGE</span>L = ' + esc(x.lang) + '</div>' : '');
+  const body = document.createElement('div'); c.appendChild(body);
+  if (x.run) runBox(body, x.run);
+  else if (x.quiz) body.innerHTML = '<div class="list quiz">' + x.quiz.map((q, i) => '<div class="item" style="animation-delay:' + i * .07 + 's"><div class="mark">Q' + (i + 1) + '</div><div class="t q">' + esc(q[0]) + '</div><button class="ans" data-a="' + esc('✓ ' + q[1]) + '">Show answer</button></div>').join('') + '</div>';
+  else if (x.dia) diaBox(body, x.dia, x.caps);
+  else if (x.flow) body.innerHTML = '<div class="flow">' + x.flow.map((f, i) => (i ? '<span class="arrow">➜</span>' : '') + '<div class="fstep" style="animation-delay:' + i * .1 + 's"><b>' + (i + 1) + '</b><div class="h mono">' + esc(f[0]) + '</div><small>' + esc(f[1]) + '</small></div>').join('') + '</div>';
+  else if (x.tbl) body.innerHTML = table(x.tbl);
+  else if (x.code) body.innerHTML = '<pre>' + x.code.split('\n').map(l => /^%%/.test(l) ? '<span class="pp">' + esc(l) + '</span>' : /^\s/.test(l) ? '<span class="ind">' + esc(l) + '</span>' : esc(l).replace(/(\{\s.*\})$/, '<span class="ind">$1</span>')).join('\n') + '</pre>';
+  else if (x.pts) body.innerHTML = list(x.pts.map(p => [p[0], p[1], p[2]]));
+  else if (x.steps) body.innerHTML = list(x.steps.map((p, i) => [String(i + 1), Array.isArray(p) ? p[0] : p, Array.isArray(p) ? p[1] : null]));
+  if (x.tk) c.insertAdjacentHTML('beforeend', '<div class="tk"><b>Remember:</b> ' + esc(x.tk) + (x.ur ? '<span class="u"><b>Urdu:</b> ' + esc(x.ur) + '</span>' : '') + '</div>');
+  if (x.n) c.insertAdjacentHTML('beforeend', '<details><summary>💡 Teacher notes</summary><p><b>Say:</b> ' + esc(x.n.say) + '</p><p><b>Ask:</b> ' + esc(x.n.ask) + ' <b>Answer:</b> ' + esc(x.n.ans) + '</p><p><b>Watch for:</b> ' + esc(x.n.watch) + '</p></details>');
+  c.querySelectorAll('.ans').forEach(b => b.onclick = () => { b.textContent = b.dataset.a; b.classList.add('open'); });
+  return c;
+}
+const list = items => '<div class="list">' + items.map((p, i) => '<div class="item" style="animation-delay:' + (.1 + i * .08) + 's"><div class="mark">' + esc(p[0]) + '</div><div class="t">' + esc(p[1]) + (p[2] ? '<span class="urs">' + esc(p[2]) + '</span>' : '') + '</div></div>').join('') + '</div>';
+function table(t) {
+  const w = t.w ? '<colgroup>' + t.w.map(f => '<col style="width:' + f * 100 + '%">').join('') + '</colgroup>' : '';
+  return '<table>' + w + '<thead><tr>' + t.h.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + t.r.map((r, i) => '<tr style="animation-delay:' + (.1 + i * .07) + 's">' + r.map((c, j) => { const v = dec(c); const cls = /^✓/.test(v) ? 'yes' : /^✗/.test(v) ? 'no-' : (j && MONO.test(t.h[j]) && !/\s[a-z]{3,}\s[a-z]{3,}/.test(v)) || (!j && MONO.test(t.h[0])) ? 'mono' : ''; return '<td class="' + cls + '">' + esc(c) + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table>';
+}
+function controls(box, n, onStep, labelFn) {
+  let k = 0, timer = null;
+  const ctl = document.createElement('div'); ctl.className = 'ctl';
+  ctl.innerHTML = '<button data-a="reset">⟲ Reset</button><button class="pri" data-a="next">Next step ▶</button><button data-a="play">▶ Play</button>' + (labelFn ? '<div class="cap"></div>' : '');
+  box.appendChild(ctl);
+  const cap = ctl.querySelector('.cap');
+  const go = v => { k = Math.max(0, Math.min(n, v)); onStep(k); if (cap) { cap.textContent = dec(labelFn(k) || ''); cap.classList.toggle('done', k === n); } };
+  const stop = () => { clearInterval(timer); timer = null; ctl.querySelector('[data-a=play]').textContent = '▶ Play'; };
+  ctl.onclick = e => { const a = e.target.dataset.a; if (!a) return;
+    if (a === 'reset') { stop(); go(0); } if (a === 'next') go(k + 1);
+    if (a === 'play') { if (timer) return stop(); if (k >= n) go(0); e.target.textContent = '⏸ Pause'; timer = setInterval(() => { if (k >= n) return stop(); go(k + 1); }, 1100); } };
+  go(0);
+  animators.push({ next: () => { if (k < n) { go(k + 1); return true; } return false; } });
+}
+function diaBox(body, d, caps) {
+  const D2 = diagram(d), w = document.createElement('div'); w.className = 'svgwrap'; w.appendChild(D2.svg); body.appendChild(w);
+  if (D2.maxg) controls(body, D2.maxg, k => D2.show(k), caps ? k => caps[k] : null);
+}
+function runBox(body, R) {
+  const n = R.input.length;
+  body.insertAdjacentHTML('beforeend', '<div class="tape"><span class="lab">INPUT</span>' + [...R.input].map(ch => '<span class="ch">' + esc(ch) + '</span>').join('') + '<span class="verdict">' + esc(R.text || '✓ Yes') + '</span></div>');
+  const D2 = diagram(R.dia), w = document.createElement('div'); w.className = 'svgwrap'; w.appendChild(D2.svg); body.appendChild(w);
+  const chs = body.querySelectorAll('.ch'), vd = body.querySelector('.verdict');
+  controls(body, n, k => { chs.forEach((c, i) => c.classList.toggle('read', i < k)); D2.ring(R.path[k]); vd.classList.toggle('on', k === n); },
+    k => k === 0 ? 'Start in state ' + R.path[0] + '. Press Next to read the first character.' : 'Read  ' + R.input[k - 1] + '  →  go to state ' + R.path[k] + (k === n ? '.  Done!' : '.'));
+}
+
+/* ---------- pages ---------- */
+const main = document.getElementById('main');
+let cur = 0;
+function render() {
+  const pg = pages[cur]; animators = []; main.innerHTML = '';
+  const el = document.createElement('div'); el.className = 'page enter';
+  if (pg.type === 'intro') {
+    el.className = 'page one enter';
+    el.innerHTML = '<div><div class="hero"><div class="kick" style="background:rgba(255,255,255,.25)">Compiler Construction · Session ' + D.num + '</div><h2>' + esc(D.title) + '</h2><p>' + esc(D.subtitle) + '</p><div class="chips">' + D.chips.map(c => '<span>' + esc(c) + '</span>').join('') + '</div><p>' + esc(D.intro) + '</p></div></div>';
+    const c = document.createElement('section'); c.className = 'card';
+    c.innerHTML = '<div class="head"><div class="no">2</div><div><span class="kick">Objectives</span><h2>🎯 After this lecture you can…</h2></div></div>' + list(D.obj.map((o, i) => [String(i + 1), o]));
+    el.firstChild.appendChild(c);
+  } else if (pg.type === 'end') {
+    const a = document.createElement('section'); a.className = 'card';
+    a.innerHTML = '<div class="head"><div class="no">✓</div><div><span class="kick">Summary</span><h2>🧠 What to remember</h2></div></div>' + list(D.rev.map(m => ['✓', m]));
+    const b = document.createElement('section'); b.className = 'card';
+    b.innerHTML = '<div class="head"><div class="no">🏠</div><div><span class="kick">Before next class</span><h2>📝 Practice at home</h2></div></div>' + list(D.homework.map((h, i) => [String(i + 1), h])) + '<p class="lead" style="margin-top:14px">⬇ <a href="assets/downloads/Session-07-Hand-Coded-Scanners.pptx" download>Download the PowerPoint</a> &nbsp;·&nbsp; 🌈 <a href="session-06-3d.html">Session 6 side by side</a></p>';
+    el.append(a, b);
+  } else {
+    if (pg.cards.length === 1) el.className = 'page one enter';
+    pg.cards.forEach(x => el.appendChild(card(x)));
+  }
+  main.appendChild(el); main.scrollTop = 0;
+  document.getElementById('count').textContent = (cur + 1) + ' / ' + pages.length;
+  document.getElementById('bar').style.width = ((cur + 1) / pages.length * 100) + '%';
+  document.getElementById('prev').disabled = cur === 0; document.getElementById('next').disabled = cur === pages.length - 1;
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('on', i === pg.sec));
+  setPalette(pg.sec); history.replaceState(null, '', '#' + (cur + 1));
+}
+const go = i => { cur = Math.max(0, Math.min(pages.length - 1, i)); render(); };
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('next').onclick = () => go(cur + 1);
+document.getElementById('tabs').innerHTML = D.sections.map((s, i) => '<button class="tab">' + esc(s) + '</button>').join('');
+document.querySelectorAll('.tab').forEach((t, i) => t.onclick = () => go(pages.findIndex(p => p.type === 'pair' && p.sec === i)));
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button,a,summary') && e.key === ' ') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+  else if (e.key === ' ') { e.preventDefault(); if (!animators.some(a => a.next())) go(cur + 1); }
+});
+function setPalette(s) {
+  const p = PAL[s % PAL.length], r = document.documentElement.style;
+  r.setProperty('--a', p[0]); r.setProperty('--b', p[1]); r.setProperty('--c', p[2]);
+  window.__bgPalette && window.__bgPalette(p);
+}
+const start = parseInt(location.hash.slice(1), 10);
+cur = start > 0 && start <= pages.length ? start - 1 : 0;
+render();
+addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1), 10); if (h > 0 && h <= pages.length && h - 1 !== cur) go(h - 1); });
+</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas = document.getElementById('bg');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+camera.position.set(0, 0, 34);
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const key = new THREE.PointLight(0xffffff, 300, 120); key.position.set(10, 14, 30); scene.add(key);
+const glow = new THREE.PointLight(0xff7a59, 200, 120); glow.position.set(-18, -10, 20); scene.add(glow);
+const TOK = ['<=', 'if', '3.25', 'id', 'peek()', 'nextChar()', 'getToken()', 'x1y2', '==', 'while', 'EOF', '42', 'NUM', 'ID', 'retract()', 'letter', 'digit', 'line:col', 'other', '9', '10', '11*', 'LE', 'ASSIGN'];
+function tokenTex(t, hue) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 256; c.height = 96;
+  x.font = 'bold 44px Consolas, monospace'; const w = Math.min(240, x.measureText(t).width + 40);
+  x.fillStyle = 'hsla(' + hue + ',90%,60%,0.32)'; x.strokeStyle = 'rgba(255,255,255,0.7)'; x.lineWidth = 3;
+  x.beginPath(); x.roundRect((256 - w) / 2, 14, w, 68, 34); x.fill(); x.stroke();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+const sprites = [];
+for (let i = 0; i < 46; i++) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tokenTex(TOK[i % TOK.length], (i * 47) % 360), transparent: true, opacity: 0.8, depthWrite: false }));
+  s.scale.set(5.2, 1.95, 1); s.position.set((Math.random() - .5) * 80, (Math.random() - .5) * 46, -Math.random() * 40);
+  s.userData.v = new THREE.Vector3((Math.random() - .5) * .02, .01 + Math.random() * .02, 0); scene.add(s); sprites.push(s);
+}
+/* a floating 3D state machine: glossy circles joined by arrows */
+const machine = new THREE.Group(); scene.add(machine);
+const mats = [], nodes = [];
+for (let i = 0; i < 6; i++) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0fb5c9, emissiveIntensity: .35, metalness: .2, roughness: .25 });
+  mats.push(m);
+  const n = new THREE.Mesh(new THREE.TorusGeometry(1.4, .28, 24, 64), m);
+  const a = i / 6 * Math.PI * 2; n.position.set(Math.cos(a) * 9, Math.sin(a) * 5, Math.sin(a * 2) * 3); machine.add(n); nodes.push(n);
+  if (i === 5) { const inner = new THREE.Mesh(new THREE.TorusGeometry(1.0, .14, 16, 48), m); n.add(inner); }
+}
+const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
+for (let i = 0; i < 6; i++) { const g = new THREE.BufferGeometry().setFromPoints([nodes[i].position, nodes[(i + 1) % 6].position]); machine.add(new THREE.Line(g, lineMat)); }
+const spark = new THREE.Mesh(new THREE.SphereGeometry(.55, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf2a541, emissive: 0xf2a541, emissiveIntensity: 1.2 }));
+machine.add(spark); machine.position.set(14, -4, -12); machine.rotation.x = -.35;
+window.__bgPalette = p => { mats.forEach((m, i) => m.emissive.set(p[i % 3])); glow.color.set(p[2]); };
+window.__bgPalette(['#0fb5c9', '#3b6cff', '#8a5cff']);
+let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+let t = 0;
+renderer.setAnimationLoop(() => {
+  if (!still) t += .01;
+  sprites.forEach(s => { if (!still) s.position.add(s.userData.v); if (s.position.y > 26) { s.position.y = -26; s.position.x = (Math.random() - .5) * 80; } });
+  machine.rotation.y = Math.sin(t * .4) * .5; nodes.forEach((n, i) => { n.rotation.x = t + i; n.rotation.y = t * .7; });
+  const seg = (t * .6) % 6, i = Math.floor(seg), f = seg - i; spark.position.lerpVectors(nodes[i].position, nodes[(i + 1) % 6].position, f);
+  camera.position.x += (mx * 6 - camera.position.x) * .04; camera.position.y += (-my * 4 - camera.position.y) * .04; camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
