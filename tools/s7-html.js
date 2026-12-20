@@ -79,6 +79,10 @@ svg.dia{width:100%;height:auto;display:block}
 .ans.open{background:var(--green);color:#fff}
 pre{background:#0e2433;color:#fff;border-radius:16px;padding:16px 18px;font-size:14.5px;overflow:auto;margin:6px 0;line-height:1.55;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 pre .ind{color:var(--amber)}pre .pp{color:#7fe3f0}
+.lines{display:flex;flex-direction:column;gap:7px;margin:6px 0}.ln{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;animation:rise .45s both}
+.ln code{background:#0e2433;color:#fff;border-radius:11px;padding:9px 12px;font-size:13.5px;font-weight:700;white-space:pre-wrap;display:flex;align-items:center}.ln code.ind{color:var(--amber)}
+.ln .t{background:#fff;border-radius:11px;padding:7px 12px;border-left:4px solid var(--amber);font-size:15px;line-height:1.3;box-shadow:0 3px 10px rgba(10,40,70,.08)}
+@media(max-width:700px){.ln{grid-template-columns:1fr}}
 .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:10px 0}
 .fstep{flex:1;min-width:110px;border-radius:16px;padding:12px;color:#fff;text-align:center;background:linear-gradient(135deg,#0f6a7a,var(--b));box-shadow:0 8px 18px rgba(15,106,122,.3);animation:rise .45s both}
 .fstep:last-child{background:linear-gradient(135deg,var(--green),#5fd39b)}
@@ -132,7 +136,7 @@ const MONO = /^(Written|Pattern|Example|Symbol|Text|Input|Matches|Read|Word read
 
 /* ---------- pages: two slides of the same section side by side ---------- */
 /* keep each code slide next to its explanation or trace */
-const GROUPS = { 1: [[10, 11], [12, 13], [12, 14], [15, 16], [17]], 3: [[26, 27], [27, 28], [29, 30], [30, 31], [32, 33]] };
+const GROUPS = { 0: [[3, 4], [5, 6], [7], [8, 9], [10, 11]], 1: [[12, 13], [14, 15], [16], [17, 18], [19]], 2: [[20], [21, 22], [23, 24], [25, 26]] };
 const pages = [{ type: 'intro', sec: 0 }];
 D.sections.forEach((name, s) => {
   const list = D.slides.filter(x => x.sec === s), by = no => D.slides.find(x => x.no === no);
@@ -224,6 +228,7 @@ function card(x) {
   else if (x.dia) diaBox(body, x.dia, x.caps);
   else if (x.flow) body.innerHTML = '<div class="flow">' + x.flow.map((f, i) => (i ? '<span class="arrow">➜</span>' : '') + '<div class="fstep" style="animation-delay:' + i * .1 + 's"><b>' + (i + 1) + '</b><div class="h mono">' + esc(f[0]) + '</div><small>' + esc(f[1]) + '</small></div>').join('') + '</div>';
   else if (x.tbl) body.innerHTML = table(x.tbl);
+  else if (x.lines) body.innerHTML = '<div class="lines">' + x.lines.map((r, i) => '<div class="ln" style="animation-delay:' + (.1 + i * .09) + 's"><code class="' + (/^\s/.test(r[0]) ? 'ind' : '') + '">' + esc(r[0]) + '</code><div class="t">' + esc(r[1]) + '<span class="urs">' + esc(r[2]) + '</span></div></div>').join('') + '</div>';
   else if (x.code) body.innerHTML = '<pre>' + x.code.split('\n').map(l => /^%%/.test(l) ? '<span class="pp">' + esc(l) + '</span>' : /^\s/.test(l) ? '<span class="ind">' + esc(l) + '</span>' : esc(l).replace(/(\{\s.*\})$/, '<span class="ind">$1</span>')).join('\n') + '</pre>';
   else if (x.pts) body.innerHTML = list(x.pts.map(p => [p[0], p[1], p[2]]));
   else if (x.steps) body.innerHTML = list(x.steps.map((p, i) => [String(i + 1), Array.isArray(p) ? p[0] : p, Array.isArray(p) ? p[1] : null]));

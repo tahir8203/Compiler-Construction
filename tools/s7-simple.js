@@ -65,6 +65,17 @@ module.exports = {
       ur: 'Aaj wohi diagrams, magar hum unhein haath se code mein likhenge.',
       n: { say: 'Draw the name diagram 9 → 10 → 11* on the board from memory. Ask: how would you write this in C? Take two or three ideas.', ask: 'Why write a scanner by hand if Lex can do it?', ans: 'Big compilers want speed, clear error messages and full control. The next slides show this.', watch: 'Keep the Session 6 diagrams on a side board all lesson.' } },
 
+    { k: 'Idea', h: 'A scanner is a careful reader', ic: '📖',
+      pts: [
+        ['👆', 'It reads the program ONE character at a time, with a finger.', 'Scanner program ko aik aik character kar ke parhta hai, ungli rakh kar.'],
+        ['🤔', 'After each character it asks: does the word go on, or stop here?', 'Har character ke baad sochta hai: lafz aage chalega ya yahin khatam?'],
+        ['🏷️', 'When a word ends, it writes a small card: a token.', 'Jab lafz khatam ho, aik chhota card likhta hai: yahi token hai.'],
+        ['🧒', 'Just like a child reading  c-o-u-n-t-1  and then saying “count1”.', 'Bilkul jaise bachcha c-o-u-n-t-1 hijje kar ke kehta hai “count1”.']
+      ],
+      tk: 'Today we teach the computer to read like this, using simple if and while.',
+      ur: 'Aaj hum computer ko isi tarah parhna sikhayenge, sirf if aur while se.',
+      n: { say: 'Read  count1 <= 42  slowly, letter by letter, pointing with a pen. Stop where each word ends and write a card for it.', ask: 'How did you know count1 ended?', ans: 'The next character was a blank: not a letter or digit.', watch: 'This finger picture is used all lesson.' } },
+
     { k: 'Concept', h: 'Three ways to build the same scanner', ic: '🧭',
       p: 'Every scanner runs a DFA. The only question: where does the DFA live?',
       tbl: { w: [0.24, 0.46, 0.3], h: ['Way', 'Where the DFA lives', 'When we study it'], r: [
@@ -99,12 +110,13 @@ module.exports = {
       n: { say: 'The waiter brings exactly one dish every time the cook rings the bell. The parser is the one ringing.', ask: 'Why not give the parser ALL tokens at once in a list?', ans: 'You can, but compilers usually scan on demand: less memory, and the parser can stop at the first big error.', watch: 'getToken() remembers where it stopped: the position is kept between calls.' } },
 
     { k: 'Example', h: 'What does a token hold?', ic: '📦',
-      code: `struct Token {
-    int    kind;      // ID, NUM, RELOP, IF ...
-    string lexeme;    // the text: "count1"
-    int    attr;      // extra: LE, or a table entry
-    int    line, col; // where it starts
-};`,
+      lines: [
+        ['struct Token {', 'A small box that holds ONE token.', 'Aik token ke liye chhota sa dabba.'],
+        ['    int kind;', 'WHAT it is: ID, NUM, IF, RELOP …', 'Yeh kya hai: naam, number, keyword …'],
+        ['    string lexeme;', 'The real text, like  "count1".', 'Asal text, jaise "count1".'],
+        ['    int attr;', 'Extra info, like  LE  for  <=.', 'Izafi maloomat, jaise <= ke liye LE.'],
+        ['    int line, col;', 'WHERE it starts in the file.', 'File mein kahan se shuru hota hai.']
+      ],
       tk: 'A token = its kind + its text + extra info + its position.',
       ur: 'Token mein chaar cheezein: qisam, asal text, izafi maloomat, aur jagah (line, col).',
       n: { say: 'Write the struct on the board. Point out line and col: storing them costs little and makes every later error message better.', ask: 'For  <=  what are kind and attr?', ans: 'kind = RELOP, attr = LE.', watch: 'Keep the kind (ID) separate from the attribute (which name). Students often mix them.' } },
@@ -121,6 +133,18 @@ module.exports = {
       ur: 'Parser kabhi characters nahi dekhta, sirf yeh chhote records dekhta hai.',
       n: { say: 'Count the columns with the class: i=1, f=2, space=3, (=4, c=5. So count1 starts at column 5.', ask: 'Where does  42  start?', ans: 'Line 1, column 15.', watch: 'Columns start at 1, not 0.' } },
 
+    { k: 'Concept', h: 'Five words you will hear today', ic: '📚',
+      tbl: { w: [0.2, 0.42, 0.38], h: ['Word', 'Simple meaning', 'Roman Urdu'], r: [
+        ['buffer', 'the program text, kept in memory', 'memory mein rakha program ka text'],
+        ['lexeme', 'the piece of text of one word', 'aik lafz ka asal text'],
+        ['token', 'the card we make for that word', 'us lafz ka card'],
+        ['peek', 'look at the next character, do not take it', 'agla character sirf dekho'],
+        ['EOF', 'End Of File: nothing left to read', 'file khatam, parhne ko kuch nahi']
+      ] },
+      tk: 'Lexeme = the text  count1.  Token = the card  ID "count1".',
+      ur: 'Lexeme asal text hai, token us ka card hai.',
+      n: { say: 'Write the five words on a corner of the board and leave them there all lesson.', ask: 'In  x = 5 ,  what is the lexeme of the second token?', ans: '"="  (its token is ASSIGN).', watch: 'Students mix up lexeme and token.' } },
+
     { k: 'Quiz', h: 'Your turn: the big idea', ic: '🙋',
       quiz: [
         ['Hand-coded: where is the DFA?', 'Inside if / while / switch code'],
@@ -136,9 +160,9 @@ module.exports = {
     { sec: true, k: 'Concept', h: 'Two fingers on the input', ic: '👉',
       p: 'The source text sits in a buffer. The scanner keeps two markers in it:',
       tbl: { w: [0.26, 0.74], h: ['Marker', 'Its job'], r: [
-        ['lexemeBegin', 'where the current lexeme STARTS'],
-        ['forward', 'the NEXT character to read'],
-        ['the lexeme', 'the text from lexemeBegin up to (not including) forward']
+        ['lexemeBegin', 'the START finger: where this word starts'],
+        ['forward', 'the READING finger: the next character to read'],
+        ['the lexeme', 'the text between the two fingers']
       ] },
       tk: 'Like highlighting a word: one end is where you started, the other is where your pen is now.',
       ur: 'Jaise highlighter: aik sira jahan se shuru kiya, doosra jahan qalam abhi hai.',
@@ -157,9 +181,13 @@ module.exports = {
       n: { say: 'Do this with two fingers on the board buffer.', ask: 'What are the two markers after reading 42?', ans: 'lexemeBegin = 10, forward = 12, lexeme "42".', watch: 'The blank at index 6 is skipped, so token 2 starts at 7.' } },
 
     { k: 'Example', h: 'Three tiny helper routines', ic: '🧰',
-      code: `char nextChar() { return buf[forward++]; } // read, move on
-char peek()     { return buf[forward]; }   // look, stay
-void retract()  { forward--; }             // give one back`,
+      lines: [
+        ['char nextChar() {', 'READ the next character …', 'Agla character PARHO …'],
+        ['    return buf[forward++]; }', '… and move the finger one step on.', '… aur ungli aik qadam aage le jao.'],
+        ['char peek() {', 'Only LOOK at the next character …', 'Agle character ko sirf DEKHO …'],
+        ['    return buf[forward]; }', '… the finger stays where it is.', '… ungli wahin rehti hai.'],
+        ['void retract() { forward--; }', 'GIVE BACK one: finger one step back.', 'Aik WAPAS do: ungli aik qadam peeche.']
+      ],
       tk: 'Every arrow in a diagram becomes one or two calls of these three helpers.',
       ur: 'Diagram ka har teer in teen chhote functions ki aik do calls ban jata hai.',
       n: { say: 'Read each line aloud. forward++ means: take the character, THEN move one step.', ask: 'Which helper changes forward the wrong way round?', ans: 'retract(): it moves forward back by one.', watch: 'Only nextChar() really consumes a character.' } },
@@ -189,13 +217,14 @@ void retract()  { forward--; }             // give one back`,
       n: { say: 'Cover the forward column and let students fill it.', ask: 'After this, what does the next getToken() read first?', ans: 'The = at index 2.', watch: 'The lexeme stops BEFORE forward.' } },
 
     { k: 'Example', h: 'Keeping the line and column', ic: '📏',
-      code: `int line = 1, col = 1;          // where the NEXT char is
-char nextChar() {
-    char c = buf[forward++];
-    if (c == '\\n') { line++; col = 1; }  // new line
-    else col++;                         // next column
-    return c;
-}`,
+      lines: [
+        ['int line = 1, col = 1;', 'We start at line 1, column 1.', 'Shuru mein line 1, column 1.'],
+        ['char c = buf[forward++];', 'Read one character (inside nextChar).', 'Aik character parho (nextChar ke andar).'],
+        ["if (c == '\\n')", 'Was it Enter (a new line)?', 'Kya yeh Enter tha (nayi line)?'],
+        ['    { line++; col = 1; }', 'Yes: next line, back to column 1.', 'Haan: agli line, column phir 1.'],
+        ['else col++;', 'No: one column to the right.', 'Nahi: aik column aage.'],
+        ['return c;', 'Give the character back to the caller.', 'Character wapas de do.']
+      ],
       tk: 'Only nextChar() moves the position. A newline sets col back to 1.',
       ur: 'Sirf nextChar() jagah badalta hai. Nayi line par col phir 1 ho jata hai.',
       n: { say: 'Like a car’s odometer: every metre moves it forward; a new trip resets the trip counter.', ask: 'Why must peek() NOT change line or col?', ans: 'It does not consume anything. If it counted, the same newline would be counted twice.', watch: '\\n is the newline character.' } },
@@ -245,30 +274,17 @@ char nextChar() {
       n: { say: 'Click slowly. After each click, write the code line on the board next to the arrow.', ask: 'Which part of the diagram became the while loop?', ans: 'The loop “letter, digit” on state 10.', watch: 'The loop uses peek(), so the blank after the name is not eaten.' } },
 
     { k: 'Example', h: 'Names and keywords in code', ic: '💻',
-      code: `if (isLetter(c)) {                    // 9 -> 10
-    while (isLetterOrDigit(peek()))   // loop on 10
-        nextChar();
-    string w = lexeme();              // the whole word
-    if (keywords.contains(w))         // keyword?
-        return Token(keywordKind(w), w);
-    return Token(ID, w);              // a name
-}`,
+      lines: [
+        ['if (isLetter(c)) {', 'First character is a letter: a name starts.  (9 → 10)', 'Pehla character letter hai: naam shuru.'],
+        ['  while (isLetterOrDigit(peek()))', 'Is the NEXT one a letter or digit?  (loop on 10)', 'Kya agla bhi letter ya digit hai?'],
+        ['      nextChar();', 'Yes: eat it, and ask again.', 'Haan: usay le lo, aur phir poochho.'],
+        ['  string w = lexeme();', 'No: the word is finished. Cut it out.', 'Nahi: lafz poora ho gaya, usay kaat lo.'],
+        ['  if (isKeyword(w)) return Token(w);', 'Is it in the keyword list? Keyword token.', 'Keyword list mein hai? To keyword token.'],
+        ['  return Token(ID, w); }', 'Not a keyword: it is a name (ID).  (11*)', 'Keyword nahi: to yeh naam (ID) hai.']
+      ],
       tk: 'Read the WHOLE word first. Only then ask: keyword or name?',
       ur: 'Pehle poora lafz parho. Phir poochho: keyword hai ya naam?',
-      n: { say: 'Same as the gate guard who reads your full name before checking the VIP list. This is the keyword-table method from Session 6.', ask: 'Where is the * of state 11 in this code?', ans: 'Nowhere: we only peeked at the blank, so nothing is given back.', watch: 'In C, compare strings with strcmp, not ==.' } },
-
-    { k: 'Concept', h: 'That code, line by line', ic: '📏',
-      tbl: { w: [0.42, 0.58], h: ['Code', 'In simple words'], r: [
-        ['if (isLetter(c))', 'the first character is a letter: this is a name'],
-        ['while (isLetterOrDigit(peek()))', 'is the NEXT one a letter or digit? keep going'],
-        ['nextChar();', 'yes: eat it'],
-        ['w = lexeme();', 'cut out the whole word'],
-        ['keywords.contains(w)', 'is the word in the keyword table?'],
-        ['return Token(ID, w);', 'no: it is a name (id)']
-      ] },
-      tk: 'One loop reads the word; one lookup decides keyword or name.',
-      ur: 'Aik loop lafz parhta hai, aik lookup faisla karta hai: keyword ya naam.',
-      n: { say: 'Read each row and point at the matching code line on the previous slide.', ask: 'Who reads the FIRST letter?', ans: 'getToken() reads it with nextChar() before this branch; c holds it.', watch: '—' } },
+      n: { say: 'Click line by line. Same as the gate guard who reads your full name before checking the VIP list. This is the keyword-table method from Session 6.', ask: 'Where is the * of state 11 in this code?', ans: 'Nowhere: we only peeked at the blank, so nothing is given back.', watch: 'Who read the first letter c? getToken(), with nextChar(), just before this branch.' } },
 
     { k: 'Animation', h: 'Run the name code on  while1 ;', ic: '▶️',
       run: { dia: NAME(4.2), input: 'while1;', path: ['9', '10', '10', '10', '10', '10', '10', '11*'], ok: true, text: '✓ "while1" not a keyword → ID' },
@@ -287,17 +303,16 @@ char nextChar() {
       ur: 'Loop pehle aise character par rukta hai jo na letter ho na digit.',
       n: { say: 'Cover the last two columns and let students predict.', ask: 'What about  _tmp ?', ans: 'With our test isLetter(c), _ is not a letter: error. In C we add  || c == \'_\'.', watch: '—' } },
 
-    { k: 'Concept', h: 'Making the keyword lookup fast', ic: '⚡',
-      p: 'EVERY name is looked up, so the lookup must be quick. For the 32 keywords of C:',
-      tbl: { w: [0.36, 0.34, 0.3], h: ['Method', 'Cost per word', 'Note'], r: [
-        ['Linear search in a list', 'up to 32 compares', 'simple but slow'],
-        ['Sorted list + binary search', 'about 5 compares', 'easy, no hashing'],
-        ['Hash table', 'one hash, ~1 compare', 'what GCC and Clang do'],
-        ['Perfect hash', 'one hash, exactly 1 compare', 'only for a fixed list']
-      ] },
-      tk: 'Use a hash: one hash and one compare per word. Like typing a name in your phone contacts.',
-      ur: 'Hash istemal karo: har lafz ke liye aik hash aur aik muqabla. Jaise phone mein naam type karna.',
-      n: { say: 'Scrolling an alphabetical contact list is binary search; typing the name is hashing.', ask: 'Why is a perfect hash possible for keywords but not for names?', ans: 'The keyword list is fixed in advance. Programmers invent names, so nobody knows them beforehand.', watch: '2⁵ = 32, so binary search needs about 5 compares.' } },
+    { k: 'Idea', h: 'The keyword list: like a VIP list', ic: '🛂',
+      pts: [
+        ['📋', 'The scanner keeps a list of keywords:  if, else, while, int …', 'Scanner ke paas keywords ki list hoti hai: if, else, while …'],
+        ['🔍', 'After reading a whole word, it checks: is the word on the list?', 'Poora lafz parh kar dekhta hai: kya yeh list mein hai?'],
+        ['✅', 'On the list → keyword token.  Not on the list → ID.', 'List mein hai = keyword. Nahi hai = naam (ID).'],
+        ['📱', 'The check is instant, like typing a name in phone contacts.', 'Yeh check foran hota hai, jaise phone mein naam type karna.']
+      ],
+      tk: 'One list, one check per word: keyword or name.',
+      ur: 'Aik list, har lafz ke liye aik check: keyword ya naam.',
+      n: { say: 'A gate guard checks your full name against the VIP list. Real compilers keep the list in a hash table, so the check costs about one compare.', ask: 'Why not make one diagram path per keyword instead?', ans: 'Possible, but the diagram gets huge. The list is simpler and just as fast.', watch: 'Keep it simple: the idea is the list, not the hashing.' } },
 
     { k: 'Quiz', h: 'Your turn: diagram to code', ic: '🙋',
       quiz: [
@@ -313,23 +328,34 @@ char nextChar() {
     /* ---------- Numbers and operators ---------- */
     { sec: true, k: 'Animation', h: 'The number diagram, as code', ic: '🔢',
       dia: NUM(3.4, [1, 2, 3, 4]),
-      caps: ['Start in A: the number branch. (Letters A – E, as in Session 6.)', 'Click 1 – digits, then the loop on B:   while (isDigit(peek())) nextChar();', 'Click 2 – a dot WITH a digit after it:   if (peek() == \'.\' && isDigit(peekAt(1)))', 'Click 3 – the loop on D reads the fraction digits: another while.', 'Click 4 – double circle E*:   return Token(NUM, lexeme());'], capY: 5.0, capW: 11.9,
+      caps: ['Start in A: the number branch. (Letters A – E, as in Session 6.)', 'Click 1 – digits, and more digits: the loop on B is a  while.', 'Click 2 – a dot, but ONLY if a digit comes after it: an  if.', 'Click 3 – the digits after the dot: the loop on D, another  while.', 'Click 4 – double circle E*: the number is finished,  return.'], capY: 5.0, capW: 11.9,
       tk: 'Same rules as names: loops → while, the dot → an if, the double circle → return.',
       ur: 'Wohi qaide: loop = while, point = if, double circle = return.',
       n: { say: 'Click slowly and write each code line beside its arrow.', ask: 'What is peekAt(1)?', ans: 'Look TWO characters ahead (one past peek), without moving.', watch: 'The E (exponent) part works the same way; we leave it out to keep the code small.' } },
 
     { k: 'Example', h: 'Numbers in code', ic: '💻',
-      code: `if (isDigit(c)) {                          // A -> B
-    while (isDigit(peek())) nextChar();    // loop on B
-    if (peek() == '.' && isDigit(peekAt(1))) {
-        nextChar();                        // take the dot
-        while (isDigit(peek())) nextChar(); // loop on D
-    }
-    return Token(NUM, lexeme());           // E*
-}`,
+      lines: [
+        ['if (isDigit(c)) {', 'First character is a digit: a number starts.', 'Pehla character digit hai: number shuru.'],
+        ['  while (isDigit(peek())) nextChar();', 'Eat all the digits that follow.  (loop on B)', 'Aage ke saare digits le lo.'],
+        ["  if (peek()=='.' && isDigit(peekAt(1)))", 'A dot, AND a digit after the dot?', 'Point hai, aur us ke baad digit bhi?'],
+        ['      nextChar();', 'Yes: take the dot.', 'Haan: point le lo.'],
+        ['      while (isDigit(peek())) nextChar();', 'Eat the digits after the dot.  (loop on D)', 'Point ke baad wale digits le lo.'],
+        ['  return Token(NUM, lexeme()); }', 'The number is finished.  (E*)', 'Number poora ho gaya.']
+      ],
       tk: 'Take the dot ONLY if a digit comes after it. Then nothing is ever given back.',
       ur: 'Point sirf tab lo jab us ke baad digit ho. Phir kuch wapas nahi karna parta.',
-      n: { say: 'Before stepping onto a bridge, look two planks ahead. That is peekAt(1).', ask: 'Why peekAt(1) and not just peek()?', ans: 'peek() sees the dot; peekAt(1) checks that a digit follows the dot.', watch: '' } },
+      n: { say: 'Click line by line. Before stepping onto a bridge, look two planks ahead. That is peekAt(1).', ask: 'Why peekAt(1) and not just peek()?', ans: 'peek() sees the dot; peekAt(1) checks that a digit follows the dot.', watch: '' } },
+
+    { k: 'Idea', h: 'peek()  and  peekAt(1):  one step, two steps', ic: '👀',
+      pts: [
+        ['1', 'peek()  looks at the NEXT character.', 'peek() agla character dekhta hai.'],
+        ['2', 'peekAt(1)  looks one further: the character AFTER the next.', 'peekAt(1) us se bhi aik aage dekhta hai.'],
+        ['🦶', 'Neither of them moves the finger. Only nextChar() moves it.', 'Dono ungli nahi hilate. Sirf nextChar() hilata hai.'],
+        ['🌉', 'Like checking two planks of a bridge before you step.', 'Jaise pul par qadam rakhne se pehle do takhte dekh lena.']
+      ],
+      tk: 'In  12.x :  peek() sees  .  and peekAt(1) sees  x  — so we do NOT take the dot.',
+      ur: '12.x mein peek() ko . aur peekAt(1) ko x milta hai, is liye point nahi lete.',
+      n: { say: 'Write 1 2 . x on the board, finger on the dot. peek is the dot, peekAt(1) is x.', ask: 'In  3.14 ,  finger on the dot: what does peekAt(1) see?', ans: 'The digit 1, so we take the dot.', watch: '' } },
 
     { k: 'Example', h: 'Why look two steps ahead?', ic: '🌉',
       tbl: { w: [0.18, 0.3, 0.2, 0.32], h: ['Input', 'After the digits', 'Token', 'Next call starts at'], r: [
@@ -350,13 +376,13 @@ char nextChar() {
       n: { say: 'This is the Session 6 diagram (without state 3, which C does not have). In code, “other → 4*” becomes: just return LT without reading the next character.', ask: 'Where is the * of 4* in the code?', ans: 'Nowhere: we only peeked, so nothing is given back.', watch: '' } },
 
     { k: 'Example', h: 'Operators: try the LONG one first', ic: '💻',
-      code: `switch (c) {
-  case '<': if (peek() == '=') { nextChar(); return Token(RELOP, LE); }
-            return Token(RELOP, LT);
-  case '=': if (peek() == '=') { nextChar(); return Token(RELOP, EQ); }
-            return Token(ASSIGN);
-  case ';': return Token(SEMI);
-}`,
+      lines: [
+        ["case '<':", 'We have just read  <.', 'Humne abhi < parha.'],
+        ["  if (peek() == '=') {", 'Is the next character  = ?', 'Kya agla character = hai?'],
+        ['    nextChar(); return LE; }', 'Yes: take it. The token is  <=  (LE).', 'Haan: le lo. Token <= (LE) hai.'],
+        ['  return LT;', 'No: the token is  <  (LT). Next char untouched.', 'Nahi: token < (LT). Agla character nahi chhua.'],
+        ["case '=':  ... same idea ...", 'Same pattern:  ==  (EQ)  or  =  (ASSIGN).', 'Yahi tareeqa: == (EQ) ya = (ASSIGN).']
+      ],
       tk: 'Peek for the second character FIRST. That is longest match, written by hand.',
       ur: 'Pehle doosra character dekho. Yahi "sab se lamba match" hai, haath se likha hua.',
       n: { say: 'A shopkeeper hears “two” and waits: is it two or twenty? Only when the customer stops does he write the number.', ask: 'In C, what is = alone and what is == ?', ans: '= is assignment (ASSIGN); == is the equality test (EQ).', watch: 'Testing the short case first is the classic bug: <= becomes two tokens.' } },
@@ -396,15 +422,14 @@ char nextChar() {
 
     /* ---------- The whole scanner ---------- */
     { sec: true, k: 'Example', h: 'Skipping blanks and  //  comments', ic: '🧹',
-      code: `void skipBlanksAndComments() {
-  for (;;) {
-    if (isspace(peek())) nextChar();          // a blank
-    else if (peek() == '/' && peekAt(1) == '/')
-      while (peek() != '\\n' && peek() != EOF)
-        nextChar();                           // skip the comment
-    else return;                              // a real token starts
-  }
-}`,
+      lines: [
+        ['for (;;) {', 'Repeat again and again …', 'Baar baar dohrao …'],
+        ['  if (isspace(peek())) nextChar();', 'A blank (space, tab, Enter)? Eat it.', 'Khali jagah hai? Usay chhor do.'],
+        ["  else if (peek()=='/' && peekAt(1)=='/')", 'Two slashes  //  ? A comment starts.', 'Do slash // hain? Comment shuru.'],
+        ["    while (peek()!='\\n' && peek()!=EOF)", 'Until the line ends OR the file ends …', 'Jab tak line ya file khatam na ho …'],
+        ['        nextChar();', '… eat the comment.', '… comment chhorte jao.'],
+        ['  else return; }', 'Anything else: a real token starts. Stop.', 'Kuch aur hai: asal token shuru. Ruk jao.']
+      ],
       tk: 'Keep skipping until the next character starts a real token, or the file ends.',
       ur: 'Tab tak chhorte raho jab tak asal token shuru na ho, ya file khatam na ho.',
       n: { say: 'Before reading a letter aloud you skip empty lines and doodles in the margin.', ask: 'Why the EOF test inside the comment loop?', ans: 'Without it, a comment at the very end of the file would loop forever.', watch: 'Forgetting EOF is the most common endless loop in student scanners.' } },
@@ -445,33 +470,17 @@ char nextChar() {
       n: { say: 'Panic mode in the scanner is simple: skip the illegal character and call getToken() again.', ask: 'Is retract() the same as panic mode?', ans: 'No. retract gives back a GOOD character for the next token; panic mode throws away a BAD one.', watch: '' } },
 
     { k: 'Example', h: 'The whole  getToken()', ic: '🧩',
-      code: `Token getToken() {
-  skipBlanksAndComments();
-  tokLine = line; tokCol = col;  // save FIRST
-  lexemeBegin = forward;
-  if (peek() == EOF) return Token(END);
-  char c = nextChar();
-  if (isLetter(c)) ...name...
-  if (isDigit(c))  ...number...
-  switch (c)       ...operators...
-  error(tokLine, tokCol);        // panic mode:
-  return getToken();             // skip, try again
-}`,
+      lines: [
+        ['skipBlanksAndComments();', '1. Skip blanks and comments.', 'Spaces aur comments chhoro.'],
+        ['tokLine = line; tokCol = col;', '2. Save WHERE the token starts.', 'Token ki jagah pehle save karo.'],
+        ['if (peek() == EOF) return Token(END);', '3. File over? Then no more tokens.', 'File khatam? To aur koi token nahi.'],
+        ['char c = nextChar();', '4. Read the first character.', 'Pehla character parho.'],
+        ['if (isLetter(c)) ...  if (isDigit(c)) ...', '5. Letter → name code.  Digit → number code.', 'Letter = naam wala code, digit = number wala.'],
+        ['switch (c) ...   else error, try again', '6. Symbol → operator code. Else: error, skip.', 'Nishan = operator. Warna error, chhoro, dobara.']
+      ],
       tk: 'Skip, save the position, read one character, pick the branch, return one token.',
       ur: 'Chhoro, jagah save karo, aik character parho, sahi branch chuno, aik token wapas.',
-      n: { say: 'Fill each “...” by pointing back at the name, number and operator slides.', ask: 'Why is the position saved before nextChar()?', ans: 'Otherwise every token would be one column too far right.', watch: 'Without the EOF test, nextChar() reads past the end of the buffer.' } },
-
-    { k: 'Concept', h: 'getToken(), step by step', ic: '👣',
-      steps: [
-        ['Skip blanks and comments.', 'Spaces aur comments chhoro.'],
-        ['Save line and col, and set lexemeBegin = forward.', 'Line aur col save karo, aur lexemeBegin = forward.'],
-        ['End of file? Return END: no more tokens.', 'File khatam? END wapas karo: aur koi token nahi.'],
-        ['Read the first character: letter → name, digit → number, symbol → operator.', 'Pehla character parho: letter = naam, digit = number, nishan = operator.'],
-        ['Nothing fits? Report the error, skip it, try again.', 'Kuch fit nahi? Error batao, chhoro, dobara koshish karo.']
-      ],
-      tk: 'The FIRST character picks the branch, just like in Session 6.',
-      ur: 'Pehla character hi branch chunta hai, bilkul Session 6 ki tarah.',
-      n: { say: 'Like a post-office desk: throw away empty envelopes, note where each letter came from, send it to the right counter by its first mark.', ask: 'What does the parser get at the end of the file?', ans: 'The token END.', watch: '' } },
+      n: { say: 'Like a post-office desk: throw away empty envelopes, note where each letter came from, send it to the right counter by its first mark. The “...” are the name, number and operator slides.', ask: 'Why is the position saved before nextChar()?', ans: 'Otherwise every token would be one column too far right.', watch: 'Without the EOF test, nextChar() reads past the end of the buffer.' } },
 
     { k: 'Example', h: 'A full run:   ␣␣x1<=42;', ic: '▶️',
       p: 'Five calls of getToken() on line 1:',

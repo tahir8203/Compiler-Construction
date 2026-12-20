@@ -208,7 +208,7 @@ function assessHTML(a){
 
 /* lectures that have a PowerPoint file to download (web only) */
 const LAB={5:['automata-lab.html','🧊 3D Automata Lab'],6:['session-06-3d.html','🌈 Side-by-side 3D slides'],7:['session-07-3d.html','🌈 Side-by-side 3D slides']};
-const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=34',6:'assets/downloads/Session-06-Transition-Diagrams-and-Lex.pptx?v=40',7:'assets/downloads/Session-07-Hand-Coded-Scanners.pptx?v=41'};
+const PPTX={4:'assets/downloads/Session-04-Regular-Expressions.pptx',5:'assets/downloads/Session-05-Finite-Automata.pptx?v=34',6:'assets/downloads/Session-06-Transition-Diagrams-and-Lex.pptx?v=40',7:'assets/downloads/Session-07-Hand-Coded-Scanners.pptx?v=43'};
 function study(id){
   const s = sess(id); if(!s) return notFound();
   const prev=prevOf(s), next=nextOf(s);

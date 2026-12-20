@@ -295,6 +295,19 @@ function growTable(s, G) {
   });
   if (G.note) s.addText(G.note, { x: G.x, y: G.y + hh + G.rows.length * rh + 0.12, w: tw, h: 0.62, fontSize: 14, italic: true, color: C.accent1, valign: 'top', margin: 0, isTextBox: true, objectName: A0('fade', 'Grid note', true) });
 }
+/* code next to its meaning: dark code line on the left, English + Roman Urdu on the right, one click per row */
+function codeLines(s, L, y) {
+  const n = L.length, gap = 0.1, rh = Math.min(0.8, (5.5 - y) / n - gap), cw = 5.75, ex = MX + cw + 0.18, ew = CW - cw - 0.18;
+  const longest = Math.max(...L.map(r => clean(r[0]).length)), fs = Math.max(12, Math.min(19, Math.floor((cw - 0.35) * 72 / (longest * 0.61))));
+  L.forEach(([cd, en, ur], i) => {
+    step++; const yy = y + i * (rh + gap), t = clean(cd);
+    s.addText(t, { shape: RR, rectRadius: 0.1, x: MX, y: yy, w: cw, h: rh, fill: { color: C.accent5 }, color: /^\s/.test(t) ? C.accent2 : C.background1, fontFace: MONO, fontSize: fs, bold: true, valign: 'middle', margin: 10, shadow: shadow(), objectName: A('wipe', 'Code line ' + (i + 1)) });
+    s.addShape(RR, { x: ex, y: yy, w: ew, h: rh, rectRadius: 0.1, fill: { color: C.background1 }, shadow: shadow(), objectName: A('rise', 'Meaning card ' + (i + 1), true) });
+    s.addShape(RR, { x: ex + 0.1, y: yy + 0.12, w: 0.08, h: rh - 0.24, rectRadius: 0.04, fill: { color: C.accent2 }, objectName: A('rise', 'Meaning mark ' + (i + 1), true) });
+    s.addText([{ text: clean(en), options: { fontSize: rh < 0.6 ? 16 : 17, bold: true, color: C.text1, breakLine: true } }, { text: clean(ur), options: { fontSize: rh < 0.6 ? 13.5 : 14.5, italic: true, color: C.accent1 } }],
+      { x: ex + 0.3, y: yy, w: ew - 0.4, h: rh, valign: 'middle', margin: 0, paraSpaceAfter: 1, isTextBox: true, objectName: A('rise', 'Meaning ' + (i + 1), true) });
+  });
+}
 /* quiz: a question card on one click, its answer on the next */
 function quiz(s, items, y) {
   const gap = Math.min(0.9, (5.5 - y) / items.length), ch = gap - 0.14;
@@ -351,6 +364,7 @@ N.slides.forEach((x, i) => {
   else if (x.flow) flow(s, x.flow, 3.05);
   else if (x.test) tester(s, x.test, y, hMax);
   else if (x.tbl) table(s, x.tbl, y, hMax);
+  else if (x.lines) codeLines(s, x.lines, y);
   else if (x.code) code(s, x.code, y, hMax);
   else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);
   else if (x.steps) points(s, x.steps, y + 0.1, true, 5.5);
