@@ -285,3 +285,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - v39 (2026-12-15): Session 6 deck 53 slides: 9 Lex theory slides (three commands, four files, pattern symbols, reading patterns aloud, Lex file line by line x2, three parts simply, what Lex repeats, print quiz). MONOCOLS gains Line|File.
 
 - v40 (2026-12-15): new session-06-3d.html (built by tools/s6-html.js from s6-simple.js): two related slides side by side as cards over a three.js background, animated SVG diagrams/runs, Urdu lines, teacher notes. Lex code shown beside its line-by-line slides (GROUPS). Linked from Session 6 toolbar; LAB map now holds [url,label].
+
+## v41 — Session 7 easy deck (2026-12-20)
+- New `tools/s7-simple.js` (content) and `tools/s7-pptx.js` (copy of s6-pptx.js; `clean()` now strips only b/i/u/code/br tags, so raw `<` `>` are safe in s7 text).
+- Deck: `assets/downloads/Session-07-Hand-Coded-Scanners.pptx` (46 slides, Session 6 difficulty: getToken, two pointers, nextChar/peek/retract, diagram→code rules, names/keywords, numbers with peekAt(1), longest-operator-first, skipping comments, error messages/panic mode, full traces, quizzes; Roman Urdu on every slide). Linked in the PPTX map in app.js (7:).
