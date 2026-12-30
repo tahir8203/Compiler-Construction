@@ -54,12 +54,23 @@ module.exports = {
       ur: 'DFA wohi hai. Sirf yeh badla ke hum usay kahan rakhte hain: table mein.',
       n: { say: 'Ask: in last week’s scanner, what would you change to add the operator ** ? (Several places in the code.) Today the answer becomes: a few cells of a table.', ask: 'Is a table-driven scanner a new kind of automaton?', ans: 'No. It is the same DFA, stored in an array instead of in code.', watch: 'Keep the Session 7 name diagram on a side board.' } },
 
+    { k: 'Example', h: 'Same rule, two places', ic: '🔁',
+      p: 'The name rule from Session 7. Look: the SAME rule, once as code, once as a table cell.',
+      tbl: { w: [0.24, 0.42, 0.34], h: ['Rule in plain words', 'Session 7 code', 'Session 8 table'], r: [
+        ['start + letter → name', 'if (isLetter(c)) state=s1;', 'delta[s0][letter]=s1'],
+        ['name + digit → name', 'if (isDigit(c)) state=s1;', 'delta[s1][digit]=s1'],
+        ['name + “=” → stop', 'else return ID;', 'delta[s1][other]=stop']
+      ] },
+      tk: 'Each  if  in the old code becomes ONE cell in the table.',
+      ur: 'Purane code ka har  if  table ka AIK khana ban jata hai.',
+      n: { say: 'Read row 1 left to right: words, code, cell. They say the same thing.', ask: 'Which is easier to change: an if inside 40 lines, or one cell?', ans: 'One cell.', watch: 'delta is just the name of the table: delta[row][column].' } },
+
     { k: 'Idea', h: 'Change the language, not the code', ic: '🗓️',
       pts: [
         ['🏫', 'A school timetable: when classes change, the office prints a NEW timetable.', 'School ka time table: classes badlein to naya time table chhap jata hai.'],
         ['🚫', 'Nobody rebuilds the school. Teachers just read the new sheet.', 'School dobara nahi banaya jata. Teacher bas naya kaghaz parhte hain.'],
         ['📊', 'Scanner: the table is the timetable. The driver loop is the teacher.', 'Scanner mein table = time table, aur driver loop = teacher.'],
-        ['✏️', 'New token? Change a few table cells. The loop stays the same.', 'Naya token? Table ke chand khane badlo. Loop wohi rehta hai.']
+        ['✏️', 'Example: allow $ in names. Code: edit every if. Table: charClass[\'$\'] = letter. Done!', 'Misaal: naam mein $ chahiye? Code: har if badlo. Table: aik khana badlo. Bas!']
       ],
       tk: 'Table = the language. Driver = the same code for every language.',
       ur: 'Table = zabaan. Driver = har zabaan ke liye aik hi code.',
@@ -109,25 +120,25 @@ module.exports = {
       n: { say: 'Keep the previous slide visible on the board. Read each sentence and point at the arrow, then at the cell.', ask: 'Read  ab1+ : which cells do you use?', ans: '(s0, letter) = s1, (s1, letter) = s1, (s1, digit) = s1, (s1, other) = stop → ID "ab1".', watch: '' } },
     { k: 'Concept', h: 'Two parts: the table and the driver', ic: '🧩',
       steps: [
-        ['The TABLE holds the DFA: rows = states, columns = kinds of characters.', 'TABLE mein DFA hai: rows = states, columns = characters ki qismein.'],
-        ['The DRIVER is a short loop: read a character, look up the cell, move.', 'DRIVER chhota sa loop hai: character parho, khana dekho, aage barho.'],
-        ['When the cell says “error”, the driver stops and returns a token.', 'Jab khana “error” kahe, driver ruk kar token wapas karta hai.'],
+        ['TABLE = the map. It knows: from s0, a letter goes to s1.', 'TABLE = naqsha. Usay pata hai: s0 se letter par s1.'],
+        ['DRIVER = the traveller. On  x2=  it reads x, asks the table, moves to s1.', 'DRIVER = musafir. x2= par x parhta hai, table se poochta hai, s1 mein jata hai.'],
+        ['It keeps asking: 2 → s1 again. Then = → no way on (✗): stop, token ID "x2".', 'Poochta rehta hai: 2 → phir s1. Phir = → rasta nahi (✗): ruko, token ID "x2".'],
         ['New language? New table. The driver code is never touched.', 'Nayi zabaan? Naya table. Driver ka code nahi chhoote.']
       ],
-      tk: 'Data (the table) is kept apart from code (the driver).',
-      ur: 'Data (table) aur code (driver) alag alag rakhe jate hain.',
+      tk: 'The table is the map, the driver is the traveller. New city? New map, same traveller.',
+      ur: 'Table naqsha hai, driver musafir. Naya shehar? Naya naqsha, wohi musafir.',
       n: { say: 'Like a calculator: the buttons (driver) are the same; only the numbers you type (table) change.', ask: 'Is this slower than hand-coded?', ans: 'A little: every character costs an array lookup. The table is much easier to change.', watch: '' } },
 
     { k: 'Concept', h: 'Five words you will hear today', ic: '📚',
-      tbl: { w: [0.22, 0.42, 0.36], h: ['Word', 'Simple meaning', 'Roman Urdu'], r: [
-        ['delta', 'the transition table: delta[state][class]', 'transition table ka naam'],
-        ['char class', 'a group of characters that act the same', 'aik jaise characters ka group'],
-        ['driver', 'the small loop that runs the table', 'table chalane wala chhota loop'],
-        ['se', 'the error state: a dead end', 'error state: band gali'],
-        ['rollback', 'go back to the last good place', 'aakhri sahi jagah par wapas jana']
+      tbl: { w: [0.2, 0.4, 0.4], h: ['New word', 'Simple meaning', 'For instance'], r: [
+        ['delta', 'the name of the table', 'delta[s0][letter] = s1'],
+        ['char class', 'a group of characters that act the same', 'a, b, … z are all “letter”'],
+        ['driver', 'the small loop that uses the table', 'reads x, looks up, moves'],
+        ['se', 'the dead-end state: stop here', '12 then a  →  se'],
+        ['rollback', 'go back to the last good place', '12.x  →  give back the dot']
       ] },
       tk: 'delta = the table,  char class = a column,  driver = the loop,  se = the dead end.',
-      ur: 'delta = table, char class = column, driver = loop, se = band gali.',
+      ur: 'delta = table, char class = column, driver = loop, se = band gali, rollback = wapas jana.',
       n: { say: 'Write the five words in a corner of the board and leave them there all lesson.', ask: 'What does delta[s0][digit] mean?', ans: 'The next state when we are in s0 and read a digit.', watch: 'delta is the Greek letter δ, the usual name of the transition function.' } },
 
     { k: 'Quiz', h: 'Your turn: the big idea', ic: '🙋',
@@ -143,14 +154,13 @@ module.exports = {
 
     /* ---------- Character classes ---------- */
     { sec: true, k: 'Concept', h: 'Problem: 256 columns', ic: '😵',
-      pts: [
-        ['🔢', 'A computer has 256 different characters (8 bits).', 'Computer mein 256 mukhtalif characters hote hain.'],
-        ['📏', 'One column per character → 256 columns in every row!', 'Har character ka aik column = har row mein 256 columns!'],
-        ['👯', 'But for names, a and q act the SAME. So do 3 and 7.', 'Magar naam ke liye a aur q aik jaise hain. 3 aur 7 bhi.'],
-        ['🗑️', '100 states × 256 = 25,600 cells, mostly copies.', '100 states × 256 = 25,600 khane, zyada tar aik jaise.']
-      ],
-      tk: 'Many characters behave the same, so most columns are copies.',
-      ur: 'Bohat se characters aik jaisa kaam karte hain, is liye zyada columns nakal hain.',
+      p: 'A computer has 256 characters. One column each? Look at row s0 of our name DFA:',
+      tbl: { w: [0.13, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.15], h: ['State', 'a', 'b', 'c', '…', 'z', '0', '1', '…', '9', '… 256'], r: [
+        ['s0', 's1', 's1', 's1', '…', 's1', '✗', '✗', '…', '✗', '…'],
+        ['s1', 's1', 's1', 's1', '…', 's1', 's1', 's1', '…', 's1', '…']
+      ] },
+      tk: 'a, b, c … z all say s1: the same answer 52 times. Most columns are copies!',
+      ur: 'a, b, c … z sab s1 kehte hain: 52 baar wohi jawab. Zyada columns nakal hain!',
       n: { say: 'Pick two letters, a and q. In the name DFA, does it ever matter which one we read? No. So why give them two columns?', ask: 'Do letters ALWAYS behave the same?', ans: 'Not always: in the number DFA, E and e start an exponent, so they need their own class there.', watch: 'Let students feel the problem before the solution.' } },
 
     { k: 'Idea', h: 'The fix: put characters into groups', ic: '🧺',
@@ -230,12 +240,23 @@ module.exports = {
       ur: '4 rows aur 3 columns mein naam aur number dono poore aa gaye.',
       n: { say: 'Read row s0 aloud: a letter starts a name, a digit starts a number, anything else is an error. The last column is a second small array: accepting[s] and type[s].', ask: 'Find delta[s2][letter].', ans: 'se: a letter cannot continue a number.', watch: 'Students forget the se row. It must exist so every lookup has an answer.' } },
 
+    { k: 'Concept', h: 'Where do the new cells come from?', ic: '🔍',
+      steps: [
+        ['Row s0, digit → s2: the arrow for a number.  Example: 4 in 45.', 'Row s0, digit → s2: number ka teer. Misaal: 45 ka 4.'],
+        ['Row s2, digit → s2: the loop, a number keeps growing.  Example: 45, 450.', 'Row s2, digit → s2: loop, number barhta rehta hai. Misaal: 45, 450.'],
+        ['Row s2, letter → se: a number cannot have letters.  Example: 12abc stops after 12.', 'Row s2, letter → se: number mein letter nahi. Misaal: 12abc, 12 par ruko.'],
+        ['“Good token?” = is it a double circle?  s1 → ID,  s2 → NUM,  s0 and se → no.', '“Good token?” = double circle hai? s1 → ID, s2 → NUM, s0 aur se → nahi.']
+      ],
+      tk: 'Every cell is one arrow of the diagram. No arrow → se (the dead end).',
+      ur: 'Har khana diagram ka aik teer hai. Teer nahi → se (band gali).',
+      n: { say: 'Keep the diagram (two slides back) beside the table and match arrow → cell.', ask: 'delta[s1][digit] = ?', ans: 's1: a digit inside a name, like x2.', watch: '' } },
+
     { k: 'Idea', h: 'se: the dead-end street', ic: '⛔',
       pts: [
         ['🛣️', 'se = error state. From se you can NEVER reach a good state again.', 'se = error state. Wahan se kabhi achhi state tak nahi pohanch sakte.'],
         ['🚧', 'Like a lane with a “dead end” sign: no way to the market.', 'Jaise “band gali” ka board: market ka koi rasta nahi.'],
-        ['✋', 'So the driver STOPS just before it would enter se.', 'Is liye driver se mein jane se pehle hi ruk jata hai.'],
-        ['🏷️', 'Then: are we in an accepting state? Yes → give the token.', 'Phir dekho: accepting state mein hain? Haan to token de do.']
+        ['✋', 'Example  12abc : after 12 comes a.  delta[s2][letter] = se,  so STOP before a.', 'Misaal 12abc: 12 ke baad a. delta[s2][letter] = se, is liye a se pehle ruko.'],
+        ['🏷️', 'We are in s2, a good state → token NUM "12". Next token starts at a.', 'Hum s2 mein hain, achhi state → token NUM "12". Agla token a se.']
       ],
       tk: 'Next cell = se?  Stop where you are and return the token.',
       ur: 'Agla khana se hai? Jahan ho wahin ruko aur token de do.',
@@ -290,11 +311,20 @@ module.exports = {
       ur: 'Yeh loop wohi clicks hain jo abhi dekhe. Phir achhi state = token, warna error.',
       n: { say: 'Walking on stepping stones: look at the next stone; if it is missing, stop where you stand. About ten lines run ANY table.', ask: 'Does this loop know what an identifier is?', ans: 'No. Only the table does.', watch: 'peek() before moving: so nothing has to be given back when it stops.' } },
 
+    { k: 'Animation', h: 'A bigger number DFA:  12  and  12.5', ic: '🔢',
+      p: 'Now numbers can have a dot. Watch the new states appear:',
+      dia: { r: 0.42, start: 's0', states: [['s0', 1.7, 3.55, false, 0], ['s2', 4.9, 3.55, true, 1], ['s3', 8.1, 3.55, false, 2], ['s4', 11.3, 3.55, true, 3]],
+             edges: [['s0', 's2', 'digit', 0, 1], ['s2', 's2', 'digit', 'down', 1], ['s2', 's3', 'dot', 0, 2], ['s3', 's4', 'digit', 0, 3], ['s4', 's4', 'digit', 'down', 3]] },
+      caps: ['Start in s0.', 'Click 1 – digits → s2.  “12” is a good number ✓', 'Click 2 – a dot → s3.  “12.” is NOT finished ✗ (single circle)', 'Click 3 – digits → s4.  “12.5” is a good number ✓'], capY: 2.5,
+      tk: 'Double circle = good place to stop (s2, s4).  s3 = half-way: not a number yet.',
+      ur: 'Double circle = rukne ki achhi jagah (s2, s4). s3 = aadha rasta: abhi number nahi.',
+      n: { say: 'Ask: is “12.” a number? Most say yes — but in C you need a digit after the dot here. That is why s3 is a single circle.', ask: 'Which state after reading 3.14?', ans: 's4, a good number.', watch: 'We need this DFA for the next slides.' } },
+
     { k: 'Concept', h: 'A problem:  12.x', ic: '🤔',
       pts: [
         ['🔢', 'Numbers like  12  and  12.5  are fine. But  12.  is not a number yet.', '12 aur 12.5 theek hain. Magar “12.” abhi number nahi.'],
-        ['🚶', 'On  12.x  the loop reads 1, 2, the dot … then x is a dead end.', '12.x par loop 1, 2, point parhta hai … phir x band gali.'],
-        ['😟', 'Now it is stuck after  “12.”  — NOT an accepting state.', 'Ab woh “12.” par phansa hai, jo accepting state nahi.'],
+        ['🚶', 'On  12.x  the loop reads 1 (s2), 2 (s2), the dot (s3) … then x: dead end.', '12.x par loop 1 (s2), 2 (s2), point (s3) parhta hai … phir x band gali.'],
+        ['😟', 'Now it is stuck in s3, after  “12.”  — NOT a good state (single circle).', 'Ab woh s3 mein “12.” par phansa hai, jo achhi state nahi.'],
         ['💡', 'But  12  was a good number a moment ago! Go back to it.', 'Magar 12 abhi abhi achha number tha! Wahin wapas jao.']
       ],
       tk: 'Longest match = the LAST place that was accepting, not where we got stuck.',
@@ -304,10 +334,10 @@ module.exports = {
     { k: 'Animation', h: 'Rollback on  12.x ,  click by click', ic: '↩️',
       ptr: { buf: '12.x', steps: [
         [0, 0, 'Start in s0. Both fingers on box 0.'],
-        [0, 1, 'Read 1 → s1. Good token so far (“1”). Put a bookmark here.'],
-        [0, 2, 'Read 2 → s1. Good token so far (“12”). Move the bookmark here.'],
-        [0, 3, 'Read . → s2.  “12.” is NOT a good number yet. Bookmark stays.'],
-        [0, 3, 'Next is x: delta[s2][other] = se. Dead end — stuck in s2!', 3],
+        [0, 1, 'Read 1 → s2. Good number so far (“1”). Put a bookmark here.'],
+        [0, 2, 'Read 2 → s2. Good number so far (“12”). Move the bookmark here.'],
+        [0, 3, 'Read . → s3.  “12.” is NOT a good number yet. Bookmark stays.'],
+        [0, 3, 'Next is x: delta[s3][letter] = se. Dead end — stuck in s3!', 3],
         [0, 2, 'Go back to the bookmark: give the dot back. We are at “12” again.'],
         [0, 2, 'Token: NUM "12". The next token starts at box 2 (the dot).']
       ] },
@@ -317,21 +347,21 @@ module.exports = {
 
     { k: 'Concept', h: 'Rollback in three simple steps', ic: '🔖',
       steps: [
-        ['Every time you are in a GOOD state (s1 or s2), put a bookmark there.', 'Jab bhi achhi state (s1 ya s2) mein ho, wahan bookmark lagao.'],
-        ['Keep reading until the table says se (dead end).', 'Parhte raho jab tak table se (band gali) na kahe.'],
-        ['Go back to the bookmark. The text up to it is the token.', 'Bookmark par wapas jao. Wahan tak ka text hi token hai.'],
-        ['The characters after the bookmark are read again by the next call.', 'Bookmark ke baad wale characters agli call mein dobara parhe jate hain.']
+        ['Every time you are in a GOOD state (double circle), put a bookmark there.  12.x: after 1, after 2.', 'Jab bhi achhi state (double circle) mein ho, bookmark lagao. 12.x: 1 ke baad, 2 ke baad.'],
+        ['Keep reading until the table says se.  12.x: the dot is read, then x says se.', 'Parhte raho jab tak table se na kahe. 12.x: point parha, phir x par se.'],
+        ['Go back to the bookmark. The text up to it is the token.  12.x: NUM "12".', 'Bookmark par wapas jao. Wahan tak ka text token hai. 12.x: NUM "12".'],
+        ['The characters after the bookmark are read again next time.  12.x: “.x” waits.', 'Bookmark ke baad wale characters agli baar dobara parhe jate hain. 12.x: “.x” intezar karta hai.']
       ],
       tk: 'Bookmark the last good place; when stuck, jump back to it.',
       ur: 'Aakhri achhi jagah par bookmark; phanso to wahin wapas.',
       n: { say: 'Reading a book: you move your bookmark each time you finish a good chapter. If the next pages are torn, you go back to the bookmark. Flex works exactly like this. (The textbook, Cooper & Torczon, uses a stack of states for the same job.)', ask: 'On 12.x, where is the bookmark at the end?', ans: 'After the 2, in state s1.', watch: 'Keep code out of this slide: the idea is enough.' } },
     { k: 'Example', h: 'Trace it:  12.x', ic: '🔍',
       tbl: { w: [0.14, 0.18, 0.2, 0.2, 0.28], h: ['Read', 'New state', 'Good token?', 'Bookmark', 'Note'], r: [
-        ['1', 's1', 'yes', 'after 1', 'good so far'],
-        ['2', 's1', 'yes', 'after 2', 'good so far'],
-        ['.', 's2', 'no', 'after 2', 'not yet a number'],
+        ['1', 's2', 'yes', 'after 1', 'good so far'],
+        ['2', 's2', 'yes', 'after 2', 'good so far'],
+        ['.', 's3', 'no', 'after 2', 'not yet a number'],
         ['x', 'se', '—', 'after 2', 'dead end: stop'],
-        ['back', 's1', 'yes', '—', 'NUM "12"']
+        ['back', 's2', 'yes', '—', 'NUM "12"']
       ] },
       tk: 'The bookmark stays at “after 2”, so the token is NUM "12" and . x are read again later.',
       ur: 'Bookmark “2 ke baad” par raha, is liye token NUM "12", aur . x baad mein dobara parhe jayenge.',
@@ -349,7 +379,19 @@ module.exports = {
       n: { say: 'Let pairs discuss for one minute.', ask: '3.x : which token?', ans: 'NUM "3"; the dot and x come next.', watch: '' } },
 
     /* ---------- Generated scanners ---------- */
-    { sec: true, k: 'Concept', h: 'A generator builds the table for you', ic: '🏭',
+    { sec: true, k: 'Idea', h: 'What is Flex?', ic: '🍞',
+      pts: [
+        ['🍞', 'A bread machine: you give the recipe, the machine does the hard work.', 'Bread machine: aap recipe do, mushkil kaam machine kare.'],
+        ['📝', 'Flex: you write the token patterns in a file, e.g.  scan.l :   [0-9]+  → NUM', 'Flex: aap token patterns file mein likho, jaise scan.l: [0-9]+ → NUM'],
+        ['⚙️', 'You run  flex scan.l . Flex writes a C file for you:  lex.yy.c', 'flex scan.l chalao. Flex aap ke liye C file likh deta hai: lex.yy.c'],
+        ['✅', 'Compile it with gcc: now you have a working scanner. No table by hand!', 'gcc se compile karo: scanner tayyar. Haath se table nahi!']
+      ],
+      tk: 'Flex = a scanner maker. Patterns in, C scanner out.',
+      ur: 'Flex = scanner banane wali machine. Patterns andar, C scanner bahar.',
+      n: { say: 'Flex is free and comes with Linux. It is the newer version of Lex (1975).', ask: 'Who makes the table in Flex?', ans: 'Flex itself, from our patterns.', watch: '' } },
+
+    { k: 'Concept', h: 'A generator builds the table for you', ic: '🏭',
+      p: 'What Flex does inside, step by step:',
       flow: [['Your patterns', 'regular expressions'], ['NFA → DFA', 'Session 6'], ['Table', 'classes + delta'], ['yylex()', 'the driver loop']],
       tk: 'Tables by hand are slow and error-prone. Flex makes them from your patterns.',
       ur: 'Haath se table banana mushkil aur ghalti wala. Flex patterns se khud bana deta hai.',
@@ -376,18 +418,30 @@ module.exports = {
       ur: 'Table wala (Flex) ya seedha code (re2c): tokens wohi, shakal alag.',
       n: { say: 're2c is used by PHP’s scanner and the Ninja build tool.', ask: 'Does Flex write goto code?', ans: 'No. Flex is always table-driven; that is re2c.', watch: 'Old books say Flex -f makes goto code. It makes full (unpacked) tables.' } },
 
+    { k: 'Example', h: 'One rule, two forms', ic: '🔀',
+      lines: [
+        ['delta[s0][letter] = s1;', 'Flex style: the rule is a CELL in a table.', 'Flex: qaida table ka aik khana hai.'],
+        ['state = delta[state][cls];', 'Flex: the loop reads that cell.', 'Flex: loop woh khana parhta hai.'],
+        ['s0: if (isLetter(c)) goto s1;', 're2c style: the same rule as an  if .', 're2c: wohi qaida aik  if  ki shakal mein.'],
+        ['s1: if (isLetterOrDigit(c)) goto s1;', 'goto s1 = “jump to the code for s1”.', 'goto s1 = “s1 wale code par chhalang”.']
+      ],
+      tk: 'Same rule: “from s0, a letter goes to s1”. A cell (Flex) or an if (re2c).',
+      ur: 'Qaida wohi: “s0 se letter par s1”. Khana (Flex) ya if (re2c).',
+      n: { say: 'Point at the first and third lines: same arrow, two ways to write it.', ask: 'Which form has no table?', ans: 're2c (the if / goto form).', watch: 'No need to write goto in the exam; just know re2c writes code, Flex writes tables.' } },
+
     { k: 'Concept', h: 'How big is the table?', ic: '🧮',
-      p: 'Number of cells = states × columns.',
+      p: 'Cells = states × columns.  A real language like C needs about 300 states.',
       tbl: { w: [0.3, 0.3, 0.4], h: ['States × columns', 'Cells', 'Note'], r: [
-        ['300 × 256', '76,800', 'one column per character'],
-        ['300 × 40', '12,000', 'with 40 character classes'],
-        ['saved', '64,800', 'that is 84 % smaller']
+        ['our DFA:  4 × 256', '1,024', 'without classes'],
+        ['our DFA:  4 × 3', '12', 'with letter / digit / other'],
+        ['C:  300 × 256', '76,800', 'one column per character'],
+        ['C:  300 × 40', '12,000', 'with 40 classes: 84 % smaller']
       ] },
       tk: 'Character classes alone make the table about 6 times smaller.',
       ur: 'Sirf character classes se table taqreeban 6 guna chhota ho jata hai.',
       n: { say: 'Work out 300 × 256 and 300 × 40 on the board with the class.', ask: 'Does a smaller table change the tokens?', ans: 'No. Only how the same table is stored.', watch: 'Compression removes repeated cells, not states. Minimisation removes states.' } },
 
-    { k: 'Example', h: 'Flex: three lines for the same tokens', ic: '⚔️',
+    { k: 'Example', h: 'Flex: what you write in  scan.l', ic: '⚔️',
       lines: [
         ['[a-zA-Z_][a-zA-Z0-9_]*', 'A letter, then letters or digits: a name.', 'Pehle letter, phir letters ya digits: naam.'],
         ['    { return lookup(yytext); }', 'Check the keyword list: keyword or ID.', 'Keyword list dekho: keyword ya ID.'],
@@ -400,6 +454,7 @@ module.exports = {
       n: { say: 'Compare with Session 7: the name branch, the number branch and the < case, each 5–10 lines.', ask: 'Fewer lines = faster scanner?', ans: 'No. Fewer lines = less work for the programmer. Speed is a separate question.', watch: '' } },
 
     { k: 'Concept', h: 'Add a new token  **  : what changes?', ic: '✏️',
+      p: '** means “power”:  2**3 = 8  (2 × 2 × 2). How much work to add it?',
       tbl: { w: [0.26, 0.5, 0.24], h: ['Approach', 'What you change', 'Work'], r: [
         ['Generated (Flex)', 'add one line:  "**" { return POW; }', 'tiny'],
         ['Table-driven', 'a class for *, one new state, a few cells', 'small'],
@@ -415,7 +470,7 @@ module.exports = {
         ['Work to write', 'most', 'medium', 'least'],
         ['Easy to change?', 'hard', 'easy', 'easiest'],
         ['Error messages', 'best', 'basic', 'basic'],
-        ['Who uses it', 'GCC, Clang, Go', 'configurable tools', 'student projects']
+        ['Example', 'GCC, Clang, Go', 'code-colour rules in editors', 'student projects']
       ] },
       tk: 'No single best way: pick by speed, effort and how often the language changes.',
       ur: 'Koi aik behtareen tareeqa nahi: raftaar, mehnat aur tabdeeli dekh kar chuno.',

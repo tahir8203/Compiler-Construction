@@ -311,3 +311,8 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 
 ## v47 — Session 8 slide 7 redone (2026-12-30)
 - "A DFA written as a table" became "From the diagram to the table": the s0 → s1 name diagram drawn above its 2-row table, cells say "✗ no arrow" / "✓ stop → ID". New slide 8 "The same table, cell by cell" explains each cell from its arrow. 41 slides.
+
+## v48 — Session 8: context and an example on every slide (2026-12-30)
+- New slides: "Same rule, two places" (Session 7 if-code vs table cell), "Where do the new cells come from?", "A bigger number DFA: 12 and 12.5" (s0→s2→s3→s4, needed for 12.x), "What is Flex?" (bread machine; scan.l → flex → lex.yy.c → gcc), "One rule, two forms" (cell vs if/goto).
+- Concrete examples added to: change the language ($ in names), two parts (map/traveller on x2=), five words (For instance column), 256 columns (row s0 with a, b, c … copies), se (12abc), table size (our 4-state DFA first), ** (2**3 = 8).
+- Fixed the rollback states: 12.x now uses s2 (number) and s3 (after the dot) on the ptr slide, the steps and the trace table. 46 slides.
