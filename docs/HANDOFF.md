@@ -316,3 +316,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 - New slides: "Same rule, two places" (Session 7 if-code vs table cell), "Where do the new cells come from?", "A bigger number DFA: 12 and 12.5" (s0→s2→s3→s4, needed for 12.x), "What is Flex?" (bread machine; scan.l → flex → lex.yy.c → gcc), "One rule, two forms" (cell vs if/goto).
 - Concrete examples added to: change the language ($ in names), two parts (map/traveller on x2=), five words (For instance column), 256 columns (row s0 with a, b, c … copies), se (12abc), table size (our 4-state DFA first), ** (2**3 = 8).
 - Fixed the rollback states: 12.x now uses s2 (number) and s3 (after the dot) on the ptr slide, the steps and the trace table. 46 slides.
+
+## v49 — Session 8 slides 9 and 10 animated side by side (2026-12-30)
+- New slide kind `match: { dia, cols, rows, steps: [{ hl:[x,y,w,h], ok:false|'end', cells:[[row,col,value]], cap }] }` (`match()` in s8-pptx.js): diagram left, table right starting with "?"; each click rings an arrow/state and fills the matching cells (values stay, rings leave). `PTRSTEP=k` renders up to step k.
+- Slide 9 "Fill the table from the diagram, click by click" uses it. Slide 10 "Two parts: the table (map) and the driver (traveller)" is now a `look` animation on x2= with the 2-row name table.

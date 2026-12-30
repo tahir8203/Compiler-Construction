@@ -371,6 +371,38 @@ function lookup(s, T) {
   captions(s, ONE != null ? T.steps.map((x, k) => k === ONE ? x[3] : '') : T.steps.map(x => x[3]), 4.95);
   step = L - 1;
 }
+/* diagram on the left, table on the right: the table starts with "?" and each click rings an arrow (or a state)
+   in the diagram and fills the matching cell; rings leave on the next click, filled cells stay */
+function match(s, M) {
+  const ONE = process.env.PTRSTEP == null ? null : +process.env.PTRSTEP;
+  diagram(s, M.dia, { still: true });
+  const tx = M.tx || 6.85, ty = M.ty || 2.15, c0 = 1.75, cw = 1.35, rh = 0.62, cols = M.cols.length, L = M.steps.length;
+  const CX = j => tx + c0 + j * cw, RY = i => ty + rh * (i + 1), TW = c0 + cols * cw;
+  s.addText('THE TABLE', { x: tx, y: ty - 0.42, w: TW, h: 0.34, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, align: 'center', margin: 0, isTextBox: true, objectName: A0('fade', 'Table title', true) });
+  s.addText('THE DIAGRAM', { x: MX, y: ty - 0.42, w: tx - MX - 0.3, h: 0.34, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, align: 'center', margin: 0, isTextBox: true, objectName: A0('fade', 'Diagram title') });
+  s.addShape(RR, { x: tx, y: ty, w: TW, h: rh, rectRadius: 0.08, fill: { color: C.accent1 }, objectName: A0('fade', 'Table head') });
+  s.addText('ROW = STATE', { x: tx, y: ty, w: c0, h: rh, fontSize: 12, bold: true, color: C.background1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Head 0') });
+  M.cols.forEach((h, j) => s.addText(h, { x: CX(j), y: ty, w: cw, h: rh, fontSize: 16, bold: true, color: C.background1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Head ' + (j + 1)) }));
+  M.rows.forEach((r, i) => {
+    s.addShape(pres.ShapeType.rect, { x: tx, y: RY(i), w: TW, h: rh, fill: { color: i % 2 ? 'F3F8F9' : 'FFFFFF' }, line: { color: 'D5E4E8', width: 0.75 }, objectName: A0('fade', 'Row ' + i) });
+    s.addText(r, { x: tx, y: RY(i), w: c0, h: rh, fontSize: 17, bold: true, color: C.text1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', `Row ${i} name`) });
+    M.cols.forEach((c, j) => s.addText('?', { x: CX(j), y: RY(i), w: cw, h: rh, fontSize: 20, bold: true, color: 'B5C4CA', align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', `Cell ${i}-${j}`) }));
+  });
+  M.steps.forEach((st, k) => {
+    if (ONE != null && k > ONE) return;
+    const live = ONE == null || k === ONE, nm0 = k ? '' : 'a';
+    const tag = nm => `A|${k}${nm0}|fade|${nm} ${k}` + (k === L - 1 ? '' : `|${k + 1}`), keep = nm => `A|${k}${nm0}|fade|${nm} ${k}`;
+    const col = st.ok === false ? C.accent4 : st.ok === 'end' ? C.accent3 : AMBER;
+    if (live && st.hl) s.addShape(RR, { x: st.hl[0], y: st.hl[1], w: st.hl[2], h: st.hl[3], rectRadius: 0.12, fill: { type: 'none' }, line: { color: col, width: 3.5, dashType: st.ok === false ? 'dash' : 'solid' }, objectName: tag('Ring') });
+    (st.cells || []).forEach(([i, j, v], q) => {
+      if (live) s.addShape(RR, { x: CX(j) - 0.03, y: RY(i) - 0.04, w: cw + 0.06, h: rh + 0.08, rectRadius: 0.08, fill: { type: 'none' }, line: { color: col, width: 3.5 }, objectName: tag('Cell ring ' + q) });
+      const bad = /✗/.test(v), good = /✓/.test(v);
+      s.addText(v, { shape: RR, rectRadius: 0.06, x: CX(j) + 0.07, y: RY(i) + 0.07, w: cw - 0.14, h: rh - 0.14, fill: { color: bad ? 'FBE3E1' : good ? 'DFF3E7' : 'FFF1DC' }, color: bad ? C.accent4 : good ? C.accent3 : 'A8650A', fontFace: bad || good ? undefined : MONO, fontSize: v.length > 6 ? 14 : 18, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: keep('Value ' + q) });
+    });
+  });
+  captions(s, M.steps.map((x, k) => ONE != null && k !== ONE ? '' : x.cap), 4.95);
+  step = L - 1;
+}
 /* quiz: a question card on one click, its answer on the next */
 function quiz(s, items, y) {
   const gap = Math.min(0.9, (5.5 - y) / items.length), ch = gap - 0.14;
@@ -429,6 +461,7 @@ N.slides.forEach((x, i) => {
   else if (x.tbl) table(s, x.tbl, y, hMax);
   else if (x.ptr) pointers(s, x.ptr);
   else if (x.look) lookup(s, x.look);
+  else if (x.match) match(s, x.match);
   else if (x.lines) codeLines(s, x.lines, y);
   else if (x.code) code(s, x.code, y, hMax);
   else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);

@@ -108,27 +108,27 @@ module.exports = {
       ur: 'Diagram mein teer hai → jahan jata hai woh likho. Teer nahi → ✗ (double circle mein ✓ ruko).',
       n: { say: 'Click 1: the arrow s0 → s1 on letter. Click 2: the loop on s1. Then the two table rows appear: point from each arrow to its cell.', ask: 'Why is (s0, digit) ✗?', ans: 'There is no arrow from s0 on a digit: a name cannot start with a digit.', watch: 'Rows are states, columns are kinds of characters. Say it twice.' } },
 
-    { k: 'Concept', h: 'The same table, cell by cell', ic: '🔍',
-      steps: [
-        ['Row s0, column letter: arrow s0 → s1 on a letter. So the cell is  s1.', 'Row s0, letter: s0 se s1 ka teer hai. Is liye khana = s1.'],
-        ['Row s0, column digit: NO arrow. A name cannot start with a digit → ✗.', 'Row s0, digit: koi teer nahi. Naam digit se shuru nahi hota → ✗.'],
-        ['Row s1, letter or digit: the loop on s1. So the cell is  s1  (stay).', 'Row s1, letter ya digit: s1 ka loop. Khana = s1 (wahin raho).'],
-        ['Row s1, column other: no arrow, but s1 is a double circle → stop, token ID.', 'Row s1, other: teer nahi, magar s1 double circle → ruko, token ID.']
-      ],
-      tk: 'One cell = one question: “I am here, I read this. Where do I go?”',
-      ur: 'Aik khana = aik sawal: “Main is row mein hoon, yeh character parha. Ab kahan jaun?”',
-      n: { say: 'Keep the previous slide visible on the board. Read each sentence and point at the arrow, then at the cell.', ask: 'Read  ab1+ : which cells do you use?', ans: '(s0, letter) = s1, (s1, letter) = s1, (s1, digit) = s1, (s1, other) = stop → ID "ab1".', watch: '' } },
-    { k: 'Concept', h: 'Two parts: the table and the driver', ic: '🧩',
-      steps: [
-        ['TABLE = the map. It knows: from s0, a letter goes to s1.', 'TABLE = naqsha. Usay pata hai: s0 se letter par s1.'],
-        ['DRIVER = the traveller. On  x2=  it reads x, asks the table, moves to s1.', 'DRIVER = musafir. x2= par x parhta hai, table se poochta hai, s1 mein jata hai.'],
-        ['It keeps asking: 2 → s1 again. Then = → no way on (✗): stop, token ID "x2".', 'Poochta rehta hai: 2 → phir s1. Phir = → rasta nahi (✗): ruko, token ID "x2".'],
-        ['New language? New table. The driver code is never touched.', 'Nayi zabaan? Naya table. Driver ka code nahi chhoote.']
-      ],
-      tk: 'The table is the map, the driver is the traveller. New city? New map, same traveller.',
-      ur: 'Table naqsha hai, driver musafir. Naya shehar? Naya naqsha, wohi musafir.',
-      n: { say: 'Like a calculator: the buttons (driver) are the same; only the numbers you type (table) change.', ask: 'Is this slower than hand-coded?', ans: 'A little: every character costs an array lookup. The table is much easier to change.', watch: '' } },
-
+    { k: 'Animation', h: 'Fill the table from the diagram, click by click', ic: '🔍',
+      match: { dia: { r: 0.42, start: 's0', states: [['s0', 1.75, 2.95], ['s1', 4.85, 2.95, true]], edges: [['s0', 's1', 'letter', 0], ['s1', 's1', 'letter, digit', 'down']] }, cols: ['letter', 'digit', 'other'], rows: ['s0  start', 's1  name'], steps: [
+        { cap: 'The table is empty (?). Each click: look at the diagram, fill ONE cell.' },
+        { hl: [2.15, 2.45, 2.3, 0.85], cells: [[0, 0, 's1']], cap: 'Arrow s0 → s1 on a letter.  So row s0, letter = s1.' },
+        { hl: [1.15, 2.3, 1.2, 1.3], ok: false, cells: [[0, 1, '✗'], [0, 2, '✗']], cap: 'From s0: NO arrow for a digit or other.  So ✗ (a name cannot start so).' },
+        { hl: [3.7, 3.3, 2.3, 1.4], cells: [[1, 0, 's1'], [1, 1, 's1']], cap: 'Loop on s1 for letter, digit.  So row s1: letter = s1, digit = s1.' },
+        { hl: [4.25, 2.35, 1.2, 1.2], ok: 'end', cells: [[1, 2, '✓ stop']], cap: 'No arrow for other, but s1 is a double circle → stop: token ID.' }
+      ] },
+      tk: 'Arrow → write where it goes.  No arrow → ✗,  or ✓ stop if it is a double circle.',
+      ur: 'Teer hai → jahan jata hai likho. Teer nahi → ✗, ya double circle ho to ✓ ruko.',
+      n: { say: 'Before each click, ask: is there an arrow? Where does it go? Then click to check.', ask: 'Why is row s0, digit = ✗?', ans: 'No arrow from s0 on a digit: a name cannot start with a digit.', watch: 'Left = diagram, right = table: the same machine.' } },
+    { k: 'Animation', h: 'Two parts: the table (map) and the driver (traveller)', ic: '🧩',
+      look: { input: 'x2=', cols: ['letter', 'digit', 'other'], rows: [['s0  start', 's1', '✗', '✗'], ['s1  name', 's1', 's1', 'stop']], cls: { x: 'letter', '2': 'digit', '=': 'other' }, steps: [
+        [0, 0, null, 'The DRIVER is the traveller. It starts in row s0 and looks at x.'],
+        [0, 0, 0, 'It asks the TABLE (the map): row s0, letter → s1. Go to s1.'],
+        [1, 1, 1, '2 is a digit: row s1, digit → s1. Stay in s1.'],
+        [1, 2, 2, '= is other: row s1, other → stop. Token: ID "x2".']
+      ] },
+      tk: 'Table = the map (never moves).  Driver = the traveller (asks the map at every step).',
+      ur: 'Table = naqsha (kabhi nahi hilta). Driver = musafir (har qadam par naqshe se poochta hai).',
+      n: { say: 'Play the traveller: walk across the room asking the class “which way?” at every character.', ask: 'New language: what changes, the map or the traveller?', ans: 'Only the map (the table).', watch: '' } },
     { k: 'Concept', h: 'Five words you will hear today', ic: '📚',
       tbl: { w: [0.2, 0.4, 0.4], h: ['New word', 'Simple meaning', 'For instance'], r: [
         ['delta', 'the name of the table', 'delta[s0][letter] = s1'],
