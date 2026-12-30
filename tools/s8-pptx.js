@@ -332,6 +332,45 @@ function pointers(s, P) {
   captions(s, ONE != null ? P.steps.map((x, k) => k === ONE ? x[2] : '') : P.steps.map(x => x[2]), 4.92);
   step = L - 1;
 }
+/* a table lookup, click by click: input boxes on top, the table below; each step rings the row (state),
+   the column (class), lights the character being looked at and fills the cell that gives the next state */
+function lookup(s, T) {
+  const ONE = process.env.PTRSTEP == null ? null : +process.env.PTRSTEP;
+  const L = T.steps.length, inp = [...T.input], bw = 0.62, ix = MX + 1.25, iy = 1.95;
+  s.addText('INPUT', { x: MX, y: iy, w: 1.2, h: 0.54, fontSize: 13, bold: true, charSpacing: 2, color: C.accent6, valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Input label', true) });
+  inp.forEach((ch, k) => s.addText(ch, { shape: RR, rectRadius: 0.06, x: ix + k * (bw + 0.08), y: iy, w: bw, h: 0.54, fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, color: C.text1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('fade', 'Input ' + k) }));
+  const tx = MX, ty = 2.72, c0 = 2.1, cw = 1.35, rh = 0.5, cols = T.cols.length;
+  const CX = j => tx + c0 + j * cw, RY = i => ty + rh * (i + 1);
+  s.addShape(RR, { x: tx, y: ty, w: c0 + cols * cw, h: rh, rectRadius: 0.08, fill: { color: C.accent1 }, objectName: A0('fade', 'Table head', true) });
+  s.addText('ROW = STATE', { x: tx, y: ty, w: c0, h: rh, fontSize: 12, bold: true, charSpacing: 1, color: C.background1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Head 0') });
+  T.cols.forEach((h, j) => s.addText(h, { x: CX(j), y: ty, w: cw, h: rh, fontSize: 15, bold: true, color: C.background1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Head ' + (j + 1)) }));
+  T.rows.forEach((r, i) => {
+    s.addShape(pres.ShapeType.rect, { x: tx, y: RY(i), w: c0 + cols * cw, h: rh, fill: { color: i % 2 ? 'F3F8F9' : 'FFFFFF' }, line: { color: 'D5E4E8', width: 0.75 }, objectName: A0('fade', 'Row ' + i) });
+    s.addText(r[0], { x: tx, y: RY(i), w: c0, h: rh, fontSize: 16, bold: true, color: C.text1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', `Row ${i} name`) });
+    r.slice(1).forEach((c, j) => s.addText(c, { x: CX(j), y: RY(i), w: cw, h: rh, fontFace: MONO, fontSize: 17, bold: true, color: c === 'se' ? C.accent4 : C.accent1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', `Cell ${i}-${j}`) }));
+  });
+  const px = tx + c0 + cols * cw + 0.35, pw = MX + CW - px;
+  T.steps.forEach(([ri, ci, col], k) => {
+    if (ONE != null && k !== ONE) return;
+    const tag = nm => `A|${k}${k ? '' : 'a'}|fade|${nm} ${k}` + (k === L - 1 ? '' : `|${k + 1}`);
+    s.addText(inp[ci], { shape: RR, rectRadius: 0.06, x: ix + ci * (bw + 0.08), y: iy, w: bw, h: 0.54, fill: { color: AMBER }, color: C.background1, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: tag('Char') });
+    for (let q = 0; q < ci; q++) s.addText(inp[q], { shape: RR, rectRadius: 0.06, x: ix + q * (bw + 0.08), y: iy, w: bw, h: 0.54, fill: { color: 'D9E6EA' }, color: C.accent6, fontFace: MONO, fontSize: 24, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: tag('Done ' + q) });
+    s.addShape(RR, { x: tx - 0.05, y: RY(ri) - 0.04, w: c0 + cols * cw + 0.1, h: rh + 0.08, rectRadius: 0.06, fill: { type: 'none' }, line: { color: C.accent1, width: 3.5 }, objectName: tag('Row ring') });
+    const cls = T.cls[inp[ci]] , st = T.rows[ri][0].split(' ')[0];
+    let lines = [{ text: 'I am in:  ', options: { bold: true, color: C.accent6 } }, { text: st, options: { bold: true, fontFace: MONO, color: C.accent1, breakLine: true } },
+                 { text: 'I look at:  ', options: { bold: true, color: C.accent6 } }, { text: inp[ci] === ' ' ? '␣' : inp[ci], options: { bold: true, fontFace: MONO, color: 'A8650A', breakLine: true } }];
+    if (col != null) {
+      const cell = T.rows[ri][col + 1];
+      s.addShape(RR, { x: CX(col) - 0.03, y: ty - 0.05, w: cw + 0.06, h: rh * (T.rows.length + 1) + 0.1, rectRadius: 0.06, fill: { type: 'none' }, line: { color: AMBER, width: 3.5, dashType: 'dash' }, objectName: tag('Col ring') });
+      s.addText(cell, { shape: RR, rectRadius: 0.06, x: CX(col) + 0.08, y: RY(ri) + 0.05, w: cw - 0.16, h: rh - 0.1, fill: { color: cell === 'se' ? C.accent4 : C.accent3 }, color: C.background1, fontFace: MONO, fontSize: 17, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: tag('Cell hit') });
+      lines = lines.concat([{ text: 'Its class:  ', options: { bold: true, color: C.accent6 } }, { text: cls, options: { bold: true, color: 'A8650A', breakLine: true } },
+                            { text: 'Cell says:  ', options: { bold: true, color: C.accent6 } }, { text: cell === 'se' ? 'se → STOP' : cell, options: { bold: true, fontFace: MONO, color: cell === 'se' ? C.accent4 : C.accent3 } }]);
+    }
+    s.addText(lines, { shape: RR, rectRadius: 0.1, x: px, y: ty, w: pw, h: rh * (T.rows.length + 1), fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, fontSize: 19, valign: 'middle', margin: 12, paraSpaceAfter: 4, objectName: tag('Panel') });
+  });
+  captions(s, ONE != null ? T.steps.map((x, k) => k === ONE ? x[3] : '') : T.steps.map(x => x[3]), 4.95);
+  step = L - 1;
+}
 /* quiz: a question card on one click, its answer on the next */
 function quiz(s, items, y) {
   const gap = Math.min(0.9, (5.5 - y) / items.length), ch = gap - 0.14;
@@ -389,6 +428,7 @@ N.slides.forEach((x, i) => {
   else if (x.test) tester(s, x.test, y, hMax);
   else if (x.tbl) table(s, x.tbl, y, hMax);
   else if (x.ptr) pointers(s, x.ptr);
+  else if (x.look) lookup(s, x.look);
   else if (x.lines) codeLines(s, x.lines, y);
   else if (x.code) code(s, x.code, y, hMax);
   else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);

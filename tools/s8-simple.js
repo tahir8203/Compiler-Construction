@@ -31,7 +31,7 @@ module.exports = {
     'next state = delta[state][ charClass[c] ].',
     'se is the error state: the driver stops before entering it.',
     'Longest match: roll back to the last accepting place (12.x → NUM 12).',
-    'Flex writes tables + a driver; re2c writes goto code.',
+    'Flex writes a table + a loop; re2c writes plain code.',
     'Hand-coded = fastest, generated = least work, table-driven = easiest to change.'
   ],
   homework: [
@@ -64,6 +64,27 @@ module.exports = {
       tk: 'Table = the language. Driver = the same code for every language.',
       ur: 'Table = zabaan. Driver = har zabaan ke liye aik hi code.',
       n: { say: 'A train timetable on the station wall: when trains change, only the timetable is replaced, not the station master.', ask: 'Which part knows about identifiers and numbers?', ans: 'Only the table. The loop knows nothing about tokens.', watch: 'Students mix up this table (the DFA) with the symbol table (names in the program). Different tables, different jobs.' } },
+
+    { k: 'Example', h: 'You already read tables like this', ic: '🗓️',
+      p: 'Your class timetable. Row = your class.  Column = the day.  Cell = your room.',
+      tbl: { w: [0.25, 0.25, 0.25, 0.25], h: ['Class (row)', 'Monday', 'Tuesday', 'Wednesday'], r: [
+        ['BS-1', 'Room 3', 'Lab 1', 'Room 3'],
+        ['BS-2', 'Lab 2', 'Room 7', 'Lab 1'],
+        ['BS-3', 'Room 5', 'Room 5', 'Lab 2']
+      ] },
+      tk: 'BS-2 on Tuesday?  Row BS-2, column Tuesday  →  Room 7.  A scanner table works the SAME way.',
+      ur: 'BS-2 Tuesday ko? Row BS-2, column Tuesday → Room 7. Scanner ka table bhi bilkul aise hi.',
+      n: { say: 'Ask three students: BS-1 on Wednesday? BS-3 on Monday? Everyone can do it with a finger: across, then down.', ask: 'What do you need to find a room?', ans: 'Two things: your row (class) and your column (day).', watch: 'This is the whole idea of today. Say it slowly.' } },
+
+    { k: 'Concept', h: 'Scanner table = timetable', ic: '🔁',
+      tbl: { w: [0.3, 0.35, 0.35], h: ['', 'Timetable', 'Scanner table'], r: [
+        ['Row', 'your class  (BS-2)', 'where you are now  (state s0)'],
+        ['Column', 'the day  (Tuesday)', 'kind of character  (letter)'],
+        ['Cell', 'your room  (Room 7)', 'where to go next  (s1)']
+      ] },
+      tk: 'Row = state,  column = kind of character,  cell = next state.',
+      ur: 'Row = state, column = character ki qisam, khana = agli state.',
+      n: { say: 'Point at the timetable slide and this one side by side.', ask: 'In the scanner, what is the “day”?', ans: 'The kind (class) of the character we read: letter, digit or other.', watch: '' } },
 
     { k: 'Concept', h: 'A DFA written as a table', ic: '📊',
       p: 'The name DFA from Session 6, but as a table. Row = where you are. Column = what you read.',
@@ -188,11 +209,11 @@ module.exports = {
       n: { say: 'Click slowly. After each click ask: which row of the table is this?', ask: 'Why does s2 on a letter go to se?', ans: 'A number cannot contain letters. 12abc gives NUM 12, then a new token abc.', watch: 'se is drawn dashed: no arrow ever leaves it toward an accepting state.' } },
 
     { k: 'Example', h: 'The whole DFA as one table', ic: '🗂️',
-      tbl: { w: [0.2, 0.17, 0.17, 0.17, 0.29], h: ['delta', 'letter', 'digit', 'other', 'Accepting?'], r: [
-        ['s0', 's1', 's2', 'se', 'no'],
-        ['s1', 's1', 's1', 'se', 'yes → ID'],
-        ['s2', 'se', 's2', 'se', 'yes → NUM'],
-        ['se', 'se', 'se', 'se', 'no (dead end)']
+      tbl: { w: [0.24, 0.16, 0.16, 0.16, 0.28], h: ['State (row)', 'letter', 'digit', 'other', 'Good token?'], r: [
+        ['s0  start', 's1', 's2', 'se', 'no'],
+        ['s1  name', 's1', 's1', 'se', 'yes → ID'],
+        ['s2  number', 'se', 's2', 'se', 'yes → NUM'],
+        ['se  dead end', 'se', 'se', 'se', 'no']
       ] },
       tk: '4 rows × 3 columns describe names AND numbers completely.',
       ur: '4 rows aur 3 columns mein naam aur number dono poore aa gaye.',
@@ -209,24 +230,29 @@ module.exports = {
       ur: 'Agla khana se hai? Jahan ho wahin ruko aur token de do.',
       n: { say: 'Walk toward the door, see the “no entry” sign, and stop with your foot in the air: the character is NOT read.', ask: 'Is the character that leads to se read?', ans: 'No. It stays for the next token.', watch: '' } },
 
-    { k: 'Animation', h: 'Run the table on  x2', ic: '▶️',
-      run: { dia: IDNUM(3.2, [0, 0, 0, 0], [5.6, 9.0, 11.9], 1.1, 0.34), input: 'x2', path: ['s0', 's1', 's1'], ok: true, text: '✓ = leads to se: stop, ID "x2"' },
-      tk: 'x is a letter → s1.  2 is a digit → s1.  = is other → se, so stop: ID "x2".',
-      ur: 'x letter → s1, 2 digit → s1, = other → se, is liye ruko: ID "x2".',
-      n: { say: 'At each click ask: state? character? class? cell? Let them answer before you click.', ask: 'Where does the next token start?', ans: 'At the = , which was not read.', watch: 'The driver does not retract here: it never read the =.' } },
-
-    { k: 'Example', h: 'The same run, cell by cell:  x2=45;', ic: '🗂️',
-      tbl: { w: [0.1, 0.12, 0.14, 0.14, 0.14, 0.36], h: ['Call', 'State', 'Char', 'Class', 'Cell', 'What happens'], r: [
-        ['1', 's0', 'x', 'letter', 's1', 'read x'],
-        ['1', 's1', '2', 'digit', 's1', 'read 2'],
-        ['1', 's1', '=', 'other', 'se', 'stop → ID "x2"'],
-        ['3', 's0', '4', 'digit', 's2', 'read 4'],
-        ['3', 's2', '5', 'digit', 's2', 'read 5'],
-        ['3', 's2', ';', 'other', 'se', 'stop → NUM "45"']
+    { k: 'Animation', h: 'Use the table, click by click:  x2=', ic: '👆',
+      look: { input: 'x2=', cols: ['letter', 'digit', 'other'], rows: [['s0  start', 's1', 's2', 'se'], ['s1  name', 's1', 's1', 'se'], ['s2  number', 'se', 's2', 'se']], cls: { x: 'letter', '2': 'digit', '=': 'other', '4': 'digit', '5': 'digit', ';': 'other' }, steps: [
+        [0, 0, null, 'Start: every token starts in row s0. First character: x.'],
+        [0, 0, 0, 'x is a letter → column letter. Row s0 + letter = s1. Go to s1.'],
+        [1, 1, null, 'Now we are in row s1. Next character: 2.'],
+        [1, 1, 1, '2 is a digit → column digit. Row s1 + digit = s1. Stay in s1.'],
+        [1, 2, null, 'Still in row s1. Next character: =.'],
+        [1, 2, 2, '= is other → row s1 + other = se: dead end. STOP. Token: ID "x2".']
       ] },
-      tk: 'Every call starts again in s0. (Call 2 gives  =  and call 4 gives  ;  from extra rows.)',
-      ur: 'Har call phir s0 se shuru. (= aur ; ke liye table mein mazeed rows hoti hain.)',
-      n: { say: 'Let students fill State, Class and Cell before revealing each row.', ask: 'In call 1, why is = not read?', ans: 'delta[s1][other] = se, so the driver stops before reading it.', watch: 'Students restart from s1 at the next call. Every token starts in s0.' } },
+      tk: 'Each step: find your row, find the column of the character, read the cell.',
+      ur: 'Har qadam: apni row dhoondo, character ka column dhoondo, khana parho.',
+      n: { say: 'Before each click ask the class: which row? which column? what does the cell say? Then click to check.', ask: 'Was the = read?', ans: 'No. It leads to se, so we stop before it. The next token starts with =.', watch: 'Grey boxes are already read; the amber box is the one we are looking at.' } },
+
+    { k: 'Animation', h: 'Your turn first, then click:  45;', ic: '🔢',
+      look: { input: '45;', cols: ['letter', 'digit', 'other'], rows: [['s0  start', 's1', 's2', 'se'], ['s1  name', 's1', 's1', 'se'], ['s2  number', 'se', 's2', 'se']], cls: { x: 'letter', '2': 'digit', '=': 'other', '4': 'digit', '5': 'digit', ';': 'other' }, steps: [
+        [0, 0, null, 'Start in row s0. First character: 4.'],
+        [0, 0, 1, '4 is a digit → row s0 + digit = s2. Go to s2 (a number).'],
+        [2, 1, 1, '5 is a digit → row s2 + digit = s2. Stay in s2.'],
+        [2, 2, 2, '; is other → row s2 + other = se: dead end. STOP. Token: NUM "45".']
+      ] },
+      tk: 'Same table, same steps — this time we end in s2, so the token is a NUMBER.',
+      ur: 'Wohi table, wohi qadam — is baar s2 mein ruke, is liye token NUMBER hai.',
+      n: { say: 'Let students say each answer before you click.', ask: 'Which row would 12abc stop in?', ans: 'In s2 after 12, because s2 + letter = se. Token NUM "12".', watch: '' } },
 
     { k: 'Quiz', h: 'Your turn: the table', ic: '🙋',
       quiz: [
@@ -242,15 +268,15 @@ module.exports = {
     /* ---------- Driver and rollback ---------- */
     { sec: true, k: 'Example', h: 'The driver loop, line by line', ic: '🔁',
       lines: [
-        ['state = s0; lexemeBegin = forward;', 'Every token starts in s0. Mark where.', 'Har token s0 se shuru. Jagah yaad rakho.'],
-        ['for (;;) {', 'Repeat …', 'Dohraate jao …'],
-        ['  next = delta[state][charClass[peek()]];', 'Look at the next char (do not read it): cell?', 'Agla character dekho (parho nahi): khana?'],
-        ['  if (next == se) break;', 'Dead end? Stop here.', 'Band gali? Yahin ruko.'],
-        ['  nextChar(); state = next; }', 'Otherwise read it and move.', 'Warna parho aur aage barho.'],
-        ['return accepting[state] ? token : error;', 'Accepting? Give the token. If not: error.', 'Accepting hai? Token do. Warna error.']
+        ['state = s0;', 'Every token starts in row s0.', 'Har token row s0 se shuru hota hai.'],
+        ['while (true) {', 'Repeat these steps:', 'Yeh qadam dohraate jao:'],
+        ['  c = peek();', 'Look at the next character (do not take it).', 'Agla character dekho (abhi lo mat).'],
+        ['  next = delta[state][charClass[c]];', 'Read the cell: row = state, column = class.', 'Khana parho: row = state, column = class.'],
+        ['  if (next == se) break;', 'Cell says dead end? Stop.', 'Khana band gali kahe? Ruk jao.'],
+        ['  nextChar(); state = next; }', 'Otherwise take the character and move.', 'Warna character lo aur aage barho.']
       ],
-      tk: 'Peek, look up, move. Stop when the next cell is se.',
-      ur: 'Dekho, khana dhoondo, aage barho. Agla khana se ho to ruko.',
+      tk: 'This loop is exactly the clicks you just saw. After it: good state → token, else → error.',
+      ur: 'Yeh loop wohi clicks hain jo abhi dekhe. Phir achhi state = token, warna error.',
       n: { say: 'Walking on stepping stones: look at the next stone; if it is missing, stop where you stand. About ten lines run ANY table.', ask: 'Does this loop know what an identifier is?', ans: 'No. Only the table does.', watch: 'peek() before moving: so nothing has to be given back when it stops.' } },
 
     { k: 'Concept', h: 'A problem:  12.x', ic: '🤔',
@@ -267,32 +293,29 @@ module.exports = {
     { k: 'Animation', h: 'Rollback on  12.x ,  click by click', ic: '↩️',
       ptr: { buf: '12.x', steps: [
         [0, 0, 'Start in s0. Both fingers on box 0.'],
-        [0, 1, 'Read 1 → s1. Accepting! Remember: a good token ends after box 0.'],
-        [0, 2, 'Read 2 → s1. Accepting! Last good place is now after box 1.'],
-        [0, 3, 'Read . → s2. NOT accepting: “12.” is not a number yet.'],
+        [0, 1, 'Read 1 → s1. Good token so far (“1”). Put a bookmark here.'],
+        [0, 2, 'Read 2 → s1. Good token so far (“12”). Move the bookmark here.'],
+        [0, 3, 'Read . → s2.  “12.” is NOT a good number yet. Bookmark stays.'],
         [0, 3, 'Next is x: delta[s2][other] = se. Dead end — stuck in s2!', 3],
-        [0, 2, 'Roll back to the last good place: give the dot back. State s1 again.'],
+        [0, 2, 'Go back to the bookmark: give the dot back. We are at “12” again.'],
         [0, 2, 'Token: NUM "12". The next token starts at box 2 (the dot).']
       ] },
       tk: 'Run as far as you can, then go back to the last accepting place.',
       ur: 'Jitna aage ja sakte ho jao, phir aakhri accepting jagah par wapas aao.',
       n: { say: 'Act it out with two fingers on the board: walk, get stuck, step back.', ask: 'What about 12.5; ?', ans: 'It reaches s3 after 5 (accepting), then ; is a dead end: NUM "12.5", only ; is left.', watch: 'Only the reading finger goes back.' } },
 
-    { k: 'Example', h: 'A driver that remembers the last good place', ic: '🧠',
-      lines: [
-        ['state = s0; lastGood = -1;', 'Start. No good token found yet.', 'Shuru. Abhi koi achha token nahi mila.'],
-        ['while (state != se) {', 'Run until the dead end …', 'Band gali tak chalte jao …'],
-        ['  if (accepting[state])', 'Is this an accepting state?', 'Kya yeh accepting state hai?'],
-        ['    { lastGood = forward; goodState = state; }', 'Yes: remember the place and the state.', 'Haan: jagah aur state yaad rakho.'],
-        ['  state = delta[state][charClass[nextChar()]]; }', 'Read one char and follow the table.', 'Aik character parho, table ke mutabiq chalo.'],
-        ['forward = lastGood;  return goodState;', 'Roll back to the good place, give the token.', 'Achhi jagah wapas jao, token do.']
+    { k: 'Concept', h: 'Rollback in three simple steps', ic: '🔖',
+      steps: [
+        ['Every time you are in a GOOD state (s1 or s2), put a bookmark there.', 'Jab bhi achhi state (s1 ya s2) mein ho, wahan bookmark lagao.'],
+        ['Keep reading until the table says se (dead end).', 'Parhte raho jab tak table se (band gali) na kahe.'],
+        ['Go back to the bookmark. The text up to it is the token.', 'Bookmark par wapas jao. Wahan tak ka text hi token hai.'],
+        ['The characters after the bookmark are read again by the next call.', 'Bookmark ke baad wale characters agli call mein dobara parhe jate hain.']
       ],
-      tk: 'Keep a bookmark at the last accepting place. When stuck, jump back to it.',
-      ur: 'Aakhri accepting jagah par bookmark rakho. Phanso to wahin wapas jao.',
-      n: { say: 'Like a bookmark in a book: every time you pass a good page, move the bookmark. This is how Flex’s driver works. (If lastGood is still −1: nothing matched, report an error.)', ask: 'On 12.x, where is the bookmark at the end?', ans: 'After the 2 (forward = 2), with state s1.', watch: '' } },
-
+      tk: 'Bookmark the last good place; when stuck, jump back to it.',
+      ur: 'Aakhri achhi jagah par bookmark; phanso to wahin wapas.',
+      n: { say: 'Reading a book: you move your bookmark each time you finish a good chapter. If the next pages are torn, you go back to the bookmark. Flex works exactly like this. (The textbook, Cooper & Torczon, uses a stack of states for the same job.)', ask: 'On 12.x, where is the bookmark at the end?', ans: 'After the 2, in state s1.', watch: 'Keep code out of this slide: the idea is enough.' } },
     { k: 'Example', h: 'Trace it:  12.x', ic: '🔍',
-      tbl: { w: [0.14, 0.18, 0.2, 0.2, 0.28], h: ['Read', 'New state', 'Accepting?', 'Bookmark', 'Note'], r: [
+      tbl: { w: [0.14, 0.18, 0.2, 0.2, 0.28], h: ['Read', 'New state', 'Good token?', 'Bookmark', 'Note'], r: [
         ['1', 's1', 'yes', 'after 1', 'good so far'],
         ['2', 's1', 'yes', 'after 2', 'good so far'],
         ['.', 's2', 'no', 'after 2', 'not yet a number'],
@@ -302,17 +325,6 @@ module.exports = {
       tk: 'The bookmark stays at “after 2”, so the token is NUM "12" and . x are read again later.',
       ur: 'Bookmark “2 ke baad” par raha, is liye token NUM "12", aur . x baad mein dobara parhe jayenge.',
       n: { say: 'Cover the Bookmark column and let students fill it.', ask: 'Which characters are read twice?', ans: 'The dot and the x: they start the next calls.', watch: 'The bookmark only moves in accepting states.' } },
-
-    { k: 'Idea', h: 'The textbook way: a stack of breadcrumbs', ic: '🧱',
-      pts: [
-        ['🍞', 'Cooper & Torczon push each state they leave on a STACK, like breadcrumbs.', 'Kitab mein har chhori hui state STACK par rakhi jati hai, jaise roti ke tukre.'],
-        ['🧹', 'In an accepting state the stack is cleared: we never go back further.', 'Accepting state par stack saaf: is se peeche kabhi nahi jana.'],
-        ['↩️', 'Stuck? Pop states and give characters back until one is accepting.', 'Phans gaye? States nikalo, characters wapas do, jab tak accepting na mile.'],
-        ['🟰', 'Same answer as the bookmark:  12.x  →  NUM "12".', 'Jawab wohi jo bookmark ka: 12.x → NUM "12".']
-      ],
-      tk: 'Bookmark or breadcrumbs: both go back to the last accepting place.',
-      ur: 'Bookmark ho ya tukre: dono aakhri accepting jagah par wapas le jate hain.',
-      n: { say: 'Hansel and Gretel: drop crumbs as you walk, pick them up on the way back. A marker BAD at the bottom of the stack means “nothing matched at all”.', ask: 'Why clear the stack in an accepting state?', ans: 'We will never need to go back past the last accepting state.', watch: 'Do not confuse se (in the table) with BAD (on the stack).' } },
 
     { k: 'Quiz', h: 'Your turn: driver and rollback', ic: '🙋',
       quiz: [
@@ -334,10 +346,10 @@ module.exports = {
 
     { k: 'Idea', h: 'What is inside  lex.yy.c ?', ic: '🔎',
       pts: [
-        ['🗂️', 'A class array (Flex calls it  yy_ec ): our charClass[].', 'Class array (yy_ec): hamara charClass[].'],
-        ['📊', 'Packed transition tables: our delta, squeezed small.', 'Dabaye hue tables: hamara delta, chhota kar ke.'],
-        ['🔁', 'A driver,  yylex() : the same loop as ours.', 'Driver yylex(): wohi loop jo humne likha.'],
-        ['🧠', 'A bookmark for the last accepting place: rollback.', 'Aakhri accepting jagah ka bookmark: rollback.']
+        ['🧺', 'The groups of characters: our letter / digit / other.', 'Characters ke groups: hamare letter / digit / other.'],
+        ['📊', 'The table: rows = states, columns = groups (made small).', 'Table: rows = states, columns = groups (chhota kar ke).'],
+        ['🔁', 'The loop  yylex() : the same loop as ours.', 'Loop yylex(): wohi loop jo humne dekha.'],
+        ['🔖', 'A bookmark for the last good place: rollback.', 'Aakhri achhi jagah ka bookmark: rollback.']
       ],
       tk: 'Flex writes exactly the parts we wrote by hand today.',
       ur: 'Flex wohi hisse likhta hai jo humne aaj haath se likhe.',
@@ -346,25 +358,12 @@ module.exports = {
     { k: 'Concept', h: 'Two kinds of output', ic: '⚖️',
       tbl: { w: [0.24, 0.38, 0.38], h: ['Tool', 'What it writes', 'Like…'], r: [
         ['Flex, Lex', 'tables + one driver loop', 'a recipe card you read step by step'],
-        ['re2c', 'C code with goto jumps', 'a cook who knows it by heart'],
+        ['re2c', 'plain C code (if and jump), no table', 'a cook who knows it by heart'],
         ['both', 'from the same regular expressions', 'the same dish in the end']
       ] },
       tk: 'Table-driven (Flex) or direct code (re2c): same tokens, different form.',
       ur: 'Table wala (Flex) ya seedha code (re2c): tokens wohi, shakal alag.',
       n: { say: 're2c is used by PHP’s scanner and the Ninja build tool.', ask: 'Does Flex write goto code?', ans: 'No. Flex is always table-driven; that is re2c.', watch: 'Old books say Flex -f makes goto code. It makes full (unpacked) tables.' } },
-
-    { k: 'Example', h: 'The same DFA as direct code', ic: '↪️',
-      lines: [
-        ['s0: c = nextChar();', 'Row s0 becomes a LABEL. Read a char.', 'Row s0 aik LABEL ban gayi. Character parho.'],
-        ['    if (isLetter(c)) goto s1;', 'Cell (s0, letter) = s1 → jump to s1.', 'Khana (s0, letter) = s1 → s1 par jao.'],
-        ['    if (isDigit(c))  goto s2;', 'Cell (s0, digit) = s2 → jump to s2.', 'Khana (s0, digit) = s2 → s2 par jao.'],
-        ['s1: c = nextChar();', 'Row s1: read the next char.', 'Row s1: agla character parho.'],
-        ['    if (isLetterOrDigit(c)) goto s1;', 'The loop on s1: jump back to s1.', 's1 ka loop: wapas s1 par.'],
-        ['    retract(); return ID;', 'Other: give it back, return ID.', 'Kuch aur: wapas do, ID lautao.']
-      ],
-      tk: 'Each row becomes a label, each cell a test and a jump. No table at run time.',
-      ur: 'Har row aik label, har khana aik test aur jump. Chalte waqt koi table nahi.',
-      n: { say: 'Put the table next to this code and match them. This is what re2c writes, and it is basically the Session 7 scanner with gotos.', ask: 'Why is this faster than the table?', ans: 'No array lookup per character: just compares and jumps.', watch: '“Never use goto” is for people. Nobody edits generated code by hand.' } },
 
     { k: 'Concept', h: 'How big is the table?', ic: '🧮',
       p: 'Number of cells = states × columns.',
@@ -376,17 +375,6 @@ module.exports = {
       tk: 'Character classes alone make the table about 6 times smaller.',
       ur: 'Sirf character classes se table taqreeban 6 guna chhota ho jata hai.',
       n: { say: 'Work out 300 × 256 and 300 × 40 on the board with the class.', ask: 'Does a smaller table change the tokens?', ans: 'No. Only how the same table is stored.', watch: 'Compression removes repeated cells, not states. Minimisation removes states.' } },
-
-    { k: 'Idea', h: 'Packing the table even smaller', ic: '🧳',
-      pts: [
-        ['🧳', 'Like packing a suitcase: roll clothes into the gaps between shoes.', 'Jaise suitcase: kapre joton ke beech ki khali jagah mein.'],
-        ['👯', 'Two rows exactly the same? Keep only one.', 'Do rows bilkul aik jaisi? Sirf aik rakho.'],
-        ['📌', 'Store only the cells that are NOT the error state.', 'Sirf woh khane rakho jo error state nahi.'],
-        ['🪮', 'Slide rows over each other like two combs, so the gaps fill up.', 'Rows ko do kanghiyon ki tarah aik doosre mein phansao.']
-      ],
-      tk: 'Most cells say “error”. Packing stores only the useful ones.',
-      ur: 'Zyada tar khane “error” hain. Packing sirf kaam ke khane rakhti hai.',
-      n: { say: 'Flex’s packed tables are called base, def, nxt and chk. A lookup costs a few more steps, which is why flex -f offers full, faster tables.', ask: 'What is the price of packing?', ans: 'Each lookup takes a few more steps.', watch: 'Keep this light: the idea, not the arrays.' } },
 
     { k: 'Example', h: 'Flex: three lines for the same tokens', ic: '⚔️',
       lines: [
@@ -435,13 +423,13 @@ module.exports = {
 
     { k: 'Quiz', h: 'Your turn: generated scanners', ic: '🙋',
       quiz: [
-        ['Which tool writes goto code?', 're2c'],
+        ['Which tool writes plain code, no table?', 're2c'],
         ['Flex output is…', 'tables + a driver'],
         ['Cells in a table = ?', 'states × columns'],
         ['Easiest to add a new token?', 'Generated (one line)']
       ],
-      tk: 'Flex = tables, re2c = gotos, hand-coded = fastest and most control.',
-      ur: 'Flex = tables, re2c = goto, haath ka = sab se tez aur poora control.',
+      tk: 'Flex = table + loop, re2c = plain code, hand-coded = fastest.',
+      ur: 'Flex = table aur loop, re2c = seedha code, haath ka = sab se tez.',
       n: { say: 'Give 20 seconds per question.', ask: 'What is yy_ec in Flex?', ans: 'The character class array (our charClass).', watch: '' } },
 
     { k: 'Summary', h: 'The exam table: every part and its job', ic: '📋',
