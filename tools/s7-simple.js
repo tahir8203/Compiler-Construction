@@ -168,7 +168,26 @@ module.exports = {
       ur: 'Jaise highlighter: aik sira jahan se shuru kiya, doosra jahan qalam abhi hai.',
       n: { say: 'Move two pens along a word on the board. At the start of each token set lexemeBegin = forward, then move forward until the token ends.', ask: 'Is buf[forward] part of the lexeme?', ans: 'No. forward points to the next UNREAD character.', watch: 'Off-by-one errors start here.' } },
 
-    { k: 'Example', h: 'The two fingers at work', ic: '✌️',
+    { k: 'Animation', h: 'Watch the two fingers move:  count1 <= 42', ic: '👆',
+      ptr: { buf: 'count1 <= 42', steps: [
+        [0, 0, 'Start: BOTH fingers on box 0. Nothing is read yet, so the lexeme is empty.'],
+        [0, 1, "nextChar() reads  c  (box 0). The reading finger moves to box 1."],
+        [0, 2, "nextChar() reads  o.  Reading finger → box 2. Start finger does NOT move."],
+        [0, 3, "nextChar() reads  u.  The amber boxes (between the fingers) are the lexeme."],
+        [0, 4, "nextChar() reads  n.  Reading finger → box 4."],
+        [0, 5, "nextChar() reads  t.  Reading finger → box 5."],
+        [0, 6, "nextChar() reads  1.  Reading finger → box 6 (the blank)."],
+        [0, 6, "peek() looks at box 6: a blank, not a letter or digit. STOP. Token: ID \"count1\".", 6],
+        [7, 7, "New token: the blank is skipped (forward → 7), then start finger jumps to 7 too."],
+        [7, 8, "nextChar() reads  <.  Reading finger → box 8."],
+        [7, 8, "peek() looks at box 8: it is  = !  So the token is longer.", 8],
+        [7, 9, "nextChar() reads  =.  Lexeme = boxes 7, 8 = \"<=\".  Token: RELOP LE."]
+      ] },
+      tk: 'Start finger waits, reading finger walks. Lexeme = the boxes between them.',
+      ur: 'Start ungli lafz ke shuru mein rukti hai, reading ungli chalti hai. Dono ke beech ke dabbe = lexeme.',
+      n: { say: 'Click slowly. Use two real fingers on the board buffer while the slide moves. Say each time: which finger moved, and why.', ask: 'After the last click, where does the next token start?', ans: 'At box 9 (a blank, skipped), so 42 starts at box 10.', watch: 'The box under the reading finger is NOT yet part of the lexeme: it is the NEXT box to read.' } },
+
+    { k: 'Example', h: 'The two fingers: summary table', ic: '✌️',
       p: 'Buffer:   c o u n t 1 ␣ < = ␣ 4 2      (index 0 is c)',
       tbl: { w: [0.36, 0.2, 0.16, 0.28], h: ['Moment', 'lexemeBegin', 'forward', 'Lexeme'], r: [
         ['start of token 1', '0', '0', '(empty)'],
@@ -203,18 +222,41 @@ module.exports = {
       ur: 'nextChar() aage barhta hai, peek() sirf dekhta hai, retract() peeche jata hai.',
       n: { say: 'Use a real menu or a printed line. Let one student be the finger.', ask: 'Which one should we use to look at the character AFTER a name?', ans: 'peek(): we must not eat the blank or the ; that ends the name.', watch: 'Students call nextChar() just to “check” a character and forget to give it back.' } },
 
-    { k: 'Example', h: 'Trace the helpers on  x<=1', ic: '🔍',
-      p: 'buf = x < = 1    ·    lexemeBegin = forward = 1  (the finger is on <)',
-      tbl: { w: [0.26, 0.24, 0.24, 0.26], h: ['Call', 'Returns', 'forward', 'Note'], r: [
-        ['peek()', "'<'", 'stays 1', 'only looked'],
-        ['nextChar()', "'<'", '2', 'read it'],
-        ['nextChar()', "'='", '3', 'read it'],
-        ['retract()', '—', '2', 'gave = back'],
-        ['lexeme', '"<"', '—', 'buf[1 … 1]']
+    { k: 'Animation', h: 'Why do we need  retract() ?   Watch  x<1', ic: '↩️',
+      ptr: { buf: 'x<1', steps: [
+        [1, 1, 'x is already a token. Both fingers are on box 1 (the <).'],
+        [1, 2, 'nextChar() returns  <.  Reading finger → box 2.'],
+        [1, 3, 'nextChar() returns  1.  Not  = !  We read ONE box too many.'],
+        [1, 2, 'retract(): reading finger goes BACK to box 2. The 1 is given back.'],
+        [1, 2, 'Lexeme = box 1 only = "<".  Token: RELOP LT.  The next token starts at box 2.']
       ] },
-      tk: 'Watch forward: peek() keeps it, nextChar() adds 1, retract() takes 1 away.',
-      ur: 'forward par nazar rakho: peek() wahin, nextChar() +1, retract() −1.',
-      n: { say: 'Cover the forward column and let students fill it.', ask: 'After this, what does the next getToken() read first?', ans: 'The = at index 2.', watch: 'The lexeme stops BEFORE forward.' } },
+      tk: 'retract() = “oops, one too many”: the reading finger steps back one box.',
+      ur: 'retract() yani “ghalti se aik zyada parh liya, wapas do”. Reading ungli aik dabba peeche.',
+      n: { say: 'Act it out: read <, read 1, “oops!”, step back. Then show that peek() would have avoided the oops.', ask: 'Which box will the next getToken() read first?', ans: 'Box 2, the digit 1.', watch: 'retract() moves only the reading finger, never the start finger.' } },
+
+    { k: 'Animation', h: 'The same, with  peek():  no oops', ic: '👀',
+      ptr: { buf: 'x<1', steps: [
+        [1, 1, 'Again both fingers on box 1 (the <).'],
+        [1, 2, 'nextChar() returns  <.  Reading finger → box 2.'],
+        [1, 2, 'peek() looks at box 2: it is  1,  not  = .  The finger does NOT move.', 2],
+        [1, 2, 'So we stop right here. Lexeme "<", token RELOP LT. Nothing to give back!']
+      ] },
+      tk: 'peek() first, then decide. Then we never read too far, and retract() is not needed.',
+      ur: 'Pehle peek(), phir faisla. Is tarah zyada parhte hi nahi, retract() ki zaroorat nahi.',
+      n: { say: 'Put this slide next to the previous one: same result, one step less, no going back.', ask: 'Which is safer, and why?', ans: 'peek(): we never move the finger too far, so there is nothing to undo.', watch: '' } },
+
+    { k: 'Example', h: 'Both ways in one table:  x<1', ic: '🔍',
+      p: 'buf = x < 1    ·    both fingers start on box 1 (the <)',
+      tbl: { w: [0.26, 0.24, 0.22, 0.28], h: ['Call', 'Returns', 'forward', 'Note'], r: [
+        ['nextChar()', "'<'", '1 → 2', 'read it'],
+        ['nextChar()', "'1'", '2 → 3', 'read too far!'],
+        ['retract()', '—', '3 → 2', 'gave 1 back'],
+        ['peek()  (better)', "'1'", 'stays 2', 'only looked'],
+        ['lexeme', '"<"', '—', 'boxes 1 … 1']
+      ] },
+      tk: 'Watch forward: nextChar() +1, retract() −1, peek() stays. The lexeme stops BEFORE forward.',
+      ur: 'forward par nazar rakho: nextChar() +1, retract() −1, peek() wahin. Lexeme forward se pehle khatam.',
+      n: { say: 'Cover the forward column and let students fill it from the two animations.', ask: 'After this, what does the next getToken() read first?', ans: 'The 1 at box 2.', watch: 'The lexeme stops BEFORE forward.' } },
 
     { k: 'Example', h: 'Keeping the line and column', ic: '📏',
       lines: [

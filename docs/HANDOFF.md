@@ -296,3 +296,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v43 — Session 7 made easier (2026-12-20)
 - New slide kind `lines: [[code, english, romanUrdu], ...]` in `tools/s7-pptx.js` (`codeLines()`: code line left, meaning card right, one click per row) and in `tools/s7-html.js` (`.lines/.ln`, stacks on phones). Every code slide in s7-simple.js now uses it.
 - Content: added "A scanner is a careful reader" and "Five words you will hear today" (glossary with Roman Urdu) and "peek() and peekAt(1)"; the keyword hash-cost table became a simple "VIP list" slide; the separate name-code line table and getToken step slide were merged into their code slides; simpler number-diagram captions; "start finger / reading finger" wording. Deck is 47 slides; 3D page GROUPS updated for the new numbers. Old content backed up only in the session scratchpad.
+
+## v44 — Session 7 pointer animations (2026-12-30)
+- New slide kind `ptr: { buf, steps: [[lexemeBegin, forward, caption, peekIndex?], ...] }`: buffer boxes with index numbers, start finger above, reading finger below, lexeme boxes in amber, one click per step. `pointers()` in s7-pptx.js (env `PTRSTEP=k` draws only step k, for checking single frames), `ptrBox()` in s7-html.js.
+- Added "Watch the two fingers move: count1 <= 42" before the old table (now "summary table"); the old x<=1 trace became two animations on x<1 ("Why do we need retract()?" and "The same, with peek(): no oops") plus a table of both. Deck is 50 slides; GROUPS updated.

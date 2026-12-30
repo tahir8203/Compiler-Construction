@@ -308,6 +308,30 @@ function codeLines(s, L, y) {
       { x: ex + 0.3, y: yy, w: ew - 0.4, h: rh, valign: 'middle', margin: 0, paraSpaceAfter: 1, isTextBox: true, objectName: A('rise', 'Meaning ' + (i + 1), true) });
   });
 }
+/* two fingers on a buffer: boxes with index numbers, the start finger above, the reading finger below,
+   the lexeme (boxes between them) in amber; one click per step, each step's pieces leave on the next click */
+function pointers(s, P) {
+  const buf = [...P.buf], n = buf.length, L = P.steps.length, cw = Math.min(0.78, (CW - 0.5) / (n + 1) - 0.08), g = 0.08;
+  const tw = (n + 1) * (cw + g) - g, x0 = MX + (CW - tw) / 2, cy = 2.55, ONE = process.env.PTRSTEP == null ? null : +process.env.PTRSTEP, X = i => x0 + i * (cw + g), show = c => c === ' ' ? '␣' : c;
+  buf.forEach((ch, i) => {
+    s.addText(show(ch), { shape: RR, rectRadius: 0.06, x: X(i), y: cy, w: cw, h: 0.68, fill: { color: C.background1 }, line: { color: 'C9DCE1', width: 1 }, color: ch === ' ' ? C.accent6 : C.text1, fontFace: MONO, fontSize: 26, bold: true, align: 'center', valign: 'middle', margin: 0, shadow: shadow(), objectName: A0('fade', 'Box ' + i, true) });
+    s.addText(String(i), { x: X(i), y: cy + 0.72, w: cw, h: 0.28, fontSize: 13, bold: true, color: C.accent6, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Index ' + i) });
+  });
+  s.addText('box →', { x: x0 - 0.85, y: cy + 0.72, w: 0.8, h: 0.28, fontSize: 12, italic: true, color: C.accent6, align: 'right', valign: 'middle', margin: 0, isTextBox: true, objectName: A0('fade', 'Index label') });
+  P.steps.forEach(([b, f, , look], k) => {
+    if (ONE != null && k !== ONE) return;
+    const tag = nm => `A|${k}${k ? '' : 'a'}|fade|${nm} ${k}` + (k === L - 1 ? '' : `|${k + 1}`);
+    for (let i = b; i < f; i++) s.addText(show(buf[i]), { shape: RR, rectRadius: 0.06, x: X(i), y: cy, w: cw, h: 0.68, fill: { color: AMBER }, color: C.background1, fontFace: MONO, fontSize: 26, bold: true, align: 'center', valign: 'middle', margin: 0, objectName: tag('Lexeme box ' + i) });
+    if (look != null) s.addShape(RR, { x: X(look) - 0.07, y: cy - 0.07, w: cw + 0.14, h: 0.82, rectRadius: 0.08, fill: { type: 'none' }, line: { color: C.accent3, width: 4, dashType: 'dash' }, objectName: tag('Peek ring') });
+    const bx = Math.max(MX, Math.min(MX + CW - 2.9, X(b) + cw / 2 - 1.45)), fx = Math.max(MX, Math.min(MX + CW - 2.9, X(f) + cw / 2 - 1.45));
+    s.addText(`▼ start finger  (lexemeBegin = ${b})`, { x: bx, y: cy - 0.52, w: 2.9, h: 0.42, fontSize: 15, bold: true, color: C.accent1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: tag('Start finger') });
+    s.addText(`▲ reading finger  (forward = ${f})`, { x: fx, y: cy + 1.02, w: 2.9, h: 0.42, fontSize: 15, bold: true, color: 'A8650A', align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: tag('Reading finger') });
+    const lx = buf.slice(b, f).join('');
+    s.addText([{ text: 'Lexeme so far:  ', options: { bold: true, color: C.accent6 } }, { text: lx ? `"${lx}"` : '(empty)', options: { fontFace: MONO, bold: true, color: lx ? 'A8650A' : C.accent6 } }], { x: MX, y: cy + 1.62, w: CW, h: 0.5, fontSize: 24, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: tag('Lexeme text') });
+  });
+  captions(s, ONE != null ? P.steps.map((x, k) => k === ONE ? x[2] : '') : P.steps.map(x => x[2]), 4.92);
+  step = L - 1;
+}
 /* quiz: a question card on one click, its answer on the next */
 function quiz(s, items, y) {
   const gap = Math.min(0.9, (5.5 - y) / items.length), ch = gap - 0.14;
@@ -364,6 +388,7 @@ N.slides.forEach((x, i) => {
   else if (x.flow) flow(s, x.flow, 3.05);
   else if (x.test) tester(s, x.test, y, hMax);
   else if (x.tbl) table(s, x.tbl, y, hMax);
+  else if (x.ptr) pointers(s, x.ptr);
   else if (x.lines) codeLines(s, x.lines, y);
   else if (x.code) code(s, x.code, y, hMax);
   else if (x.pts) points(s, x.pts, y + 0.2, false, 5.5);

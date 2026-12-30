@@ -79,6 +79,14 @@ svg.dia{width:100%;height:auto;display:block}
 .ans.open{background:var(--green);color:#fff}
 pre{background:#0e2433;color:#fff;border-radius:16px;padding:16px 18px;font-size:14.5px;overflow:auto;margin:6px 0;line-height:1.55;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 pre .ind{color:var(--amber)}pre .pp{color:#7fe3f0}
+.ptr{margin:8px 0 2px}.prow{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
+.pc{display:flex;flex-direction:column;align-items:center;width:38px}.pc .bx{width:36px;height:40px;border-radius:8px;background:#fff;border:1.5px solid #c9dce1;display:grid;place-items:center;font:700 19px Consolas,monospace;transition:all .35s;box-shadow:0 2px 6px rgba(10,40,70,.08)}
+.pc.end .bx{border-style:dashed;background:transparent;box-shadow:none}.pc .ix{font-size:11.5px;font-weight:700;color:#5b7c88}
+.pc .fb,.pc .ff{font-size:18px;line-height:1;height:20px;opacity:0;transition:opacity .3s}.pc .fb{color:#0f6a7a}.pc .ff{color:#c07a10}
+.pc.b .fb,.pc.f .ff{opacity:1}.pc.lx .bx{background:var(--amber);border-color:var(--amber);color:#fff}.pc.look .bx{outline:3px dashed var(--green);outline-offset:2px}
+.pleg{display:flex;gap:16px;justify-content:center;font-size:13.5px;font-weight:700;margin-top:4px;flex-wrap:wrap}.pleg .lb{color:#0f6a7a}.pleg .lf{color:#c07a10}.pleg b{font-weight:600}
+.plex{text-align:center;font-size:17px;font-weight:700;color:#5b7c88;margin-top:6px}.plex code{color:#c07a10;font-size:19px}
+@media(max-width:700px){.pc{width:24px}.pc .bx{width:23px;height:30px;font-size:14px}}
 .lines{display:flex;flex-direction:column;gap:7px;margin:6px 0}.ln{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;animation:rise .45s both}
 .ln code{background:#0e2433;color:#fff;border-radius:11px;padding:9px 12px;font-size:13.5px;font-weight:700;white-space:pre-wrap;display:flex;align-items:center}.ln code.ind{color:var(--amber)}
 .ln .t{background:#fff;border-radius:11px;padding:7px 12px;border-left:4px solid var(--amber);font-size:15px;line-height:1.3;box-shadow:0 3px 10px rgba(10,40,70,.08)}
@@ -136,7 +144,7 @@ const MONO = /^(Written|Pattern|Example|Symbol|Text|Input|Matches|Read|Word read
 
 /* ---------- pages: two slides of the same section side by side ---------- */
 /* keep each code slide next to its explanation or trace */
-const GROUPS = { 0: [[3, 4], [5, 6], [7], [8, 9], [10, 11]], 1: [[12, 13], [14, 15], [16], [17, 18], [19]], 2: [[20], [21, 22], [23, 24], [25, 26]] };
+const GROUPS = { 0: [[3, 4], [5, 6], [7], [8, 9], [10, 11]], 1: [[12, 13], [13, 14], [15, 16], [17, 18], [18, 19], [20, 21], [22]], 2: [[23], [24, 25], [26, 27], [28, 29]] };
 const pages = [{ type: 'intro', sec: 0 }];
 D.sections.forEach((name, s) => {
   const list = D.slides.filter(x => x.sec === s), by = no => D.slides.find(x => x.no === no);
@@ -224,6 +232,7 @@ function card(x) {
   c.innerHTML = '<div class="head"><div class="no">' + x.no + '</div><div><span class="kick">' + esc(x.k) + '</span><h2>' + (x.ic ? x.ic + ' ' : '') + esc(x.h) + '</h2></div></div>' + (x.p ? '<p class="lead">' + esc(x.p) + '</p>' : '') + (x.lang ? '<div class="langb"><span>LANGUAGE</span>L = ' + esc(x.lang) + '</div>' : '');
   const body = document.createElement('div'); c.appendChild(body);
   if (x.run) runBox(body, x.run);
+  else if (x.ptr) ptrBox(body, x.ptr);
   else if (x.quiz) body.innerHTML = '<div class="list quiz">' + x.quiz.map((q, i) => '<div class="item" style="animation-delay:' + i * .07 + 's"><div class="mark">Q' + (i + 1) + '</div><div class="t q">' + esc(q[0]) + '</div><button class="ans" data-a="' + esc('✓ ' + q[1]) + '">Show answer</button></div>').join('') + '</div>';
   else if (x.dia) diaBox(body, x.dia, x.caps);
   else if (x.flow) body.innerHTML = '<div class="flow">' + x.flow.map((f, i) => (i ? '<span class="arrow">➜</span>' : '') + '<div class="fstep" style="animation-delay:' + i * .1 + 's"><b>' + (i + 1) + '</b><div class="h mono">' + esc(f[0]) + '</div><small>' + esc(f[1]) + '</small></div>').join('') + '</div>';
@@ -259,6 +268,19 @@ function controls(box, n, onStep, labelFn) {
 function diaBox(body, d, caps) {
   const D2 = diagram(d), w = document.createElement('div'); w.className = 'svgwrap'; w.appendChild(D2.svg); body.appendChild(w);
   if (D2.maxg) controls(body, D2.maxg, k => D2.show(k), caps ? k => caps[k] : null);
+}
+function ptrBox(body, P) {
+  const buf = [...P.buf], n = buf.length, show = c => c === ' ' ? '␣' : c;
+  const w = document.createElement('div'); w.className = 'ptr';
+  w.innerHTML = '<div class="prow">' + buf.map((c, i) => '<div class="pc"><div class="fb">▼</div><div class="bx">' + esc(show(c)) + '</div><div class="ix">' + i + '</div><div class="ff">▲</div></div>').join('') + '<div class="pc end"><div class="fb">▼</div><div class="bx"></div><div class="ix">' + n + '</div><div class="ff">▲</div></div></div><div class="pleg"><span class="lb">▼ start finger <b class="vb"></b></span><span class="lf">▲ reading finger <b class="vf"></b></span></div><div class="plex"></div>';
+  body.appendChild(w);
+  const cells = w.querySelectorAll('.pc');
+  controls(body, P.steps.length - 1, k => {
+    const [b, f, , look] = P.steps[k];
+    cells.forEach((c, i) => { c.classList.toggle('lx', i >= b && i < f); c.classList.toggle('b', i === b); c.classList.toggle('f', i === f); c.classList.toggle('look', i === look); });
+    w.querySelector('.vb').textContent = '(lexemeBegin = ' + b + ')'; w.querySelector('.vf').textContent = '(forward = ' + f + ')';
+    const lx = buf.slice(b, f).join(''); w.querySelector('.plex').innerHTML = 'Lexeme so far: <code>' + (lx ? esc('"' + lx + '"') : '(empty)') + '</code>';
+  }, k => P.steps[k][2]);
 }
 function runBox(body, R) {
   const n = R.input.length;
