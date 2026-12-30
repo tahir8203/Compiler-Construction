@@ -320,3 +320,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v49 — Session 8 slides 9 and 10 animated side by side (2026-12-30)
 - New slide kind `match: { dia, cols, rows, steps: [{ hl:[x,y,w,h], ok:false|'end', cells:[[row,col,value]], cap }] }` (`match()` in s8-pptx.js): diagram left, table right starting with "?"; each click rings an arrow/state and fills the matching cells (values stay, rings leave). `PTRSTEP=k` renders up to step k.
 - Slide 9 "Fill the table from the diagram, click by click" uses it. Slide 10 "Two parts: the table (map) and the driver (traveller)" is now a `look` animation on x2= with the 2-row name table.
+
+## v50 — Session 8 side-by-side table animations (2026-12-30)
+- New slide kind `grid: { tables: [{ x, y, w:[...], rh, head, rows, mono, left, fs, at, title }], steps: [{ rings:[[t,r0,c0,r1,c1,colour]], fill:[[t,r,c,text,colour]], chip:[x,y,w,h,text,colour], cap }] }` (`grid()` in s8-pptx.js; row 0 = header; colours amber/red/green/teal). s8-simple.js now defines `MX = 0.7`.
+- Slide 13 (256 columns: copies ringed, small 3-column table appears), 16 (which group → which column, 5 characters), 17 (one lookup s0 + x with both tables), 21 (`match` with the 4-state DFA filling the 4-row table) and a new slide 27 "Watch the driver loop run on x2=" (code lines beside the table). 47 slides.

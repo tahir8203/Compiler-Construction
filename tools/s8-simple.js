@@ -3,6 +3,7 @@
    Same slide kinds as tools/s7-simple.js (pts, steps, tbl, lines, dia, run, ptr, flow, quiz).
    Every slide: one small idea, an everyday example, a "Remember" line (tk) and a Roman Urdu line (ur). */
 
+const MX = 0.7;  // left margin, the same as in s8-pptx.js
 const IDNUM = (y, g = [0, 0, 0, 0], X = [2.0, 5.6, 10.6], gap = 1.2, r = 0.38) => ({
   r, start: 's0',
   states: [['s0', X[0], y + gap / 2, false, 0], ['s1', X[1], y, true, g[0]], ['s2', X[1], y + gap, true, g[2]], ['se', X[2], y + gap / 2, false, g[3], 'dead']],
@@ -153,16 +154,19 @@ module.exports = {
       n: { say: 'Give 20 seconds per question.', ask: 'Who wrote the DFA in Session 6?', ans: 'Lex, from our patterns.', watch: '' } },
 
     /* ---------- Character classes ---------- */
-    { sec: true, k: 'Concept', h: 'Problem: 256 columns', ic: '😵',
-      p: 'A computer has 256 characters. One column each? Look at row s0 of our name DFA:',
-      tbl: { w: [0.13, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.15], h: ['State', 'a', 'b', 'c', '…', 'z', '0', '1', '…', '9', '… 256'], r: [
-        ['s0', 's1', 's1', 's1', '…', 's1', '✗', '✗', '…', '✗', '…'],
-        ['s1', 's1', 's1', 's1', '…', 's1', 's1', 's1', '…', 's1', '…']
+    { sec: true, k: 'Animation', h: 'Problem: 256 columns', ic: '😵',
+      grid: { tables: [
+        { x: MX, y: 2.05, w: [1.3, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 1.45], rh: 0.58, mono: [1, 2, 3, 5, 6, 7, 9], title: 'ONE COLUMN FOR EVERY CHARACTER  (256 columns)', head: ['State', 'a', 'b', 'c', '…', 'z', '0', '1', '…', '9', '… 256'], rows: [['s0', 's1', 's1', 's1', '…', 's1', '✗', '✗', '…', '✗', '…'], ['s1', 's1', 's1', 's1', '…', 's1', 's1', 's1', '…', 's1', '…']] },
+        { x: 2.6, y: 3.82, w: [1.4, 1.9, 1.9, 1.9], rh: 0.36, fs: 15, mono: [1, 2, 3], at: 3, head: ['State', 'letter', 'digit', 'other'], rows: [['s0', 's1', '✗', '✗'], ['s1', 's1', 's1', 'stop']] }
+      ], steps: [
+        { cap: 'A computer has 256 characters. One column each = 256 columns!' },
+        { rings: [[0, 1, 1, 2, 5]], cap: 'a, b, c … z: the SAME answer in every column (52 copies).' },
+        { rings: [[0, 1, 6, 1, 9, 'red']], cap: '0, 1 … 9: again the same answer, 10 copies.' },
+        { rings: [[1, 0, 1, 2, 3, 'green']], cap: 'Put same-acting characters in ONE group: 256 → 3 columns!' }
       ] },
-      tk: 'a, b, c … z all say s1: the same answer 52 times. Most columns are copies!',
-      ur: 'a, b, c … z sab s1 kehte hain: 52 baar wohi jawab. Zyada columns nakal hain!',
-      n: { say: 'Pick two letters, a and q. In the name DFA, does it ever matter which one we read? No. So why give them two columns?', ask: 'Do letters ALWAYS behave the same?', ans: 'Not always: in the number DFA, E and e start an exponent, so they need their own class there.', watch: 'Let students feel the problem before the solution.' } },
-
+      tk: 'Most columns are copies. Group them: letter, digit, other.',
+      ur: 'Zyada columns nakal hain. Unhein group karo: letter, digit, other.',
+      n: { say: 'Count with the class: how many letters? 52 with capitals. All give the same answer.', ask: 'How many cells for 100 states × 256?', ans: '25,600 — mostly copies.', watch: '' } },
     { k: 'Idea', h: 'The fix: put characters into groups', ic: '🧺',
       pts: [
         ['🍽️', 'The canteen does not care about your roll number, only: student or teacher?', 'Canteen ko roll number se ghuraz nahi, sirf: student ya teacher?'],
@@ -187,29 +191,28 @@ module.exports = {
       ur: 'Agli state = do tez lookups: pehle class, phir table ka khana.',
       n: { say: 'Click line by line. Two array accesses per character: still very fast.', ask: 'Is a class here the same as [a-z] in a regular expression?', ans: 'Closely related. A generator builds these classes from the [ ] sets in your patterns.', watch: '' } },
 
-    { k: 'Example', h: 'Try it: which class?', ic: '🔍',
-      tbl: { w: [0.2, 0.3, 0.5], h: ['Character', 'charClass[c]', 'Then look in column…'], r: [
-        ['x', 'letter', 'the letter column'],
-        ['7', 'digit', 'the digit column'],
-        ['=', 'other', 'the other column'],
-        ['␣  (blank)', 'other', 'the other column'],
-        ['_', 'letter', 'the letter column']
+    { k: 'Animation', h: 'Try it: which group, which column?', ic: '🔍',
+      grid: { tables: [{ x: MX + 1.35, y: 2.15, w: [2.95, 1.3], rh: 0.62, title: 'STEP 1: WHICH GROUP?', head: ['Characters', 'Class'], rows: [['a … z,  A … Z,  _', 'letter'], ['0 … 9', 'digit'], ['blank  =  ;  +  ( ) …', 'other']] }, { x: 6.75, y: 2.15, w: [1.75, 1.35, 1.35, 1.35], rh: 0.62, mono: [1, 2, 3], title: 'STEP 2: WHICH COLUMN?', head: ['ROW = STATE', 'letter', 'digit', 'other'], rows: [['s0  start', 's1', 's2', 'se'], ['s1  name', 's1', 's1', 'se'], ['s2  number', 'se', 's2', 'se']] }], steps: [
+        { cap: 'Left: find the group.  Right: use that column.  Say it before each click!' },
+        { chip: [MX, 2.65, 1.1, 1.1, 'x'], rings: [[0, 1, 0, 1, 1], [1, 0, 1, 3, 1]], cap: 'x is in the letter group  →  use the letter column.' },
+        { chip: [MX, 2.65, 1.1, 1.1, '7'], rings: [[0, 2, 0, 2, 1], [1, 0, 2, 3, 2]], cap: '7 is in the digit group  →  use the digit column.' },
+        { chip: [MX, 2.65, 1.1, 1.1, '='], rings: [[0, 3, 0, 3, 1], [1, 0, 3, 3, 3]], cap: '= is in the other group  →  use the other column.' },
+        { chip: [MX, 2.65, 1.1, 1.1, '␣'], rings: [[0, 3, 0, 3, 1], [1, 0, 3, 3, 3]], cap: 'A blank (space) is also other  →  the other column.' },
+        { chip: [MX, 2.65, 1.1, 1.1, '_'], rings: [[0, 1, 0, 1, 1], [1, 0, 1, 3, 1]], cap: '_ counts as a letter (names like my_var)  →  letter column.' }
       ] },
-      tk: 'First the class, then the column. Like finding your basket, then your shelf.',
-      ur: 'Pehle class, phir column. Jaise pehle tokri dhoondo, phir shelf.',
-      n: { say: 'Cover the middle column and let students call out the class.', ask: 'What is charClass[\'$\'] in our table?', ans: 'other: so $ cannot be part of a name, unless we move it to letter.', watch: '' } },
-
-    { k: 'Concept', h: 'One lookup, step by step', ic: '👣',
-      steps: [
-        ['We are in state s0 and the next character is  x.', 'Hum state s0 mein hain, agla character x hai.'],
-        ['charClass[\'x\'] = letter.  So we look in the letter column.', 'x ki class letter hai, is liye letter wala column.'],
-        ['delta[s0][letter] = s1.  The next state is s1.', 'delta[s0][letter] = s1. Agli state s1.'],
-        ['Read x, move to s1, and do the same for the next character.', 'x parho, s1 mein jao, aur agle character ke saath yahi karo.']
-      ],
-      tk: 'Character → class → cell → next state. Again and again.',
-      ur: 'Character → class → khana → agli state. Baar baar.',
-      n: { say: 'Like a bus timetable: your row (where you are), the column (the time), and the cell tells you the next stop.', ask: 'What if the cell says se?', ans: 'We stop before reading the character (next section).', watch: '' } },
-
+      tk: 'First the group (left), then the column (right). Like: find your basket, then your shelf.',
+      ur: 'Pehle group (left), phir column (right). Jaise pehle tokri, phir shelf.',
+      n: { say: 'Ask the class before every click: which group? which column?', ask: 'Which column for $ ?', ans: 'other (unless the language puts $ in names).', watch: '' } },
+    { k: 'Animation', h: 'One lookup, step by step:  s0  and  x', ic: '👣',
+      grid: { tables: [{ x: MX + 1.35, y: 2.15, w: [2.95, 1.3], rh: 0.62, title: 'STEP 1: WHICH GROUP?', head: ['Characters', 'Class'], rows: [['a … z,  A … Z,  _', 'letter'], ['0 … 9', 'digit'], ['blank  =  ;  +  ( ) …', 'other']] }, { x: 6.75, y: 2.15, w: [1.75, 1.35, 1.35, 1.35], rh: 0.62, mono: [1, 2, 3], title: 'STEP 2: WHICH COLUMN?', head: ['ROW = STATE', 'letter', 'digit', 'other'], rows: [['s0  start', 's1', 's2', 'se'], ['s1  name', 's1', 's1', 'se'], ['s2  number', 'se', 's2', 'se']] }], steps: [
+        { chip: [MX, 2.65, 1.1, 1.1, 'x'], rings: [[1, 1, 0, 1, 3, 'teal']], cap: 'We are in state s0 (that row). The next character is x.' },
+        { chip: [MX, 2.65, 1.1, 1.1, 'x'], rings: [[1, 1, 0, 1, 3, 'teal'], [0, 1, 0, 1, 1]], cap: 'Step 1: charClass[x] = letter.  (left table)' },
+        { chip: [MX, 2.65, 1.1, 1.1, 'x'], rings: [[1, 1, 0, 1, 3, 'teal'], [1, 0, 1, 3, 1]], cap: 'Step 2: so we look in the letter column.  (right table)' },
+        { chip: [MX, 2.65, 1.1, 1.1, 'x'], rings: [[1, 1, 1, 1, 1, 'green']], fill: [[1, 1, 1, 's1', 'green']], cap: 'Row s0 meets column letter: s1.  Read x, go to s1. Done!' }
+      ] },
+      tk: 'Character → group → column → cell = next state.',
+      ur: 'Character → group → column → khana = agli state.',
+      n: { say: 'Trace the row with one finger and the column with the other; where they meet is the answer.', ask: 'In s1, next character 5: next state?', ans: 'digit column, row s1 → s1.', watch: '' } },
     { k: 'Quiz', h: 'Your turn: character classes', ic: '🙋',
       quiz: [
         ['How many columns without classes?', '256'],
@@ -240,17 +243,20 @@ module.exports = {
       ur: '4 rows aur 3 columns mein naam aur number dono poore aa gaye.',
       n: { say: 'Read row s0 aloud: a letter starts a name, a digit starts a number, anything else is an error. The last column is a second small array: accepting[s] and type[s].', ask: 'Find delta[s2][letter].', ans: 'se: a letter cannot continue a number.', watch: 'Students forget the se row. It must exist so every lookup has an answer.' } },
 
-    { k: 'Concept', h: 'Where do the new cells come from?', ic: '🔍',
-      steps: [
-        ['Row s0, digit → s2: the arrow for a number.  Example: 4 in 45.', 'Row s0, digit → s2: number ka teer. Misaal: 45 ka 4.'],
-        ['Row s2, digit → s2: the loop, a number keeps growing.  Example: 45, 450.', 'Row s2, digit → s2: loop, number barhta rehta hai. Misaal: 45, 450.'],
-        ['Row s2, letter → se: a number cannot have letters.  Example: 12abc stops after 12.', 'Row s2, letter → se: number mein letter nahi. Misaal: 12abc, 12 par ruko.'],
-        ['“Good token?” = is it a double circle?  s1 → ID,  s2 → NUM,  s0 and se → no.', '“Good token?” = double circle hai? s1 → ID, s2 → NUM, s0 aur se → nahi.']
-      ],
+    { k: 'Animation', h: 'Where do the cells come from?  Click by click', ic: '🔍',
+      match: { noTitles: true, rh: 0.5, dia: { r: 0.32, start: 's0', states: [['s0', 1.3, 3.27], ['s1', 3.5, 2.75, true], ['s2', 3.5, 3.8, true], ['se', 5.7, 3.27, false, 0, 'dead']],
+          edges: [['s0', 's1', 'letter', 0], ['s1', 's1', 'letter, digit', 'up'], ['s0', 's2', 'digit', 0, 0, 'below'], ['s2', 's2', 'digit', 'down'], ['s1', 'se', 'other', 0], ['s2', 'se', 'not digit', 0, 0, 'below']] },
+        cols: ['letter', 'digit', 'other'], rows: ['s0  start', 's1  name', 's2  number', 'se  dead end'], steps: [
+        { cap: 'Bigger DFA, same idea: each click fills cells from the arrows.' },
+        { hl: [1.55, 2.4, 1.75, 0.75], cells: [[0, 0, 's1']], cap: 'Arrow s0 → s1 on a letter  →  s1.' },
+        { hl: [1.55, 3.3, 1.75, 0.8], cells: [[0, 1, 's2']], cap: 'Arrow s0 → s2 on a digit  →  s2  (like 4 in 45).' },
+        { hl: [[3.0, 1.55, 1.0, 1.0], [3.85, 2.45, 1.75, 0.7]], cells: [[1, 0, 's1'], [1, 1, 's1'], [1, 2, 'se']], cap: 'Row s1: loop on letter, digit → s1.  Other → se.' },
+        { hl: [[3.0, 3.95, 1.0, 1.0], [3.85, 3.3, 1.85, 0.8]], cells: [[2, 0, 'se'], [2, 1, 's2'], [2, 2, 'se']], cap: 'Row s2: digit → s2 (450).  Letter → se (12abc stops).' },
+        { hl: [5.3, 2.87, 0.8, 0.8], ok: false, cells: [[0, 2, 'se'], [3, 0, 'se'], [3, 1, 'se'], [3, 2, 'se']], cap: 'No arrow → se.  And from se, everything stays se.' }
+      ] },
       tk: 'Every cell is one arrow of the diagram. No arrow → se (the dead end).',
       ur: 'Har khana diagram ka aik teer hai. Teer nahi → se (band gali).',
-      n: { say: 'Keep the diagram (two slides back) beside the table and match arrow → cell.', ask: 'delta[s1][digit] = ?', ans: 's1: a digit inside a name, like x2.', watch: '' } },
-
+      n: { say: 'Before each click ask: which arrow? which cell?', ask: 'delta[s1][digit] = ?', ans: 's1: a digit inside a name, like x2.', watch: '' } },
     { k: 'Idea', h: 'se: the dead-end street', ic: '⛔',
       pts: [
         ['🛣️', 'se = error state. From se you can NEVER reach a good state again.', 'se = error state. Wahan se kabhi achhi state tak nahi pohanch sakte.'],
@@ -310,6 +316,21 @@ module.exports = {
       tk: 'This loop is exactly the clicks you just saw. After it: good state → token, else → error.',
       ur: 'Yeh loop wohi clicks hain jo abhi dekhe. Phir achhi state = token, warna error.',
       n: { say: 'Walking on stepping stones: look at the next stone; if it is missing, stop where you stand. About ten lines run ANY table.', ask: 'Does this loop know what an identifier is?', ans: 'No. Only the table does.', watch: 'peek() before moving: so nothing has to be given back when it stops.' } },
+
+    { k: 'Animation', h: 'Watch the driver loop run on  x2=', ic: '▶️',
+      grid: { tables: [{ x: MX, y: 2.05, w: [5.5], rh: 0.45, mono: true, left: true, fs: 16, title: 'THE DRIVER CODE', head: ['line'], rows: [['state = s0;'], ['c = peek();'], ['next = delta[state][class of c];'], ['if (next == se) break;'], ['nextChar(); state = next;']] }, { x: 6.55, y: 2.05, w: [1.75, 1.3, 1.3, 1.3], rh: 0.45, mono: [1, 2, 3], title: 'THE TABLE', head: ['ROW = STATE', 'letter', 'digit', 'other'], rows: [['s0  start', 's1', 's2', 'se'], ['s1  name', 's1', 's1', 'se'], ['s2  number', 'se', 's2', 'se']] }], steps: [
+        { chip: [6.55, 4.0, 5.65, 0.55, 'state = s0'], rings: [[0, 1, 0, 1, 0]], cap: 'Line 1: start in row s0.' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'state = s0     c = x'], rings: [[0, 2, 0, 2, 0]], cap: 'peek(): the next character is x (only looking).' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'x is a letter  →  next = s1'], rings: [[0, 3, 0, 3, 0], [1, 1, 1, 1, 1]], cap: 'Look up row s0, column letter  →  next = s1.' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'next = s1, not se'], rings: [[0, 4, 0, 4, 0]], cap: 'Is next se? No, so do not stop.' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'state = s1   (x is taken)'], rings: [[0, 5, 0, 5, 0]], cap: 'Take x, move to s1. Then back to peek().' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'c = 2  →  next = s1'], rings: [[0, 2, 0, 3, 0], [1, 2, 2, 2, 2]], cap: 'Same lines for 2: row s1, digit  →  s1. Take it.' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'c = =  →  next = se'], rings: [[0, 2, 0, 3, 0], [1, 2, 3, 2, 3, 'red']], cap: 'Then =: row s1, other  →  se.' },
+        { chip: [6.55, 4.0, 5.65, 0.55, 'break!  state = s1  →  ID "x2"', 'green'], rings: [[0, 4, 0, 4, 0, 'green']], cap: 'next == se  →  break. We are in s1, so the token is ID "x2".' }
+      ] },
+      tk: 'The same 5 lines run again and again. Only the state and the character change.',
+      ur: 'Wohi 5 lines baar baar chalti hain. Sirf state aur character badalte hain.',
+      n: { say: 'Point at the code line and the cell together at every click.', ask: 'Which line stops the loop?', ans: 'if (next == se) break;', watch: 'The = is not taken: it starts the next token.' } },
 
     { k: 'Animation', h: 'A bigger number DFA:  12  and  12.5', ic: '🔢',
       p: 'Now numbers can have a dot. Watch the new states appear:',
