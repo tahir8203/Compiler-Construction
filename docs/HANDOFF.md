@@ -300,3 +300,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v44 — Session 7 pointer animations (2026-12-30)
 - New slide kind `ptr: { buf, steps: [[lexemeBegin, forward, caption, peekIndex?], ...] }`: buffer boxes with index numbers, start finger above, reading finger below, lexeme boxes in amber, one click per step. `pointers()` in s7-pptx.js (env `PTRSTEP=k` draws only step k, for checking single frames), `ptrBox()` in s7-html.js.
 - Added "Watch the two fingers move: count1 <= 42" before the old table (now "summary table"); the old x<=1 trace became two animations on x<1 ("Why do we need retract()?" and "The same, with peek(): no oops") plus a table of both. Deck is 50 slides; GROUPS updated.
+
+## v45 — Session 8 easy deck (2026-12-30)
+- New `tools/s8-simple.js` (content, same easy format as s7) and `tools/s8-pptx.js` (copy of s7-pptx.js; slide-level captions now take `capX`).
+- Deck `assets/downloads/Session-08-Table-Driven-Scanners.pptx` (41 slides): table vs driver, character classes, the delta table for ID/NUM with se, run on x2, driver loop (lines), rollback on 12.x (ptr animation) with a "last good place" bookmark driver and the textbook stack idea, Flex/re2c output, table size and packing, adding **, comparison and exam table. Linked in the PPTX map (8:). No 3D page yet.
