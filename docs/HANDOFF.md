@@ -308,3 +308,6 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v46 — Session 8 made easier (2026-12-30)
 - New slide kind `look: { input, cols, rows, cls, steps: [[row, charIndex, col|null, caption], ...] }` in s8-pptx.js (`lookup()`): input boxes, the table, a ring on the row (state), a dashed ring on the column (class), the cell lit green (red for se) and an "I am in / I look at / Its class / Cell says" panel; one click per step (`PTRSTEP=k` renders one step).
 - Content: added the class-timetable example and "Scanner table = timetable"; two lookup animations (x2=, 45;) replace the diagram run and the 6-column cell table; simpler driver loop lines; rollback captions use "good token / bookmark"; the bookmark code and stack slides became "Rollback in three simple steps"; removed the goto (direct code) and packing slides; jargon (yy_ec, goto) removed. 40 slides.
+
+## v47 — Session 8 slide 7 redone (2026-12-30)
+- "A DFA written as a table" became "From the diagram to the table": the s0 → s1 name diagram drawn above its 2-row table, cells say "✗ no arrow" / "✓ stop → ID". New slide 8 "The same table, cell by cell" explains each cell from its arrow. 41 slides.

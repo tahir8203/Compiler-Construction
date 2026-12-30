@@ -86,16 +86,27 @@ module.exports = {
       ur: 'Row = state, column = character ki qisam, khana = agli state.',
       n: { say: 'Point at the timetable slide and this one side by side.', ask: 'In the scanner, what is the “day”?', ans: 'The kind (class) of the character we read: letter, digit or other.', watch: '' } },
 
-    { k: 'Concept', h: 'A DFA written as a table', ic: '📊',
-      p: 'The name DFA from Session 6, but as a table. Row = where you are. Column = what you read.',
+    { k: 'Animation', h: 'From the diagram to the table', ic: '📊',
+      dia: { r: 0.4, start: 's0', states: [['s0', 3.2, 2.35], ['s1', 7.6, 2.35, true, 1]],
+             edges: [['s0', 's1', 'letter', 0, 1], ['s1', 's1', 'letter, digit', 'down', 2]] },
       tbl: { w: [0.28, 0.24, 0.24, 0.24], h: ['State (row)', 'letter', 'digit', 'other'], r: [
-        ['s0  start', 's1', 'error', 'error'],
-        ['s1  inside a name', 's1', 's1', 'stop → ID']
-      ] },
-      tk: 'Each cell answers ONE question: “I am here and I read this. Where do I go?”',
-      ur: 'Har khana aik sawal ka jawab hai: “Main yahan hoon, yeh parha. Ab kahan jaun?”',
-      n: { say: 'Draw the diagram s0 → s1 → loop beside the table. Point: arrow s0 → s1 on letter = cell (s0, letter) = s1.', ask: 'To allow $ in names, what changes?', ans: 'One cell (or the class of $), not the code.', watch: 'Rows are states, columns are inputs. Say it twice.' } },
+        ['s0  start', 's1', '✗ no arrow', '✗ no arrow'],
+        ['s1  name', 's1', 's1', '✓ stop → ID']
+      ] }, tblY: 3.78,
+      tk: 'Arrow in the diagram → write where it goes.  No arrow → ✗ (or ✓ stop).',
+      ur: 'Diagram mein teer hai → jahan jata hai woh likho. Teer nahi → ✗ (double circle mein ✓ ruko).',
+      n: { say: 'Click 1: the arrow s0 → s1 on letter. Click 2: the loop on s1. Then the two table rows appear: point from each arrow to its cell.', ask: 'Why is (s0, digit) ✗?', ans: 'There is no arrow from s0 on a digit: a name cannot start with a digit.', watch: 'Rows are states, columns are kinds of characters. Say it twice.' } },
 
+    { k: 'Concept', h: 'The same table, cell by cell', ic: '🔍',
+      steps: [
+        ['Row s0, column letter: arrow s0 → s1 on a letter. So the cell is  s1.', 'Row s0, letter: s0 se s1 ka teer hai. Is liye khana = s1.'],
+        ['Row s0, column digit: NO arrow. A name cannot start with a digit → ✗.', 'Row s0, digit: koi teer nahi. Naam digit se shuru nahi hota → ✗.'],
+        ['Row s1, letter or digit: the loop on s1. So the cell is  s1  (stay).', 'Row s1, letter ya digit: s1 ka loop. Khana = s1 (wahin raho).'],
+        ['Row s1, column other: no arrow, but s1 is a double circle → stop, token ID.', 'Row s1, other: teer nahi, magar s1 double circle → ruko, token ID.']
+      ],
+      tk: 'One cell = one question: “I am here, I read this. Where do I go?”',
+      ur: 'Aik khana = aik sawal: “Main is row mein hoon, yeh character parha. Ab kahan jaun?”',
+      n: { say: 'Keep the previous slide visible on the board. Read each sentence and point at the arrow, then at the cell.', ask: 'Read  ab1+ : which cells do you use?', ans: '(s0, letter) = s1, (s1, letter) = s1, (s1, digit) = s1, (s1, other) = stop → ID "ab1".', watch: '' } },
     { k: 'Concept', h: 'Two parts: the table and the driver', ic: '🧩',
       steps: [
         ['The TABLE holds the DFA: rows = states, columns = kinds of characters.', 'TABLE mein DFA hai: rows = states, columns = characters ki qismein.'],
