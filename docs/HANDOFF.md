@@ -324,3 +324,7 @@ All 32 units were rewritten for beginners. Full details, the list of corrections
 ## v50 — Session 8 side-by-side table animations (2026-12-30)
 - New slide kind `grid: { tables: [{ x, y, w:[...], rh, head, rows, mono, left, fs, at, title }], steps: [{ rings:[[t,r0,c0,r1,c1,colour]], fill:[[t,r,c,text,colour]], chip:[x,y,w,h,text,colour], cap }] }` (`grid()` in s8-pptx.js; row 0 = header; colours amber/red/green/teal). s8-simple.js now defines `MX = 0.7`.
 - Slide 13 (256 columns: copies ringed, small 3-column table appears), 16 (which group → which column, 5 characters), 17 (one lookup s0 + x with both tables), 21 (`match` with the 4-state DFA filling the 4-row table) and a new slide 27 "Watch the driver loop run on x2=" (code lines beside the table). 47 slides.
+
+## v51 — Session 9 easy deck: weeks 5–8 in one (2027-01-02)
+- New `tools/s9-simple.js` + `tools/s9-pptx.js` (copy of s8-pptx.js with a `tree` slide kind for parse trees: nodes [id, label, x, y, group, 'leaf'|'eps'], edges [parent, child]; ovals must not get rectRadius or PowerPoint refuses the file).
+- Deck `assets/downloads/Session-09-Grammars-and-Parsing.pptx` (45 slides): parser's job and symbol table, grammars, derivation, parse tree of id + id, ambiguity, left recursion (exam Q4(a)(ii): E → T E′, E′ → + T E′ | ε, T → id), left factoring, top-down and recursive descent, FIRST/FOLLOW (exam Q4(b): FIRST(S)={a,b}, FIRST(A)={a,ε}, FOLLOW(S)={$}, FOLLOW(A)={b}), LL(1) table animation, model answer. Linked in the PPTX map as 9: (it covers site sessions 9–16).
